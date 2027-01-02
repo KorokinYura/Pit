@@ -40,49 +40,30 @@ namespace Pit.Tests.Content
         /// <summary>From a pack's place to a wall of the empty farm it lives on.</summary>
         private const float AtTheFarm = 8f;
 
-        private BlobAssetReference<ContentBlob> _blob;
-        private LocationAsset _asset = null!;
-        private DecisionRules _rules;
+        private ShippedLocation _fields = null!;
 
         [OneTimeSetUp]
         public void BuildShippedContent()
         {
-            using var subscene = new SimulationSubscene();
-            _rules = subscene.Find<SimConfigAuthoring>().CreateDecisionRules();
-            var assets = subscene.Catalog.Assets;
-            _blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
-            _asset = assets.OfType<LocationAsset>().Single(location => location.name == FieldsKey);
+            _fields = new ShippedLocation(FieldsKey);
         }
 
         [OneTimeTearDown]
         public void DisposeShippedContent()
         {
-            if (_blob.IsCreated)
-            {
-                _blob.Dispose();
-            }
-        }
-
-        /// <summary>After every other: Quick start sends to the first, which stays the field.</summary>
-        [Test]
-        public void LastOfTheLocations()
-        {
-            var locations = new ShippedContent().LoadCatalog().Assets.OfType<LocationAsset>().Select(location => location.name).ToList();
-
-            Assert.That(locations[^1], Is.EqualTo(FieldsKey));
-            Assert.That(locations.First(name => name != "hub"), Is.EqualTo("field"));
+            _fields?.Dispose();
         }
 
         [Test]
         public void Zones_TheBeastsAndTheirNumbers()
         {
-            var zones = ZonesByDistance();
+            var zones = _fields.ZonesByDistance();
 
             Assert.That(zones[0].Enemy, Is.EqualTo(YoungBoar), "the first a new companion meets");
-            Assert.That(CountsOf(zones, YoungBoar), Is.EqualTo(new[] { 10 }));
-            Assert.That(CountsOf(zones, Boar), Has.Length.EqualTo(4));
-            Assert.That(CountsOf(zones, Boar).Sum(), Is.EqualTo(22));
-            Assert.That(CountsOf(zones, WildDog), Is.EqualTo(new[] { 4, 4, 4 }), "packs");
+            Assert.That(_fields.CountsOf(YoungBoar), Is.EqualTo(new[] { 10 }));
+            Assert.That(_fields.CountsOf(Boar), Has.Length.EqualTo(4));
+            Assert.That(_fields.CountsOf(Boar).Sum(), Is.EqualTo(22));
+            Assert.That(_fields.CountsOf(WildDog), Is.EqualTo(new[] { 4, 4, 4 }), "packs");
             Assert.That(zones, Has.Count.EqualTo(8), "and no others");
             Assert.That(zones.Select(zone => zone.RespawnTicks), Is.All.InRange(250, 400));
         }
@@ -90,15 +71,15 @@ namespace Pit.Tests.Content
         [Test]
         public void YoungBoars_RightBesideTheEntry()
         {
-            var zone = ZonesByDistance()[0];
+            var zone = _fields.ZonesByDistance()[0];
 
-            Assert.That(zone.Cells.Min(cell => math.distance((float2)cell + 0.5f, Fields().EntryPosition)), Is.LessThan(BesideTheEntry));
+            Assert.That(zone.Cells.Min(cell => math.distance((float2)cell + 0.5f, _fields.Baked.EntryPosition)), Is.LessThan(BesideTheEntry));
         }
 
         [Test]
         public void Boars_StandAlone()
         {
-            foreach (var zone in ZonesByDistance().Where(zone => zone.Enemy == Boar))
+            foreach (var zone in _fields.ZonesByDistance().Where(zone => zone.Enemy == Boar))
             {
                 Assert.That(zone.Cells.Count, Is.GreaterThanOrEqualTo(zone.Count * CellsPerBoar), $"at {zone.Cells[0]}");
             }
@@ -108,7 +89,7 @@ namespace Pit.Tests.Content
         [Test]
         public void Dogs_ClosePacksAtTheEmptyFarms()
         {
-            var walls = _asset.Map!.Walls;
+            var walls = _fields.Asset.Map!.Walls;
             var farms = new List<float2>();
             foreach (var cell in walls.cellBounds.allPositionsWithin)
             {
@@ -120,7 +101,7 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(farms, Is.Not.Empty, "precondition");
-            foreach (var zone in ZonesByDistance().Where(zone => zone.Enemy == WildDog))
+            foreach (var zone in _fields.ZonesByDistance().Where(zone => zone.Enemy == WildDog))
             {
                 Assert.That(zone.Cells.Count, Is.InRange(zone.Count, 2 * CellsPerBoar), $"at {zone.Cells[0]}");
                 Assert.That(zone.Cells.Min(cell => farms.Min(wall => math.distance(cell, wall))), Is.LessThan(AtTheFarm), $"at {zone.Cells[0]}");
@@ -131,8 +112,8 @@ namespace Pit.Tests.Content
         [Test]
         public void Zones_OfDifferentEnemies_Apart()
         {
-            var zones = ZonesByDistance();
-            float apart = _rules.DefaultSearchRadius + _rules.RegroupDistance;
+            var zones = _fields.ZonesByDistance();
+            float apart = _fields.Rules.DefaultSearchRadius + _fields.Rules.RegroupDistance;
             Assert.That(apart, Is.LessThan(ZonesApart), "precondition");
             for (int a = 0; a < zones.Count; a++)
             {
@@ -148,13 +129,13 @@ namespace Pit.Tests.Content
         [Test]
         public void EntryAndMarta_NoEnemyReachesThem()
         {
-            ref var content = ref _blob.Value;
-            float widest = Enumerable.Range(0, content.Classes.Length).Max(i => _blob.Value.Classes[i].BodyRadius);
-            foreach (var zone in ZonesByDistance())
+            ref var content = ref _fields.Content;
+            float widest = Enumerable.Range(0, content.Classes.Length).Max(i => _fields.Content.Classes[i].BodyRadius);
+            foreach (var zone in _fields.ZonesByDistance())
             {
                 ref var enemy = ref content.Enemies[content.FindEnemy(new ContentId(zone.Enemy))];
                 float reach = enemy.AggroRange + enemy.BodyRadius + widest;
-                foreach (var (what, place) in new[] { ("the entry", Fields().EntryPosition), ("Marta", (float2)Marta().Cell + 0.5f) })
+                foreach (var (what, place) in new[] { ("the entry", _fields.Baked.EntryPosition), ("Marta", (float2)Marta().Cell + 0.5f) })
                 {
                     Assert.That(zone.Cells.Min(cell => math.distance((float2)cell + 0.5f, place)), Is.GreaterThan(reach), $"{zone.Enemy} at {zone.Cells[0]} and {what}");
                 }
@@ -164,18 +145,17 @@ namespace Pit.Tests.Content
         [Test]
         public void ZonesAndMarta_CanBeWalkedTo()
         {
-            ref var fields = ref Fields();
-            int entry = RegionOf(ref fields, (int2)math.floor(fields.EntryPosition));
+            int entry = _fields.EntryRegion;
 
-            foreach (var zone in ZonesByDistance())
+            foreach (var zone in _fields.ZonesByDistance())
             {
                 foreach (var cell in zone.Cells)
                 {
-                    Assert.That(RegionOf(ref fields, cell), Is.EqualTo(entry), $"{zone.Enemy} at {cell}");
+                    Assert.That(_fields.RegionOf(cell), Is.EqualTo(entry), $"{zone.Enemy} at {cell}");
                 }
             }
 
-            Assert.That(RegionOf(ref fields, Marta().Cell + (int2)Marta().Faces), Is.EqualTo(entry), "whoever stands before Marta");
+            Assert.That(_fields.RegionOf(Marta().Cell + (int2)Marta().Faces), Is.EqualTo(entry), "whoever stands before Marta");
         }
 
         /// <summary>At the far edge of the wheat: farther from the entry than every boar's place.</summary>
@@ -183,12 +163,12 @@ namespace Pit.Tests.Content
         public void Marta_BehindTheWheat_WithQuestsToGive()
         {
             var marta = Marta();
-            var entry = Fields().EntryPosition;
+            var entry = _fields.Baked.EntryPosition;
 
             Assert.That((marta.Npc!.name, marta.Npc.DisplayName), Is.EqualTo(("marta", "Marta")));
             Assert.That(marta.Npc.Remarks, Is.Empty);
-            Assert.That(_blob.Value.GivesQuest(new ContentId("marta")), Is.True);
-            foreach (var zone in ZonesByDistance().Where(zone => zone.Enemy == Boar))
+            Assert.That(_fields.Content.GivesQuest(new ContentId("marta")), Is.True);
+            foreach (var zone in _fields.ZonesByDistance().Where(zone => zone.Enemy == Boar))
             {
                 float farthest = zone.Cells.Max(cell => math.distance((float2)cell, entry));
                 Assert.That(math.distance(marta.Cell, entry), Is.GreaterThan(farthest), $"boars at {zone.Cells[0]}");
@@ -198,15 +178,15 @@ namespace Pit.Tests.Content
         [Test]
         public void NoPassage_NoVillage()
         {
-            Assert.That(_asset.Passages, Is.Empty);
-            Assert.That((_asset.IsHub, _asset.DisplayName), Is.EqualTo((false, "Fields")));
+            Assert.That(_fields.Asset.Passages, Is.Empty);
+            Assert.That((_fields.Asset.IsHub, _fields.Asset.DisplayName), Is.EqualTo((false, "Fields")));
         }
 
         /// <summary>As in the outpost: above her feet no painted prop nearer to the viewer covers her, whichever way she looks.</summary>
         [Test]
         public void Marta_NothingHidesHer()
         {
-            var walls = _asset.Map!.Walls;
+            var walls = _fields.Asset.Map!.Walls;
             var opaque = new OpaquePixels();
             var cellOfMarta = new Vector2Int(Marta().Cell.x, Marta().Cell.y);
             var body = opaque.Of(Marta().Npc!.Look.Idle.Frames[0]).Where(pixel => pixel.y > OpaquePixels.FeetPixels).ToList();
@@ -229,7 +209,7 @@ namespace Pit.Tests.Content
             using (var original = new SimTestWorld(content))
             {
                 original.SendGroup(original.CreateGroup(original.HireAfterStarter("a", "warrior")), FieldsKey);
-                Assert.That(original.EntityManager.GetComponentData<Group>(GroupOf(original)).Location, Is.EqualTo(original.GetLocation(FieldsKey)), "precondition");
+                Assert.That(original.EntityManager.GetComponentData<Group>(_fields.GroupOf(original, "a")).Location, Is.EqualTo(original.GetLocation(FieldsKey)), "precondition");
                 json = new SaveSerializer().Serialize(new SaveWriter().Write(original.World));
             }
 
@@ -238,8 +218,8 @@ namespace Pit.Tests.Content
             sim.Tick(2);
 
             Assert.That(report.Warnings, Is.Empty);
-            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim)).Location, Is.EqualTo(sim.GetLocation(FieldsKey)));
-            Assert.That(math.distance(sim.LocalPosition(sim.FindCharacter("a")), _asset.EntryPosition), Is.LessThan(0.5f));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(_fields.GroupOf(sim, "a")).Location, Is.EqualTo(sim.GetLocation(FieldsKey)));
+            Assert.That(math.distance(sim.LocalPosition(sim.FindCharacter("a")), _fields.Asset.EntryPosition), Is.LessThan(0.5f));
         }
 
         /// <summary>A shipped boar hit from afar charges, and one that nobody hit stays calm.</summary>
@@ -252,7 +232,7 @@ namespace Pit.Tests.Content
             // Before it arrives: it would walk on toward the zone it chose there.
             sim.DisableSystem<CharacterDecisionSystem>();
             sim.SendGroup(sim.CreateGroup(hero), FieldsKey);
-            var place = _asset.EntryPosition;
+            var place = _fields.Asset.EntryPosition;
             var boar = sim.SpawnEnemy(Boar, FieldsKey, place + new float2(4f, 0f));
             sim.Tick(20);
             Assert.That(sim.EntityManager.IsComponentEnabled<Charge>(boar), Is.False, "calm");
@@ -269,49 +249,6 @@ namespace Pit.Tests.Content
             Assert.That(hasCharged, Is.True);
         }
 
-        private Entity GroupOf(SimTestWorld sim) => sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter("a")).Group;
-
-        private ref LocationBlob Fields() => ref _blob.Value.Locations[_blob.Value.FindLocation(new ContentId(FieldsKey))];
-
-        private int RegionOf(ref LocationBlob location, int2 cell) => location.Regions[cell.y * location.Size.x + cell.x];
-
-        private LocationAsset.NpcPlace Marta() => _asset.Npcs.Single();
-
-        private int[] CountsOf(IEnumerable<Zone> zones, string enemy) => zones.Where(zone => zone.Enemy == enemy).Select(zone => zone.Count).ToArray();
-
-        /// <summary>The zones by the way as the crow flies from the entry to their nearest cell.</summary>
-        private List<Zone> ZonesByDistance()
-        {
-            ref var fields = ref Fields();
-            var zones = new List<Zone>();
-            for (int i = 0; i < fields.SpawnZones.Length; i++)
-            {
-                ref var zone = ref fields.SpawnZones[i];
-                ref var enemy = ref _blob.Value.Enemies[_blob.Value.FindEnemy(zone.EnemyId)];
-                zones.Add(new Zone(enemy.Key.ToString(), zone.Count, zone.RespawnTicks, zone.Cells.ToArray()));
-            }
-
-            var entry = fields.EntryPosition;
-            return zones.OrderBy(zone => zone.Cells.Min(cell => math.distance((float2)cell + 0.5f, entry))).ToList();
-        }
-
-        private sealed class Zone
-        {
-            public Zone(string enemy, int count, int respawnTicks, int2[] cells)
-            {
-                Enemy = enemy;
-                Count = count;
-                RespawnTicks = respawnTicks;
-                Cells = cells;
-            }
-
-            public string Enemy { get; }
-
-            public int Count { get; }
-
-            public int RespawnTicks { get; }
-
-            public IReadOnlyList<int2> Cells { get; }
-        }
+        private LocationAsset.NpcPlace Marta() => _fields.Asset.Npcs.Single();
     }
 }

@@ -61,9 +61,37 @@ namespace Pit.Sim.Content
                 entry.IsDummy = definition.IsDummy;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
                 entry.CanCharge = skills.Exists(skill => skill.ChargeSpeed > 0f && definition.Skills.Contains(skill.Key));
+                entry.SummonSkillId = FindSummonSkill(definition, sorted, skills, ids);
                 _units.RejectPassiveAttack(definition.BasicAttackSkill, ids, definition.Key);
                 RejectPassiveSkill(definition, ids);
             }
+        }
+
+        /// <summary>
+        /// The one skill by which the enemy calls others (SkillDefinition.Summon), none without one. Two would share one count
+        /// (SummonState). Whom it calls acts, fits on any cell and calls nobody itself.
+        /// </summary>
+        private ContentId FindSummonSkill(EnemyDefinition definition, List<EnemyDefinition> enemies, List<SkillDefinition> skills, KnownIds ids)
+        {
+            var calls = skills.FindAll(skill => skill.SummonCount > 0 && definition.Skills.Contains(skill.Key));
+            if (calls.Count == 0)
+            {
+                return default;
+            }
+
+            if (calls.Count > 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' has two skills that call others, '{calls[0].Key}' and '{calls[1].Key}'; it may have one.");
+            }
+
+            var called = enemies.Find(enemy => enemy.Key == calls[0].Summon);
+            var calledId = new ContentId(called.Key);
+            if (called.IsDummy || ids.WideEnemies.Contains(calledId) || ids.SummoningEnemies.Contains(calledId))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' calls '{called.Key}', which must be no dummy, narrower than BodyRadius {ContentBlobBuilder.MaxNarrowBodyRadius} and call nobody itself.");
+            }
+
+            return new ContentId(calls[0].Key);
         }
 
         /// <summary>An enemy only uses skills: it knows none, so a passive in its list would do nothing.</summary>

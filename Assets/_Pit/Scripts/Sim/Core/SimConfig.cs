@@ -42,6 +42,10 @@ namespace Pit.Sim.Core
         public int RejoinDelayTicks;
         /// <summary>How many ticks a raised character takes to get up from where it lay (ReviveSystem); until then it is fallen.</summary>
         public int RiseTicks;
+        /// <summary>How many ticks a group stays in a boss location once its enemies are dead, to pick up the loot (BossRunSystem).</summary>
+        public int BossRunLootTicks;
+        /// <summary>How many ticks a group of which nobody lives stays in a boss location (BossRunSystem).</summary>
+        public int BossRunWipeTicks;
         /// <summary>
         /// How far apart (edge to edge) two living characters in one location may stand for one to hand the other an item
         /// (HandOverRule).

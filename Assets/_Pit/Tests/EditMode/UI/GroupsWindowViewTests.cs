@@ -100,6 +100,25 @@ namespace Pit.Tests.UI
             Assert.That(tile.Place.text, Is.EqualTo("Village"));
         }
 
+        /// <summary>A place too long for the tile is whole in the tooltip, under the group's name, also when it changes under the pointer.</summary>
+        [Test]
+        public void Tile_PlaceCut_WholeInTheTooltip()
+        {
+            const string longPlace = "Pack leader's den";
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.Open();
+            LayOut();
+            var tile = _stage.Tiles[0];
+            var tooltip = _stage.Panel.Tooltip;
+            _stage.Panel.Hover(tile);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False, "precondition: nothing is cut");
+            var row = new RosterGroup(group, 1, "Group 1", new ContentId("den"), longPlace, true, false, GroupTargetMode.Focus, false, 0, 1);
+
+            tile.Show(row, false);
+
+            Assert.That((tooltip.gameObject.activeSelf, tooltip.Name.text, tooltip.Description.text), Is.EqualTo((true, "Group 1", $"<noparse>{longPlace}</noparse>")));
+        }
+
         [Test]
         public void Rows_NameLevelClass()
         {
@@ -820,19 +839,19 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void Locations_ButtonsReused_NoAllocation()
+        public void Locations_RowsReused_NoAllocation()
         {
             var away = _stage.Panel.CreateGroup(1, "arena");
             _stage.OpenSettings(_stage.Panel.CreateGroup(1));
             _stage.Click(_stage.View.Settings.SendButton);
             _stage.Panel.Refresh();
-            var buttons = _stage.View.Locations.Buttons.ToArray();
-            Assert.That(buttons, Has.Length.EqualTo(_stage.Panel.Locations.All.Count));
+            var rows = _stage.View.Locations.Rows.ToArray();
+            Assert.That(rows, Has.Length.EqualTo(_stage.Panel.Locations.All.Count));
             var hurt = _stage.Panel.Member(away, 0);
             RefreshFrames(hurt, 60);
 
             Assert.That(() => RefreshFrames(hurt, 40), Is.Not.AllocatingGCMemory());
-            Assert.That(_stage.View.Locations.Buttons, Is.EqualTo(buttons));
+            Assert.That(_stage.View.Locations.Rows, Is.EqualTo(rows));
         }
 
         [Test]
@@ -874,11 +893,11 @@ namespace Pit.Tests.UI
             parts = new Component[] { locations.BackButton, locations.Title, locations.Scroll };
             AssertInside(Bounds(_stage.View.Body), parts);
             AssertApart(parts);
-            Assert.That(locations.Buttons, Is.Not.Empty);
-            foreach (var button in locations.Buttons)
+            Assert.That(locations.Rows, Is.Not.Empty);
+            foreach (var location in locations.Rows)
             {
-                AssertInside(Bounds(locations.Scroll.viewport), button);
-                AssertLabelFits(button);
+                AssertInside(Bounds(locations.Scroll.viewport), location);
+                AssertLabelFits(location.Control);
             }
         }
 

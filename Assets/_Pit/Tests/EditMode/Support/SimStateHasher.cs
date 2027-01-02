@@ -29,7 +29,7 @@ namespace Pit.Tests.Support
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
     /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location, position and rise, on its way back to its group, health, mana with its fraction, position, swing, manual order),
     /// every group (target mode, location, members in order), the opened locations, the learned recipes, the enemies met with their kills, the drops and items found, every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
-    /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet), every projectile in flight, those of frozen locations too, since when each location is empty and frozen, spawn slot timers, every ground item, the random
+    /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit, its target, whether it was led out and the healing not shown yet, how often it called others), every call for enemies that waits, every projectile in flight, those of frozen locations too, since when each location is empty and frozen, the run in each boss location, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level, aim,
     /// direction, hits left, hit index, extra area, main hand share and whether it follows its target, its manual order with the use that waits and its aim.
@@ -153,15 +153,30 @@ namespace Pit.Tests.Support
                 Add(IdOf(sim, sim.EntityManager.GetComponentData<EnemyTarget>(enemy).Value));
                 Add(sim.EntityManager.IsComponentEnabled<LedOut>(enemy) ? 1 : 0);
                 Add(sim.EntityManager.GetComponentData<LedOut>(enemy).Unshown);
+                if (sim.EntityManager.HasComponent<SummonState>(enemy))
+                {
+                    Add(sim.EntityManager.GetComponentData<SummonState>(enemy).Used);
+                }
             }
 
+            AddSummons(sim);
             AddProjectiles(sim);
             foreach (var location in SortedByLocationIndex(sim))
             {
+                Add(sim.EntityManager.GetComponentData<Location>(location).DefinitionId.Value);
                 var rest = sim.EntityManager.GetComponentData<LocationRest>(location);
                 Add((ulong)rest.LeftTick);
                 Add((ulong)rest.FrozenTick);
                 Add(sim.EntityManager.IsComponentEnabled<Frozen>(location) ? 1 : 0);
+                if (sim.EntityManager.HasComponent<BossRun>(location))
+                {
+                    var run = sim.EntityManager.GetComponentData<BossRun>(location);
+                    Add(sim.EntityManager.IsComponentEnabled<BossRun>(location) ? 1 : 0);
+                    Add(IdOf(sim, run.Group));
+                    Add(run.ReturnIndex);
+                    Add((ulong)run.EndTick);
+                }
+
                 foreach (var slot in sim.EntityManager.GetBuffer<SpawnSlotState>(location))
                 {
                     Add(slot.Zone);
@@ -211,6 +226,11 @@ namespace Pit.Tests.Support
                 ids.Sort();
                 Add(ids.Count);
                 ids.ForEach(id => Add(id));
+            }
+
+            if (TryGetSingletonEntity<LastRunStart>(sim, out var lastRunStart))
+            {
+                Add((ulong)entities.GetComponentData<LastRunStart>(lastRunStart).Tick);
             }
 
             if (TryGetSingletonEntity<LearnedRecipes>(sim, out var learnedRecipes))
@@ -324,6 +344,22 @@ namespace Pit.Tests.Support
             var fallenBody = entities.GetComponentData<FallenBody>(body);
             Add(fallenBody.RiseTick);
             Add(fallenBody.RisePercent);
+        }
+
+        /// <summary>The calls for enemies that wait for the next tick, by their callers' ids, their number first.</summary>
+        private void AddSummons(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SummonRequest>());
+            using var requests = query.ToComponentDataArray<SummonRequest>(Allocator.Temp);
+            Add(requests.Length);
+            foreach (var request in requests.ToArray().OrderBy(request => IdOf(sim, request.Caller)))
+            {
+                Add(IdOf(sim, request.Caller));
+                Add(request.EnemyId.Value);
+                Add(request.Count);
+                Add((ulong)math.asuint(request.MinDistance));
+                Add((ulong)math.asuint(request.MaxDistance));
+            }
         }
 
         /// <summary>

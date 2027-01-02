@@ -27,6 +27,7 @@ namespace Pit.Save.Load
         private readonly List<ulong> _fieldGroupIds = new List<ulong>();
         private readonly HashSet<ContentId> _enteredLocations = new HashSet<ContentId>();
         private int _activeCharacters;
+        private bool _hasBroughtHome;
 
         public GroupRestorer(LoadContext context)
         {
@@ -40,6 +41,9 @@ namespace Pit.Save.Load
 
         /// <summary>Whether a loaded group stays in the hub.</summary>
         public bool HasHubGroup => _groups.Count > _fieldGroupIds.Count;
+
+        /// <summary>Whether a group saved in a boss location, or on its way into one, was left in the hub.</summary>
+        public bool HasBroughtHome => _hasBroughtHome;
 
         public void RestoreGroups(SaveGame save, int activeCharacterLimit)
         {
@@ -131,6 +135,14 @@ namespace Pit.Save.Load
                 return;
             }
 
+            if (_content.Value.Locations[locationIndex].IsBossLocation)
+            {
+                // A run is never saved, and going in again would take a second key. The game's rule, so nothing was repaired.
+                TakeFallenAsLiving(members);
+                _hasBroughtHome = true;
+                return;
+            }
+
             RestoreFallen(members);
             _commands.AddComponent(group, new ReenterLocation { LocationId = locationId });
             _fieldGroupIds.Add(record.Id);
@@ -167,7 +179,7 @@ namespace Pit.Save.Load
         }
 
         /// <summary>
-        /// For a repaired group that stays in the hub: takes its members saved as fallen out of the fallen set, so they
+        /// For a group that stays in the hub: takes its members saved as fallen out of the fallen set, so they
         /// load as living and are not warned about again at the end of the load; returns the sentence naming them for
         /// the group's own warning, empty when nobody was fallen.
         /// </summary>

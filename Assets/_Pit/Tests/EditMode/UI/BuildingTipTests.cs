@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI;
@@ -36,7 +37,8 @@ namespace Pit.Tests.UI
                 _tooltip.Attach(_ui.Config);
                 var owner = new GameObject("BuildingTip", typeof(RectTransform));
                 owner.transform.SetParent(_ui.Canvas.transform, false);
-                _tip = new BuildingTip(_village.Hovered, _village.HoveredPassage, _village.Rig.Assets, _tooltip, _ui.Config, (RectTransform)owner.transform);
+                var locations = new SendableLocations(_village.Sim.World, _village.Rig.Assets);
+                _tip = new BuildingTip(_village.Sim.World, _village.Hovered, _village.HoveredPassage, _village.Selection, _village.Rig.Assets, locations, new KeyCounts(_village.Sim.World, locations), _tooltip, _ui.Config, (RectTransform)owner.transform);
                 _village.ShowHub();
             }
             catch
@@ -139,7 +141,7 @@ namespace Pit.Tests.UI
 
             // Right edge, room below: left of the pointer, top still below it.
             var nearRight = new Vector2(canvas.x - 2f, canvas.y / 2f);
-            _tooltip.ShowAt(_tip.Owner, nearRight * UiStage.Scale, "Tavern");
+            _tooltip.ShowAt(_tip.Owner, nearRight * UiStage.Scale, "Tavern", "");
             Assert.That(rect.anchoredPosition.x + rect.rect.width, Is.EqualTo(nearRight.x - offset.x).Within(1f), "its right edge the offset left of the pointer");
             Assert.That(rect.anchoredPosition.y + rect.rect.height, Is.EqualTo(nearRight.y - offset.y).Within(1f), "its top the offset below the pointer");
 

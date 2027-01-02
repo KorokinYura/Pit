@@ -302,6 +302,7 @@ namespace Pit.Tests.Content
         [TestCase("big_rat", "rat_skull")]
         [TestCase("wild_dog", "torn_collar")]
         [TestCase("boar", "boar_tusk")]
+        [TestCase("bear", "bear_hide")]
         public void ShippedBeast_AloneDropsItsTrophy(string enemy, string trophy)
         {
             using var blob = BuildShipped();
@@ -328,13 +329,16 @@ namespace Pit.Tests.Content
             Assert.That(droppedBy, Is.EqualTo(new[] { content.Enemies[content.FindEnemy(new ContentId(enemy))].LootTableId }));
         }
 
-        /// <summary>A beast of the outpost and of the fields drops a whole item of rank 0 as rarely as every ordinary enemy (docs/design/demo.md): one kill in a thousand, all such items together.</summary>
+        /// <summary>A beast of the outpost, the fields and the old forest drops a whole item of rank 0 as rarely as every ordinary enemy (docs/design/demo.md): one kill in a thousand, all such items together.</summary>
         [TestCase("viper")]
         [TestCase("fox")]
         [TestCase("big_rat")]
         [TestCase("young_boar")]
         [TestCase("wild_dog")]
         [TestCase("boar")]
+        [TestCase("wolf")]
+        [TestCase("spider")]
+        [TestCase("bear")]
         public void ShippedBeast_RarelyDropsAWholeItemOfRankZero(string enemy)
         {
             using var blob = BuildShipped();
@@ -356,17 +360,36 @@ namespace Pit.Tests.Content
         {
             var content = new ShippedContent().Create();
 
-            Assert.That(EntriesOf("young_boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1) }));
-            Assert.That(EntriesOf("wild_dog"), Is.EqualTo(new[] { ("torn_collar", 1000, 1, 1) }));
-            Assert.That(EntriesOf("boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1), ("crystal", 5, 1, 1), ("thick_hide", 1, 1, 1) }));
+            Assert.That(LootEntriesOf(content, "young_boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1) }));
+            Assert.That(LootEntriesOf(content, "wild_dog"), Is.EqualTo(new[] { ("torn_collar", 1000, 1, 1) }));
+            Assert.That(LootEntriesOf(content, "boar"), Is.EqualTo(new[] { ("boar_meat", 1000, 1, 1), ("boar_tusk", 400, 1, 1), ("leather", 300, 1, 1), ("crystal", 5, 1, 1), ("thick_hide", 1, 1, 1) }));
             var things = new[] { "boar_meat", "torn_collar", "boar_tusk" }.Select(key => content.Items.Find(item => item.Key == key)).Select(item => (item.Kind, item.Price, item.IsSellable));
             Assert.That(things, Is.EqualTo(new[] { (ItemKind.Resource, 8, true), (ItemKind.Trophy, 12, true), (ItemKind.Trophy, 20, true) }));
+        }
 
-            IEnumerable<(string, int, int, int)> EntriesOf(string enemy)
-            {
-                var table = content.LootTables.Find(loot => loot.Key == content.Enemies.Find(definition => definition.Key == enemy).LootTable);
-                return table.Entries.Select(entry => (entry.Item, entry.ChancePermille, entry.Min, entry.Max));
-            }
+        /// <summary>Silk from spiders, hides from bears, ore and now and then a potion from looters, who alone have Greywatch steel, twice in a thousand (Yura).</summary>
+        [Test]
+        public void ShippedForestEnemies_TheirLoot()
+        {
+            var content = new ShippedContent().Create();
+
+            Assert.That(LootEntriesOf(content, "wolf"), Is.EqualTo(new[] { ("wolf_pelt", 1000, 1, 1), ("wolf_tail", 500, 1, 1), ("wolf_lure", 5, 1, 1) }));
+            Assert.That(LootEntriesOf(content, "spider"), Is.EqualTo(new[] { ("spider_silk", 600, 1, 1) }));
+            Assert.That(LootEntriesOf(content, "looter"), Is.EqualTo(new[] { ("iron_ore", 600, 1, 3), ("heal_potion", 200, 1, 1), ("greywatch_steel", 2, 1, 1) }));
+            Assert.That(LootEntriesOf(content, "bear"), Is.EqualTo(new[] { ("bear_hide", 1000, 1, 1), ("crystal", 10, 1, 1) }));
+            var things = new[] { "wolf_pelt", "spider_silk", "bear_hide" }.Select(key => content.Items.Find(item => item.Key == key)).Select(item => (item.Kind, item.Price, item.IsSellable));
+            Assert.That(things, Is.EqualTo(new[] { (ItemKind.Resource, 20, true), (ItemKind.Resource, 12, true), (ItemKind.Trophy, 60, true) }));
+        }
+
+        /// <summary>Always its claw, two crystals and pelts, and one time in ten the Rare spellbook (Yura), which no other enemy drops.</summary>
+        [Test]
+        public void ShippedPackLeader_ItsLoot()
+        {
+            var content = new ShippedContent().Create();
+
+            Assert.That(LootEntriesOf(content, "pack_leader"), Is.EqualTo(new[] { ("leaders_claw", 1000, 1, 1), ("crystal", 1000, 2, 2), ("rare_spellbook", 100, 1, 1), ("wolf_pelt", 1000, 3, 5) }));
+            Assert.That(content.LootTables.Single(table => table.Key == "pack_leader_loot").Rolls, Is.Empty);
+            Assert.That(TablesWith(content, "rare_spellbook"), Is.EqualTo(new[] { "pack_leader_loot" }));
         }
 
         [Test]
@@ -430,6 +453,39 @@ namespace Pit.Tests.Content
             definitions.Quests.Find(quest => quest.Key == "rat_hunt").RewardItems.Add(new QuestRewardDefinition { Item = "rat_tail", Count = 1 });
 
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat_hunt").And.Message.Contains("rat_tail"));
+        }
+
+        [Test]
+        public void Build_BadBossKey_Throws()
+        {
+            var cases = new (string Name, Action<ContentDefinitions, ItemDefinition> Break)[]
+            {
+                ("sold", (definitions, key) => key.IsSellable = true),
+                ("one to a slot", (definitions, key) => key.MaxStack = 1),
+                ("used", (definitions, key) => key.UseSkill = "drink_heal"),
+                ("an ingredient", (definitions, key) => definitions.Recipes[0].Ingredients.Add(new RecipeIngredientDefinition { Item = key.Key, Count = 1 })),
+                ("bought", (definitions, key) => definitions.Shops[0].Items.Add(key.Key)),
+            };
+
+            foreach (var (name, change) in cases)
+            {
+                var definitions = new TestContent().CreateWithDen();
+                change(definitions, Item(definitions, TestContent.DenKey));
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(TestContent.DenKey), name);
+            }
+        }
+
+        /// <summary>Keys come from quests and crafting too.</summary>
+        [Test]
+        public void Build_BossKeyRewardedAndCrafted_Builds()
+        {
+            var definitions = new TestContent().CreateWithDen();
+            definitions.Quests.Find(quest => quest.Key == "rat_hunt").RewardItems.Add(new QuestRewardDefinition { Item = TestContent.DenKey, Count = 1 });
+            var recipe = new RecipeDefinition { Key = "key_maker", Result = TestContent.DenKey, ResultCount = 1 };
+            recipe.Ingredients.Add(new RecipeIngredientDefinition { Item = "leather", Count = 1 });
+            definitions.Recipes.Add(recipe);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions).Dispose(), Throws.Nothing);
         }
 
         /// <summary>The existing bake checks refuse for a trophy what they refuse for a resource.</summary>
@@ -661,7 +717,7 @@ namespace Pit.Tests.Content
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var numbers = new (int Price, int ShieldPrice, int BlockDefense)[] { (500, 500, 90), (2000, 1500, 102), (8000, 6000, 108), (30000, 25000, 120) };
+            var numbers = new (int Price, int ShieldPrice, int BlockDefense)[] { (500, 500, 90), (2000, 1500, 102), (8000, 6000, 108), (50000, 42000, 120) };
             var attacks = new Dictionary<WeaponType, ContentId> { [WeaponType.PhysicalBow] = new ContentId("bow_shot"), [WeaponType.Spear] = new ContentId("spear_jab") };
             for (int step = 0; step < _steps.Length; step++)
             {
@@ -792,9 +848,20 @@ namespace Pit.Tests.Content
             Assert.That(compared, Is.EqualTo(4 * _steps.Length), "iron_sword, long_sword, great_axe and rune_bow");
         }
 
+        /// <summary>The steps and the ranks are as far apart in price: a weapon of rank 1 costs more than the top one of rank 0, and the long sword most.</summary>
+        [Test]
+        public void ShippedRankOneWeapons_Prices()
+        {
+            var content = new ShippedContent().Create();
+
+            var prices = new[] { "iron_sword", "great_axe", "rune_bow", "long_sword" }.Select(key => content.Items.Single(item => item.Key == key).Price);
+
+            Assert.That(prices, Is.EqualTo(new[] { 65000, 65000, 65000, 100000 }));
+        }
+
         /// <summary>
-        /// Every step of rank 0 is sold, and the first three are in the rolls of ordinary enemies, the later ones only in those of stronger enemies.
-        /// Nothing drops the top step yet: it comes from the weak bandits of the old forest (docs/design/demo.md).
+        /// Every step of rank 0 is sold, and each is in the rolls of ordinary enemies, the later ones only in those of stronger enemies.
+        /// The top step drops from the looters of the old forest alone (docs/design/demo.md), and they drop no other.
         /// </summary>
         [Test]
         public void ShippedStepsOfRankZero_SoldAndDropped()
@@ -802,19 +869,19 @@ namespace Pit.Tests.Content
             var content = new ShippedContent().Create();
             Assert.That(content.Shops.Single(shop => shop.Key == "general_store").Items, Is.SupersetOf(_steps.SelectMany(step => step)));
 
-            var stepsOf = new Dictionary<string, int>
+            var stepsOf = new Dictionary<string, Range>
             {
-                ["rat"] = 1, ["big_rat"] = 1, ["young_boar"] = 2, ["wild_dog"] = 2, ["boar"] = 3, ["bandit"] = 3, ["bandit_archer"] = 3, ["fox"] = 0, ["viper"] = 0, ["wolf"] = 0,
+                ["rat"] = ..1, ["big_rat"] = ..1, ["young_boar"] = ..2, ["wild_dog"] = ..2, ["boar"] = ..3, ["bandit"] = ..3, ["bandit_archer"] = ..3, ["fox"] = ..0, ["viper"] = ..0, ["wolf"] = ..0,
+                ["spider"] = 2..3, ["bear"] = 2..3, ["looter"] = 3..4,
             };
             foreach (var (enemy, steps) in stepsOf)
             {
                 var loot = content.Enemies.Single(definition => definition.Key == enemy).LootTable;
                 var rolled = content.LootTables.Single(table => table.Key == loot).Rolls.SelectMany(roll => roll.Items);
-                Assert.That(rolled.Intersect(_steps.SelectMany(step => step)), Is.EquivalentTo(_steps.Take(steps).SelectMany(step => step)), enemy);
+                Assert.That(rolled.Intersect(_steps.SelectMany(step => step)), Is.EquivalentTo(_steps[steps].SelectMany(step => step)), enemy);
             }
 
-            var dropped = content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items).Concat(table.Entries.Select(entry => entry.Item)));
-            Assert.That(dropped.Intersect(_steps[3]), Is.Empty);
+            Assert.That(_steps[3].SelectMany(key => TablesWith(content, key)).Distinct(), Is.EqualTo(new[] { "looter_loot" }));
         }
 
         /// <summary>
@@ -1488,7 +1555,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The rat king's tail strike (Yura, 2026-12-24, Plan 06 M8): one target, half of its physical attack, a sure stun of 1.5
-        /// seconds, every 8. It comes first in its skills, and the king is the one enemy no stun lands on.
+        /// seconds, every 8. It comes first in its skills, and no stun lands on the king, nor on the pack leader.
         /// </summary>
         [Test]
         public void RatKing_TailStrike_ShippedValues()
@@ -1509,7 +1576,7 @@ namespace Pit.Tests.Content
             Assert.That(king.SkillIds[0], Is.EqualTo(strike.Id), "first of its skills");
             for (int i = 0; i < content.Enemies.Length; i++)
             {
-                Assert.That(content.Enemies[i].IsControlImmune, Is.EqualTo(content.Enemies[i].Id == king.Id || content.Enemies[i].IsDummy), content.Enemies[i].Key.ToString());
+                Assert.That(content.Enemies[i].IsControlImmune, Is.EqualTo(content.Enemies[i].Id == king.Id || content.Enemies[i].Id == new ContentId("pack_leader") || content.Enemies[i].IsDummy), content.Enemies[i].Key.ToString());
             }
         }
 
@@ -1549,6 +1616,36 @@ namespace Pit.Tests.Content
             Assert.That(always.Select(entry => (entry.Item, entry.ChancePermille, entry.Min, entry.Max)), Is.EquivalentTo(new[] { ("iron_ore", 1000, 1, 2), ("leather", 1000, 1, 2) }));
         }
 
+        /// <summary>A part that can't be sold and that the pack leader alone drops. No recipe takes it yet, so its card says what it is for.</summary>
+        [Test]
+        public void LeadersClaw_APartWithoutARecipeYet()
+        {
+            var content = new ShippedContent().Create();
+            var claw = content.Items.Single(item => item.Key == "leaders_claw");
+            var fang = content.Items.Single(item => item.Key == "kings_fang");
+
+            Assert.That((claw.Kind, claw.MaxStack, claw.Price, claw.IsSellable), Is.EqualTo((ItemKind.Part, fang.MaxStack, fang.Price, false)));
+            Assert.That(TablesWith(content, "leaders_claw"), Is.EqualTo(new[] { "pack_leader_loot" }));
+            Assert.That(content.Recipes.Where(recipe => recipe.Ingredients.Any(ingredient => ingredient.Item == "leaders_claw")), Is.Empty);
+            var asset = new ShippedContent().LoadCatalog().Assets.OfType<ItemAsset>().Single(item => item.name == "leaders_claw");
+            Assert.That((asset.DisplayName, asset.Description), Is.EqualTo(("Leader's claw", "A claw of the wolves' pack leader. A part for crafting better gear.")));
+        }
+
+        /// <summary>The key of the pack leader's den: two quests and, one time in 200, a wolf give it; it can't be bought, sold or made (Yura).</summary>
+        [Test]
+        public void WolfLure_TheKeyOfTheDen()
+        {
+            var content = new ShippedContent().Create();
+            var lure = content.Items.Single(item => item.Key == "wolf_lure");
+
+            Assert.That((lure.Kind, lure.IsSellable, lure.MaxStack), Is.EqualTo((ItemKind.BossKey, false, 99)));
+            Assert.That(content.Locations.Where(location => location.KeyItem == "wolf_lure").Select(location => location.Key), Is.EqualTo(new[] { "pack_leader_den" }));
+            Assert.That(content.Quests.Where(quest => quest.RewardItems.Any(reward => reward.Item == "wolf_lure")).Select(quest => quest.Key), Is.EqualTo(new[] { "timber", "wolves_again" }));
+            Assert.That(TablesWith(content, "wolf_lure"), Is.EqualTo(new[] { "wolf_loot" }));
+            Assert.That(content.Shops.SelectMany(shop => shop.Items), Has.No.Member("wolf_lure"));
+            Assert.That(content.Recipes.Select(recipe => recipe.Result), Has.No.Member("wolf_lure"));
+        }
+
         /// <summary>The shield of the fang's step is made of a boar's thick hide, a part that can't be sold or bought and that only a boar drops, very rarely.</summary>
         [Test]
         public void ThickHide_APartOfTheBoarhideShield()
@@ -1570,7 +1667,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The top step of rank 0 is made of Greywatch steel, a part that can't be sold and drops nowhere yet, of iron ingots, refined
+        /// The top step of rank 0 is made of Greywatch steel, a part that can't be sold, that only the looters drop and that Hask pays with, of iron ingots, refined
         /// from iron ore by a recipe known from the start, and of treated leather.
         /// </summary>
         [Test]
@@ -1597,8 +1694,8 @@ namespace Pit.Tests.Content
                 Assert.That(recipe.Ingredients.Select(ingredient => (ingredient.Item, ingredient.Count)), Is.EqualTo(new[] { ("greywatch_steel", 1), ("iron_ingot", 5), ("treated_leather", 3) }), recipe.Key);
             }
 
-            var dropped = content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items).Concat(table.Entries.Select(entry => entry.Item)));
-            Assert.That(dropped, Has.No.Member("greywatch_steel"));
+            Assert.That(TablesWith(content, "greywatch_steel"), Is.EqualTo(new[] { "looter_loot" }));
+            Assert.That(content.Quests.Where(quest => quest.RewardItems.Any(reward => reward.Item == "greywatch_steel")).Select(quest => (quest.Key, quest.Giver)), Is.EqualTo(new[] { ("webs_in_the_crowns", "hask"), ("winter_coats", "hask") }));
         }
 
         /// <summary>Each of those recipes is learned from an item of its own, named after the weapon, that the general store sells.</summary>
@@ -1634,14 +1731,14 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The rat king always drops a crystal, a boar rarely (Yura); nothing else hands one out.</summary>
+        /// <summary>The rat king always drops a crystal, the pack leader two (Yura), a boar rarely (Yura), a bear twice as often as a boar; nothing else hands one out.</summary>
         [Test]
-        public void ShippedCrystals_FromTheRatKingAndRarelyABoar()
+        public void ShippedCrystals_FromTheBossesAndRarelyABoarOrABear()
         {
             var content = new ShippedContent().Create();
 
             var entries = content.LootTables.SelectMany(table => table.Entries.Where(entry => entry.Item == "crystal").Select(entry => (table.Key, entry.ChancePermille, entry.Min, entry.Max)));
-            Assert.That(entries, Is.EquivalentTo(new[] { ("rat_king_loot", 1000, 1, 1), ("boar_loot", 5, 1, 1) }));
+            Assert.That(entries, Is.EquivalentTo(new[] { ("rat_king_loot", 1000, 1, 1), ("boar_loot", 5, 1, 1), ("bear_loot", 10, 1, 1), ("pack_leader_loot", 1000, 2, 2) }));
             Assert.That(content.LootTables.SelectMany(table => table.Rolls.SelectMany(roll => roll.Items)), Has.No.Member("crystal"));
             Assert.That(content.Shops.SelectMany(shop => shop.Items), Has.No.Member("crystal"));
             Assert.That(content.Quests.SelectMany(quest => quest.RewardItems.Select(reward => reward.Item)), Has.No.Member("crystal"));
@@ -2462,6 +2559,18 @@ namespace Pit.Tests.Content
         private ClassDefinition Class(ContentDefinitions definitions, string key)
         {
             return definitions.Classes.Find(characterClass => characterClass.Key == key);
+        }
+
+        private IEnumerable<(string Item, int ChancePermille, int Min, int Max)> LootEntriesOf(ContentDefinitions content, string enemy)
+        {
+            var table = content.LootTables.Find(loot => loot.Key == content.Enemies.Find(definition => definition.Key == enemy).LootTable);
+            return table.Entries.Select(entry => (entry.Item, entry.ChancePermille, entry.Min, entry.Max));
+        }
+
+        /// <summary>The loot tables that drop an item, by an entry or in a roll.</summary>
+        private IEnumerable<string> TablesWith(ContentDefinitions content, string item)
+        {
+            return content.LootTables.Where(table => table.Entries.Exists(entry => entry.Item == item) || table.Rolls.Exists(roll => roll.Items.Contains(item))).Select(table => table.Key);
         }
 
         private ItemDefinition Item(ContentDefinitions definitions, string key)

@@ -19,18 +19,21 @@ namespace Pit.UI.Groups
         private readonly EntityManager _entityManager;
         private readonly RosterReader _roster;
         private readonly SendableLocations _locations;
+        private readonly KeyCounts _keys;
         private readonly ISimCommandSender _commands;
         private readonly IGroupCommandSender _groupCommands;
         private readonly GroupReorders _reorders;
         private readonly ConfirmDialog _confirm;
         private bool _isChoosingLocation;
+        private uint _drawnKeys;
 
-        public GroupSettingsController(GroupsWindowView view, World world, RosterReader roster, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands, ConfirmDialog confirm)
+        public GroupSettingsController(GroupsWindowView view, World world, RosterReader roster, GroupReorders reorders, SendableLocations locations, KeyCounts keys, ISimCommandSender commands, IGroupCommandSender groupCommands, ConfirmDialog confirm)
         {
             _view = view;
             _entityManager = world.EntityManager;
             _roster = roster;
             _locations = locations;
+            _keys = keys;
             _commands = commands;
             _groupCommands = groupCommands;
             _reorders = reorders;
@@ -79,6 +82,18 @@ namespace Pit.UI.Groups
             return _isChoosingLocation ? GroupsWindowPage.Locations : GroupsWindowPage.Settings;
         }
 
+        /// <summary>Whether a key count that the shown locations say has changed since they were drawn.</summary>
+        public bool HasNewKeyCount()
+        {
+            if (!_isChoosingLocation)
+            {
+                return false;
+            }
+
+            _keys.Read(Group);
+            return _keys.Version != _drawnKeys;
+        }
+
         /// <summary>Draws the page it is on.</summary>
         public void Draw()
         {
@@ -89,7 +104,9 @@ namespace Pit.UI.Groups
 
             if (_isChoosingLocation)
             {
-                _view.Locations.Draw(group.Name, _locations.All);
+                _keys.Read(Group);
+                _drawnKeys = _keys.Version;
+                _view.Locations.Draw(group.Name, _locations.All, _keys);
             }
             else
             {

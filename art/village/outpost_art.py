@@ -23,7 +23,7 @@ from village_art import (BARK, BURLAP, LOGS, METAL, RINGS, STONE, THATCH, TIMBER
 RADIUS = 8.4                # of the palisade, in cells
 WALL_HEIGHT = 68.0
 GATE_CELLS = 0, 1           # the y of the wall's open cells from the middle of the camp, a post on the cell before and after them; the gate looks toward -x
-FIRE_FRAMES = 4             # of the campfire, a loop
+FIRE_FRAMES, FIRE_RATE = 8, 10      # of the campfire, a loop; frames a second
 SHEET_COLUMNS, GUTTER = 12, 2
 
 CANVAS = ramp("#3d382c", "#544d3c", "#6d644e", "#857a60", "#9b8f72", "#aea285", "#bfb396")
@@ -214,16 +214,21 @@ def campfire(seed, frame):
     flicker = 2 * math.pi * frame / FIRE_FRAMES
     flame = ramp("#b83c16", "#dc6a1e", "#f0982c", "#f8c44c", "#fce690")
     for k, (u, v, h, r) in enumerate(((0, 0, 21, 4.6), (-3.6, 2.2, 14, 3.2), (3.2, -3.4, 15, 3.4), (2.6, 3.6, 11, 2.6), (-2.6, -3.6, 11, 2.8))):
-        h *= 1 + .16 * math.sin(flicker + k * 2.4)
+        h *= 1 + .15 * math.sin(flicker + k * 2.4) + .09 * math.sin(2 * flicker + k * 1.3)
         for shell, tone in ((1.0, 0), (.72, 1.6), (.45, 3)):
             for z in np.arange(0, h * (.62 + .38 * shell), .3):
                 f = z / h
                 rr = max(.2, r * shell * math.sin(math.pi * min(1, .22 + f * .78)) ** .8)
                 th = np.linspace(0, 2 * math.pi, 40)
-                sway = 1.1 * math.sin(f * 5 + k * 2 - flicker) * f
+                sway = (1.3 * math.sin(f * 5 + k * 2 - flicker) + .6 * math.sin(f * 9 + k - 2 * flicker)) * f
                 front = 3 * shell - 6    # brighter tongues lie over the darker ones
                 U, V = u + sway + rr * np.cos(th) + front, v - sway + rr * np.sin(th) + front
                 p.add(U, V, np.full_like(th, 3 + z - front), np.array(flame[int(np.clip(tone + 1.4 - f * 2.2, 0, 4))], np.float32))
+    for k, (side, lag) in enumerate(((-9, 0), (8, .4), (-5, .7), (11, .8))):        # sparks that rise beside the pot and go out
+        age = (frame / FIRE_FRAMES + lag) % 1
+        if age < .8:
+            across = side + 1.6 * math.sin(age * 7 + k)
+            p.add([across / 2 - 8], [-across / 2 - 8], [8 + 36 * age], np.array(flame[3 if age < .45 else 1], np.float32))
     for a in (.75, 2.75, 4.75):
         beam(p, (20 * math.cos(a), 20 * math.sin(a), 0), (-1.6 * math.cos(a), -1.6 * math.sin(a), 48), 1.7, 1.7, WOOD, seed=int(a * 9))
     z = np.arange(35, 45, .3)

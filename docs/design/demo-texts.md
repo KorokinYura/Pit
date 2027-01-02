@@ -7,14 +7,6 @@
 
 ## The main chain
 
-### `timber`: Timber
-
-A ram needs an oak, and an oak needs a woodcutter who is still alive. Ours won't leave their camp because of the wolves. Give them a reason to. Odo
-
-### `the_pack_leader`: The pack leader
-
-Two crews went for the big oaks, and neither came back. The cutters say the wolves there wait for a sign before they attack. Find the one that gives it. Odo
-
 ### `no_word_from_the_mine`: No word from the mine
 
 The carts from the mine came every week, then every other week. The last one came without a driver. I have written to the settlement and had no answer. Go and see. Odo
@@ -67,20 +59,6 @@ No description.
 
 ## Side quests
 
-### `webs_in_the_crowns`: Webs in the crowns
-
-Spiders live in the trees Hask has to fell. Kill them before the trees come down with them.
-
-- **NPC:** You put the axe in, the tree shakes, and they come down on you. I've had men quit over wolves. Over spiders they don't even ask for their pay.
-- **Done:** Good. We can work now.
-
-### `winter_coats`: Winter coats
-
-The cutters sleep on the ground, and the nights are getting cold. Bring bear hides.
-
-- **NPC:** Coats are on Odo's list. So is everything else.
-- **Done:** These will do. Thank you.
-
 ### `lights_out`: Lights out
 
 The bats come out of the shaft at every lamp. Kill enough of them for Wen to light his.
@@ -132,7 +110,6 @@ The brutes break the carts, and sometimes the drivers. Finn wants fewer of them 
 
 ## Repeatable quests
 
-- `wolves_again`, **Wolves again:** The wolves come back as fast as the trees go down. Keep the cutters working. Odo
 - `another_cart`, **Another cart:** The dead still turn up for work. Bring what they dig. Odo
 - `road_duty`, **Road duty:** Somebody is always ready to collect a toll. Remind them whose road it is. Odo
 - `off_the_path`, **Off the path:** The toads have come up to the path through the swamp. Clear it. Odo

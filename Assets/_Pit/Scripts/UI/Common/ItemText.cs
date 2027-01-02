@@ -169,6 +169,11 @@ namespace Pit.UI.Common
 
             var number = default(NumberText);
             AddLine(text, KindLineOf(item.Id, asset));
+            if (_assets.TryGetOpenedBy(item.Id, out var location))
+            {
+                default(RawText).Append(AddLine(text, Markup.Stat).Append("Opens "), _assets.LocationName(location)).Append(EndColor);
+            }
+
             AddStats(text, asset, item.Level);
             AddLines(text, _facts.BasicAttack(item.Id));
             AddLines(text, _facts.Use(item.Id));
@@ -494,7 +499,12 @@ namespace Pit.UI.Common
 
         private string WordsFor(ItemKind kind)
         {
-            return kind == ItemKind.SkillBook ? "Skill book" : kind.ToString();
+            return kind switch
+            {
+                ItemKind.SkillBook => "Skill book",
+                ItemKind.BossKey => "Boss key",
+                _ => kind.ToString(),
+            };
         }
 
         private string WordsFor(EquipmentType type)

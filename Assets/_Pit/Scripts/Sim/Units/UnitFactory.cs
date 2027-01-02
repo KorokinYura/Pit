@@ -134,6 +134,11 @@ namespace Pit.Sim.Units
                 enemyTypes.Add(ComponentType.ReadWrite<Charge>());
             }
 
+            if (enemy.CanSummon)
+            {
+                enemyTypes.Add(ComponentType.ReadWrite<SummonState>());
+            }
+
             // StatsDirty is added enabled, so the first tick recalculates FinalStats.
             _commands.AddComponent(unit, new ComponentTypeSet(enemyTypes));
             _commands.SetComponentEnabled<LedOut>(unit, false);

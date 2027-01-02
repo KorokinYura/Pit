@@ -8,7 +8,8 @@ namespace Pit.Save.Load
 {
     /// <summary>
     /// Restores which locations are open. Runs after the groups: a place someone was saved in is open whatever the list
-    /// says, the hub too, so nobody is ever stuck behind a closed way.
+    /// says, the hub too, so nobody is ever stuck behind a closed way. So is everything a completed quest opens, which a save from before
+    /// the quest opened it doesn't list.
     /// </summary>
     internal sealed class LocationRestorer
     {
@@ -23,7 +24,8 @@ namespace Pit.Save.Load
 
         /// <param name="entered">The locations the loaded groups go back into.</param>
         /// <param name="isAnyoneInHub">Whether a loaded character is in the hub, in a group or not.</param>
-        public void RestoreOpened(SaveGame save, IReadOnlyCollection<ContentId> entered, bool isAnyoneInHub)
+        /// <param name="hasBroughtHome">Whether the load itself put a group there, which is no repair of the list.</param>
+        public void RestoreOpened(SaveGame save, IReadOnlyCollection<ContentId> entered, bool isAnyoneInHub, bool hasBroughtHome)
         {
             // Without a character it is still a new game, whose start location the bootstrap has opened.
             if (save.Characters.Count == 0)
@@ -32,6 +34,7 @@ namespace Pit.Save.Load
             }
 
             var open = save.OpenedLocations == null ? EveryLocation() : KnownOf(save.OpenedLocations);
+            AddOpenedByQuests(save.CompletedQuests, open);
             foreach (var location in entered)
             {
                 if (open.Add(location))
@@ -41,6 +44,11 @@ namespace Pit.Save.Load
             }
 
             var hub = FindHub();
+            if (hasBroughtHome && !hub.IsNone)
+            {
+                open.Add(hub);
+            }
+
             if (isAnyoneInHub && !hub.IsNone && open.Add(hub))
             {
                 _context.Warn("Characters were saved in the village, which wasn't open; it is opened.");
@@ -84,6 +92,25 @@ namespace Pit.Save.Load
             }
 
             return known;
+        }
+
+        private void AddOpenedByQuests(List<int> completed, HashSet<ContentId> open)
+        {
+            foreach (int id in completed)
+            {
+                int index = _content.Value.FindQuest(new ContentId(id));
+                if (index < 0)
+                {
+                    // QuestRestorer has warned about it.
+                    continue;
+                }
+
+                ref var locations = ref _content.Value.Quests[index].OpensLocations;
+                for (int i = 0; i < locations.Length; i++)
+                {
+                    open.Add(locations[i]);
+                }
+            }
         }
 
         private ContentId FindHub()

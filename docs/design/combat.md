@@ -23,7 +23,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - A heal gives a percent of the healed unit's max health, a flat amount, a percent of its user's magic attack, or a sum of them (`HealPercent`, `HealAmount`, `HealMagicPercent`), at least 1 and never above max health. **[Yura]**
 - The part from magic attack makes its user's level and staff count; potions and Second wind stay a share of max health. **[Yura]**
 - **Stronger heals** (`HealDealt`, percent; only modifiers give it): they raise the part from magic attack alone, so no potion and no Second wind. **[builder]**
-- Defense doesn't lower a heal; it has no crit and no spread.
+- Defense doesn't lower a heal; it has no crit.
 - **Automatic heals follow the heal threshold of the unit to be healed**, not the user's. **[Yura]** A looped mana potion follows its owner's mana threshold **[Yura]**, a skill that restores mana the threshold of the unit it restores.
 - On autobattle a heal for one ally takes the most wounded one in range below its own threshold **[Yura]**; nobody walks to a wounded member out of range. Healing over time does the same among those who hold no such effect yet **[Yura]**, whoever cast it and at whatever level. A gift of mana goes to the lowest share of mana instead (see skills, Mana). Any other skill for one ally takes the first in the group's order that needs it.
 - By hand the player picks the member, also one at full health; the character walks to one out of range. **[Yura]**
@@ -51,8 +51,8 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 
 ## Enemies
 
-- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands, if its temperament and territory (below) let it. It uses its first ready skill on enemies that is in range, in the order of its content, then the basic attack.
-- With everything on cooldown it waits in basic attack range; otherwise it walks up (an archer until its line opens, see Autobattle, Using a skill from this side). Without a target it walks back to its home, the center of the cell it spawned on.
+- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands, if its temperament and territory (below) let it. It uses its first ready skill on enemies that is in range, in the order of its content, then the basic attack. A [boss](demo.md#bosses) may pick the farthest and call others.
+- With everything on cooldown it waits in basic attack range; otherwise it walks up (an archer until its line opens). Without a target it walks back to its home, the center of the cell it spawned on.
 
 ### Taunt
 
@@ -172,7 +172,7 @@ When a looped slot is needed:
 - On autobattle a character looks only for enemies and items within its own `SearchRadius`, a setting of each character. **[Yura]** Manual orders and the auto-attack ignore it.
 - It starts at `DefaultSearchRadius` **[Yura]** and lies within `MinSearchRadius`…`MaxSearchRadius`. The spacing of the spawn zones holds for the default: with a raised one a group may be drawn into the next zone, by the player's choice. **[Yura]**
 - It doesn't limit whom the basic attack reaches from where the character stands, nor the one it already goes round something after.
-- **Nothing hits a character from outside its search distance [Yura]** (planned: but the [pack leader](demo.md#bosses)'s leap). No enemy skill, shot or area goes past `MinSearchRadius`, `AutoAttackRadius` is no smaller (the bake checks), and no effect on an enemy may raise `ShotRange`.
+- **Nothing hits a character from outside its search distance [Yura]** but the [pack leader](demo.md#bosses)'s leap. No other enemy skill, shot or area goes past `MinSearchRadius`, `AutoAttackRadius` is no smaller (the bake checks), and no effect on an enemy may raise `ShotRange`.
 - A saved value below the minimum loads as the minimum, silently **[Yura]**; other wrong ones are clamped with a warning.
 
 ### Using a skill from this side

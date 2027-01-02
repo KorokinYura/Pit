@@ -37,9 +37,9 @@ namespace Pit.Tests.Content
         private const string ArtFolder = "Assets/_Pit/Art/";
         private const string ProjectilesFolder = ArtFolder + "Projectiles";
         private const float FallbackPixelsPerUnit = 128f;
-        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar" };
+        private readonly string[] _beasts = { "rat", "big_rat", "rat_king", "viper", "fox", "wolf", "wild_dog", "young_boar", "boar", "spider", "bear", "pack_leader" };
         private readonly string[] _soldiers = { "soldier", "soldier_shield", "soldier_archer", "soldier_knight", "sergeant_bruna" };
-        private readonly string[] _folk = { "marta" };
+        private readonly string[] _folk = { "marta", "hask" };
         // The sheets each enemy is drawn from, its Look's first and its OtherLooks' in their order.
         private readonly Dictionary<string, string[]> _enemySheets = new Dictionary<string, string[]>
         {
@@ -47,6 +47,8 @@ namespace Pit.Tests.Content
             ["big_rat"] = new[] { "big_rat" }, ["viper"] = new[] { "viper" }, ["fox"] = new[] { "fox" },
             ["wild_dog"] = new[] { "wild_dog" }, ["young_boar"] = new[] { "young_boar" }, ["boar"] = new[] { "boar" },
             ["bandit"] = new[] { "bandit", "bandit_shaved", "bandit_bandana" }, ["bandit_archer"] = new[] { "bandit_archer" },
+            ["spider"] = new[] { "spider" }, ["bear"] = new[] { "bear" }, ["looter"] = new[] { "looter", "looter_surcoat", "looter_sack" },
+            ["pack_leader"] = new[] { "pack_leader" },
         };
 
         [Test]
@@ -143,13 +145,13 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bandit swings a blade, its archer shoots, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
+        /// <summary>The bandit and the looter swing a blade, the bandits' archer shoots, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
         [Test]
-        public void ShippedLooks_OnlyTheBanditHasATrail()
+        public void ShippedLooks_OnlyTheBanditAndTheLooterHaveATrail()
         {
             foreach (var (name, look, _) in ShippedLooks())
             {
-                Assert.That(look.Trail, Is.EqualTo(name == "bandit" ? SwingTrail.Blade : SwingTrail.None), name);
+                Assert.That(look.Trail, Is.EqualTo(name is "bandit" or "looter" ? SwingTrail.Blade : SwingTrail.None), name);
             }
         }
 
@@ -412,9 +414,10 @@ namespace Pit.Tests.Content
                 {
                     var look = looks[i];
                     var sheet = manifest["sheets"]![sheets[i]]!;
-                    Assert.That(look.Swings.Select(swing => swing.Motion), Is.EqualTo(new[] { SwingMotion.Strike }), $"{sheets[i]}: it only strikes");
                     AssertClips(sheets[i], sheet, look);
-                    Assert.That(look.Swings[0].HitFrames, Is.EqualTo(sheet["hitFrames"]!["attack"]!.Select(frame => (int)frame)), sheets[i]);
+                    bool howls = sheet["clips"]!["shout"] != null;
+                    Assert.That(look.Swings.Select(swing => swing.Motion), Is.EqualTo(howls ? new[] { SwingMotion.Strike, SwingMotion.Shout } : new[] { SwingMotion.Strike }), sheets[i]);
+                    Assert.That(look.Swings.Select(swing => swing.HitFrames), Is.EqualTo((howls ? new[] { "attack", "shout" } : new[] { "attack" }).Select(clip => sheet["hitFrames"]![clip]!.Select(frame => (int)frame).ToArray())), sheets[i]);
                     float[] frame = sheet["frame"]!.Select(value => (float)value / pixelsPerUnit).ToArray();
                     Assert.That(look.Frame, Is.EqualTo(new Rect(frame[0], frame[1], frame[2], frame[3])), sheets[i]);
                     Assert.That(look.Tint, Is.EqualTo(Color.white), $"{sheets[i]}: drawn in its own colors");
@@ -603,14 +606,14 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// An enemy whose zone has more than one cell has a radius under half a cell, so two of them on neighboring cells
-        /// (1.0 apart) don't touch. A one-cell zone has no neighboring cells.
+        /// An enemy that stands in its zone with others has a radius under half a cell, so two of them on neighboring cells
+        /// (1.0 apart) don't touch. One that has its zone alone (the rat king, a bear) may be wider.
         /// </summary>
         [Test]
         public void ShippedEnemies_OnNeighboringZoneCells_DontTouch()
         {
             var definitions = new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets);
-            var zones = definitions.Locations.SelectMany(location => location.SpawnZones).Where(zone => zone.Cells.Count > 1).ToList();
+            var zones = definitions.Locations.SelectMany(location => location.SpawnZones).Where(zone => zone.Count > 1).ToList();
 
             Assert.That(zones, Is.Not.Empty);
             foreach (var zone in zones)
@@ -667,14 +670,14 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every bandit, whatever its look, and the archer are as wide as a person's frame and hardly higher, so the bars of a fight are at
+        /// Every bandit and looter, whatever its look, and the archer are as wide as a person's frame and hardly higher, so the bars of a fight are at
         /// about one height.
         /// </summary>
         [Test]
         public void Bandits_AsWideAsAPerson_HardlyHigher()
         {
-            var bandits = EnemyLooks().FindAll(enemy => enemy.Name.StartsWith("bandit"));
-            Assert.That(bandits, Has.Count.EqualTo(4));
+            var bandits = EnemyLooks().FindAll(enemy => enemy.Name.StartsWith("bandit") || enemy.Name.StartsWith("looter"));
+            Assert.That(bandits, Has.Count.EqualTo(7));
             foreach (var (name, bandit, _) in bandits)
             {
                 foreach (var body in Bodies(ShippedAppearance()))
@@ -805,19 +808,21 @@ namespace Pit.Tests.Content
         [TestCase("spear_jab", SwingMotion.Strike)]
         [TestCase("spark_strike", SwingMotion.Strike)]
         [TestCase("bandit_shot", SwingMotion.Strike)]
+        [TestCase("pack_howl", SwingMotion.Shout)]
         public void Skill_NamesItsMotion(string key, SwingMotion motion)
         {
             var skill = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(asset => asset.name == key);
             Assert.That(skill.Motion, Is.EqualTo(motion));
         }
 
+        /// <summary>But a howl, for which its enemy has a clip (<see cref="EnemyLooks_TheManifestsClips"/>).</summary>
         [Test]
         public void EnemysSkill_Strikes()
         {
             var skills = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().SelectMany(enemy => enemy.Skills.Append(enemy.BasicAttack)).Distinct().ToList();
 
             Assert.That(skills, Is.Not.Empty);
-            Assert.That(skills.Select(skill => skill!.Motion), Is.All.EqualTo(SwingMotion.Strike));
+            Assert.That(skills.Where(skill => skill!.Motion != SwingMotion.Strike).Select(skill => skill!.name), Is.EqualTo(new[] { "pack_howl" }));
         }
 
         /// <summary>
@@ -901,7 +906,7 @@ namespace Pit.Tests.Content
         /// <summary>The clips are the sheet's sprites that the manifest numbers for them, at its frame rates; one it doesn't have is empty.</summary>
         private void AssertClips(string name, JToken sheet, BodyLook look)
         {
-            foreach (var (clip, sprites) in new[] { ("idle", look.Idle), ("ready", look.Ready), ("walk", look.Walk), ("attack", look.SwingOf(SwingMotion.Strike)!.Clip), ("die", look.Die) })
+            foreach (var (clip, sprites) in new[] { ("idle", look.Idle), ("ready", look.Ready), ("walk", look.Walk), ("attack", look.SwingOf(SwingMotion.Strike)!.Clip), ("shout", look.SwingOf(SwingMotion.Shout)?.Clip ?? new SpriteClip()), ("die", look.Die) })
             {
                 string label = $"{name} {clip}";
                 var numbers = sheet["clips"]![clip];

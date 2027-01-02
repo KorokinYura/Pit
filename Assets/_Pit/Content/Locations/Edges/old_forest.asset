@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f3714fd7ab7e344fb1845c126e20d75, type: 3}
+  m_Name: old_forest
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.MapEdgeAsset
+  Depth: 8
+  Ground: {fileID: 11400000, guid: 54099003c7a4976429c53c6952fc8d3e, type: 2}
+  Props:
+  - Tile: {fileID: 11400000, guid: fff42c59a0ab29d499a0fc78471f8357, type: 2}
+    Weight: 80
+  - Tile: {fileID: 11400000, guid: f49303dfd817d4443a663e9c9c293380, type: 2}
+    Weight: 80
+  - Tile: {fileID: 11400000, guid: e0e453b21ecdf954c81aa465991d53ae, type: 2}
+    Weight: 70
+  - Tile: {fileID: 11400000, guid: 8b54299d690095441b1f4e1bd451daa5, type: 2}
+    Weight: 113
+  - Tile: {fileID: 11400000, guid: cfab274c168da4740816c52cdf798335, type: 2}
+    Weight: 115
+  - Tile: {fileID: 11400000, guid: f10ddca83a5d49b47a5b59939c08c4f9, type: 2}
+    Weight: 74
+  - Tile: {fileID: 11400000, guid: ed41770f8d4ed364d8bb7d3486b83279, type: 2}
+    Weight: 76
+  - Tile: {fileID: 11400000, guid: 37f305b705d71e4409798aecdf4c2746, type: 2}
+    Weight: 66
+  - Tile: {fileID: 11400000, guid: 9771790ce9185734c9f01fe25a79093f, type: 2}
+    Weight: 72
+  - Tile: {fileID: 11400000, guid: 47c44ca5ab470394ab5587feb83f5b34, type: 2}
+    Weight: 70
+  - Tile: {fileID: 11400000, guid: 8756dcb8661a4324189180c7b413d0fc, type: 2}
+    Weight: 72
+  - Tile: {fileID: 11400000, guid: 16fae46ea757fde4e9ffcd4c9d68d0fc, type: 2}
+    Weight: 71
+  - Tile: {fileID: 11400000, guid: ea9717f5a10612047a322f1baaa7f3c1, type: 2}
+    Weight: 70
+  - Tile: {fileID: 11400000, guid: 33820051c7c0c2845a0d3e2303ebdf8f, type: 2}
+    Weight: 158
+  - Tile: {fileID: 11400000, guid: 612f5e69796b2aa45b80cbfdca7e3db0, type: 2}
+    Weight: 151
+  - Tile: {fileID: 11400000, guid: d2e4b751e314a054ebbd472a9ade997b, type: 2}
+    Weight: 145
+  - Tile: {fileID: 11400000, guid: e91503362fadb194abf46f09ef55b61b, type: 2}
+    Weight: 30
+  Row: []
+  Corner: {fileID: 0}
+  Density: 0.8
+  StandSize: 7
+  PropShift: 0.22

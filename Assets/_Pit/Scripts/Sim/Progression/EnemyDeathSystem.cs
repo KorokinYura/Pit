@@ -11,7 +11,7 @@ namespace Pit.Sim.Progression
 {
     /// <summary>
     /// Removes dead enemies once rewards and loot are handed out, and starts their spawn slot's respawn timer (the
-    /// zone's RespawnTicks; an enemy not created by a spawn zone has no slot).
+    /// zone's RespawnTicks; 0, in a boss location: it waits for ever; an enemy not created by a spawn zone has no slot).
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup))]
     [UpdateAfter(typeof(LootDropSystem))]
@@ -56,7 +56,7 @@ namespace Pit.Sim.Progression
                 var slot = slots[slotIndex];
                 ref var zone = ref content.Value.Locations[locations[locationEntity].ContentIndex].SpawnZones[slot.Zone];
                 slot.AliveEnemy = Entity.Null;
-                slot.RespawnTick = tick + (uint)zone.RespawnTicks;
+                slot.RespawnTick = zone.RespawnTicks > 0 ? tick + (uint)zone.RespawnTicks : SpawnSlotState.Never;
                 slots[slotIndex] = slot;
             }
 
