@@ -17,9 +17,9 @@ namespace Pit.UI.Windowing
     /// is moved by its title and opens where it was put in this session; else in the middle of the screen, or a step right
     /// of and below the newest open window of a character; the enhancement window beside its character's inventory; the
     /// stash window at its first place (UiConfig.StashFirstPlace); a free window at the screen's right edge under the top
-    /// bar (under the quest plate during the training, ITrainingWindows), but the settings window in the middle; the stash's own windows (keyed by the stash's entity:
+    /// bar (under the quest plate during the training, ITrainingWindows), but the settings and the wiki window in the middle; the stash's own windows (keyed by the stash's entity:
     /// its enhancement window) beside it, and a character's window beside it too while no other character's window is
-    /// open (its top under the quest plate during the training); during the training a character window or a global one at a first
+    /// open (its top under the quest plate during the training); during the training a character window, a global one or the wiki at a first
     /// place that is too tall to stand under the plate stands left of it; a first place keeps the window wholly on the screen, above the bottom bar when it fits there. The stash's
     /// own windows close with the stash window.
     /// A closed window's view goes back, hidden, to its id's pool, and the next opening of the id takes it: it is made and
@@ -409,7 +409,7 @@ namespace Pit.UI.Windowing
                 {
                     PutAt(view.Rect, _config.StashFirstPlace);
                 }
-                else if (window.Kind == WindowKind.Free && window.Id != WindowId.Settings)
+                else if (window.Kind == WindowKind.Free && window.Id != WindowId.Settings && window.Id != WindowId.Wiki)
                 {
                     PutAtRight(view.Rect, _training.FreeWindowFirstPlace);
                 }
@@ -419,7 +419,7 @@ namespace Pit.UI.Windowing
                 }
 
                 drag.KeepWhole(BarHeight());
-                if (window.Kind != WindowKind.Free)
+                if (window.Kind != WindowKind.Free || window.Id == WindowId.Wiki)
                 {
                     KeepOffPlate(view.Rect);
                 }

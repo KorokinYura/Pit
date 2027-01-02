@@ -181,7 +181,7 @@ namespace Pit.Tests.Content
             var rule = new DismantleRule(blob, economy);
 
             Assert.That(rule.CrystalsOf(new ContentId("long_sword")), Is.Positive, "precondition: the rule gives crystals");
-            Assert.That(FangRecipes(), Has.Count.EqualTo(7));
+            Assert.That(FangRecipes(), Has.Count.EqualTo(8));
             foreach (var recipe in FangRecipes())
             {
                 Assert.That(rule.CrystalsOf(new ContentId(recipe.Result)), Is.Zero, recipe.Key);
@@ -247,7 +247,7 @@ namespace Pit.Tests.Content
         {
             var named = _config.TrainingSteps.SelectMany((step, index) => step.Windows.Select(window => (window, index + 1)));
 
-            Assert.That(named, Is.EquivalentTo(new[] { (WindowId.Inventory, 3), (WindowId.Stats, 3), (WindowId.Skills, 4) }));
+            Assert.That(named, Is.EquivalentTo(new[] { (WindowId.Inventory, 3), (WindowId.Stats, 3), (WindowId.Skills, 4), (WindowId.Wiki, 6) }));
         }
 
         [Test]

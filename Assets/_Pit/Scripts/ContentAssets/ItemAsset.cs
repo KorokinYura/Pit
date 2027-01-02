@@ -31,7 +31,7 @@ namespace Pit.ContentAssets
         public EquipmentType Equipment;
         [Tooltip("A weapon's or shield's type, exactly one: it decides the hands, so Equipment must match it. None on anything else.")]
         public WeaponType Weapon;
-        [Tooltip("A bow's shot: the basic attack of whoever holds it, in place of its class's. Required on a physical or magic bow; empty on anything else.")]
+        [Tooltip("A bow's shot or a spear's blow: the basic attack of whoever holds it, in place of its class's. Required on a physical or magic bow and on a spear; empty on anything else.")]
         public SkillAsset? BasicAttack;
         [Min(0)]
         [Tooltip("A weapon's attack speed in percent, 100 = as its holder's own; it multiplies the holder's. Above 0 on every weapon, which needs a flat Attack and MagicAttack above 0 among its Modifiers too: they are its holder's base attacks. 0 on a shield and anything else.")]

@@ -29,6 +29,7 @@ namespace Pit.Presentation
             final.MagicAttack = Amount(final.MagicAttack);
             final.Defense = Amount(final.Defense);
             final.MagicDefense = Amount(final.MagicDefense);
+            final.BlockDefense = Amount(final.BlockDefense);
             return final;
         }
     }

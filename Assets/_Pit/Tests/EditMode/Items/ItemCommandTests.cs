@@ -257,7 +257,7 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(hero), 5, "rusty_sword", 1);
             AssertSlot(sim, sim.InventoryOf(hero), 0, "wooden_shield", 1);
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(22));
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(300));
+            Assert.That(Stats(sim, hero).BlockDefense, Is.EqualTo(0));
         }
 
         [Test]
@@ -274,7 +274,7 @@ namespace Pit.Tests.Items
             Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsEmpty, Is.True);
             AssertSlot(sim, sim.InventoryOf(hero), 7, "great_axe", 1);
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12));
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(302));
+            Assert.That((Stats(sim, hero).Defense, Stats(sim, hero).BlockDefense), Is.EqualTo((300, 2)));
         }
 
         /// <summary>An automatic slot (a right click) for a one-handed weapon is the main hand while a two-handed one is held.</summary>
@@ -313,7 +313,7 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(hero), 0, "great_axe", 1);
             Assert.That(Count(sim, hero, "leather_cap"), Is.EqualTo(19));
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
-            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(302));
+            Assert.That((Stats(sim, hero).Defense, Stats(sim, hero).BlockDefense), Is.EqualTo((300, 2)));
         }
 
         [Test]

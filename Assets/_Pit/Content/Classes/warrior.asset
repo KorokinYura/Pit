@@ -41,6 +41,9 @@ MonoBehaviour:
     DamageDealt: 0
     Resistance: 0
     ShotMagic: 0
+    HealDealt: 0
+    BlockChance: 0
+    BlockDefense: 0
   GrowthPerLevel:
     MaxHp: 10
     Attack: 0
@@ -64,6 +67,9 @@ MonoBehaviour:
     DamageDealt: 0
     Resistance: 0
     ShotMagic: 0
+    HealDealt: 0
+    BlockChance: 0
+    BlockDefense: 0
   CharacterStats:
     Strength: 36
     Dexterity: 29
@@ -87,6 +93,12 @@ MonoBehaviour:
       - {fileID: 1269965954, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
       - {fileID: -2046735820, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
       FramesPerSecond: 4
+    Block:
+      Frames:
+      - {fileID: -1022252606, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+      - {fileID: 1135335790, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+      - {fileID: -1028591330, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
+      FramesPerSecond: 12
     Walk:
       Frames:
       - {fileID: 664963763, guid: da0cb48595e1beb409a74c3bd96de2b8, type: 3}
@@ -263,10 +275,6 @@ MonoBehaviour:
   - Skill: {fileID: 11400000, guid: e625eadf2c3b414f8c227d23991aed0a, type: 2}
     Level: 8
     GoldCost: 1500
-    Book: {fileID: 0}
-  - Skill: {fileID: 11400000, guid: f06ee5c6f36b9424e94416ee8f87231d, type: 2}
-    Level: 3
-    GoldCost: 500
     Book: {fileID: 0}
   - Skill: {fileID: 11400000, guid: d9a95c4e1232ebe4e9886ec0518ab17d, type: 2}
     Level: 4

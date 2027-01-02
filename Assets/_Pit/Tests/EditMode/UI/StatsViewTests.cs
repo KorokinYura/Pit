@@ -211,7 +211,7 @@ namespace Pit.Tests.UI
             Assert.That(_layout.BoundsOf(view).yMax, Is.LessThanOrEqualTo(topBarBottom + 0.01f), "under the top bar");
             Assert.That(_layout.BoundsOf(view.Frame.Title).xMax, Is.LessThan(_layout.BoundsOf(view.Frame.CloseButton).xMin));
             var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Mana, view.Search, view.HealName, view.ManaName, view.SearchName, view.AutoAttack, view.AutoAttackName }).ToArray();
-            Assert.That(view.Rows, Has.Count.EqualTo(22), "precondition");
+            Assert.That(view.Rows, Has.Count.EqualTo(24), "precondition");
             foreach (var part in parts)
             {
                 Assert.That(_layout.IsInside(view, part), Is.True, part.name);

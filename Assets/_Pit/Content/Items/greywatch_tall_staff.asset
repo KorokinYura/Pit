@@ -55,6 +55,9 @@ MonoBehaviour:
             - {fileID: 548771149, guid: f2e1354c37dd49b40934381aafef051a, type: 3}
             - {fileID: 1252729281, guid: f2e1354c37dd49b40934381aafef051a, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames: []
+            FramesPerSecond: 8
           Walk:
             Frames:
             - {fileID: -1784613823, guid: f2e1354c37dd49b40934381aafef051a, type: 3}
@@ -136,3 +139,4 @@ MonoBehaviour:
   UseSkill: {fileID: 0}
   UseTrigger: 0
   EffectPriority: 1
+  TaughtRecipe: {fileID: 0}

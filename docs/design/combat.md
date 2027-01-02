@@ -8,7 +8,8 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - Every basic attack is physical, a staff's and a bow's too **[Yura]**; only a bow's shot can carry a magic part (`ShotMagic`, see Bows).
 - The rat king has a purely magic melee strike (`spark_strike`), so that magic defense matters in play. **[Yura]**
 - **Damage spread.** Every hit varies within ±`DamageSpreadPercent`, rolled after defense, never below `MinDamage`; damage over time and heals don't spread. **[Yura]**
-- There is no miss chance yet. Planned: accuracy and dodge, for physical and magic skills too. **[Yura]**
+- Shields [block](block-and-parry.md); planned: parry and counter.
+- No miss chance yet; planned: accuracy and dodge, for physical and magic skills too. **[Yura]**
 
 ## Critical hits
 
@@ -61,7 +62,7 @@ What the marks mean: [README.md](README.md). Numbers live in the content assets 
 - **Every taunt skill applies the same effect, `taunted`**: of two different ones on one enemy, the first would hold it against the later.
 - Taunted enemies follow the taunter anywhere, also past their aggro range; one that can neither walk to it nor hit it picks its target as usual meanwhile. **[Yura]** The taunt ends when the taunter dies **[Yura]** or leaves the location, and doesn't come back with a Rejoin.
 - Autobattle uses a looped taunt as any attack skill, also when the character fights alone. **[Yura]**
-- The radius of the warrior's taunt stays a little under the enemies' aggro ranges, so that it wakes no other aggressive one; calm passive ones in it turn on the taunter. Planned: it becomes the tank's, and a warrior that knows it keeps it. **[Yura]**
+- The radius of the taunt stays a little under the enemies' aggro ranges, so that it wakes no other aggressive one; calm passive ones in it turn on the taunter. It is the Guardian's: new warriors don't learn it, one that knows it keeps it. **[Yura]**
 
 ### Temperament
 
@@ -133,7 +134,7 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 - **Orders:** the last order given meanwhile is carried out after the stun; a skill or potion by hand is refused ("Stunned.") and not remembered. **[Yura]** So is one that was waiting when the stun landed, and an aiming in progress.
 - **Stances** go on working and draining mana and can't be switched on or off. **[Yura]** So a working one can't be taken off the bar, only moved.
 - A stunned character can still change gear, hand items over, learn, raise and enhance (an open question, [README.md](README.md), section 6).
-- Who stuns: the warrior's charge and the rat king's `tail_strike` (one target, a weaker blow, a long cooldown); common enemies don't. **[Yura]**
+- Who stuns: the warrior's charge, the Guardian's Shield bash and the rat king's `tail_strike` (one target, a weaker blow, a long cooldown); common enemies don't. **[Yura]**
 
 ### Knockback
 
@@ -142,16 +143,6 @@ Planned: a weapon's on-hit effect with a chance (a dagger that makes a target bl
 - It breaks a swing, a cast **[Yura]** or a charge. Where the resistance leaves nothing of the push, nothing is broken. **[Yura]**
 - A pushed unit starts nothing for that moment, but its orders stay and a skill by hand waits instead of being refused. It still picks up loot it passes.
 - Only the mage's force wave pushes; neither the warrior nor the archer does. **[Yura]**
-
-## Planned: block, parry and counter
-
-- A shield blocks and a weapon parries, so that both mean more than their numbers. **[Yura]** After a block or a parry a character may counter. **[Yura]** The counter is a passive skill of the warrior. **[Yura]**
-- **The shield's rule [Yura].** A shield's defense counts only on a hit the shield blocks, for everyone who holds one; the tank blocks more often.
-- So a shield carries `BlockChance` (permille) and `BlockDefense` instead of `Defense` (the bake refuses `Defense` on it), and its enhancement raises the second. A blocked hit adds it to the defense of its physical part, before spread and crit; the hit's effect still lands. Only a held shield blocks. The shipped shield needs a higher number than its defense of today, or it would be worth a fraction.
-- A parry cancels the hit and its effect; its `ParryChance` comes from the warrior's sword passive. Order: dodge, parry, block.
-- Only basic attacks and physical skills can be blocked or parried, an arrow only blocked; magic skills and damage over time neither.
-- A counter's chance is a field of the passive, not of gear: the basic attack becomes ready at once and, with the attacker in its range and no swing going on, starts as an ordinary swing, which can itself be blocked or parried. In either control mode.
-- Enemies block and parry only if their content gives them the stats, and counter only with a counter skill. A stunned or pushed unit does none of it, a swinging one can.
 
 ## Planned: life steal
 
@@ -167,7 +158,7 @@ The first that applies:
 4. Attacks the reachable enemy its group's target mode picks (ties by id), else the one it goes round something after.
 5. Idle, it keeps to its leader as the mode says.
 
-- **No shot too many.** By itself, auto-attack included, a character leaves out an enemy its own shots in flight are sure to kill: at the lowest spread, no crit. One that heals on its way home is never sure. Orders and uses by hand don't; ice spikes keep their own rule.
+- **No shot too many.** By itself, auto-attack included, a character leaves out an enemy its own shots in flight are sure to kill: at the lowest spread, no crit, and blocked if the target can block. One that heals on its way home is never sure. Orders and uses by hand don't; ice spikes keep their own rule.
 
 When a looped slot is needed:
 

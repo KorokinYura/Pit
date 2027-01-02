@@ -34,6 +34,7 @@ namespace Pit.Sim.Content
                 _units.RejectEnemyMana(definition.Stats, definition.Key);
                 _units.RejectBaseRegeneration(definition.Stats, definition.Key);
                 _units.RejectModifierOnlyStats(definition.Stats, definition.Key);
+                _units.RejectBadEnemyBlock(definition.Stats, definition.Key);
                 _units.RejectBadEnemyResistance(definition.Stats, definition.Key);
                 _units.RejectMissingDefense(definition.Stats, definition.Key);
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
@@ -60,7 +61,18 @@ namespace Pit.Sim.Content
                 entry.IsDummy = definition.IsDummy;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
                 entry.CanCharge = skills.Exists(skill => skill.ChargeSpeed > 0f && definition.Skills.Contains(skill.Key));
-                _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
+                _units.RejectPassiveAttack(definition.BasicAttackSkill, ids, definition.Key);
+                RejectPassiveSkill(definition, ids);
+            }
+        }
+
+        /// <summary>An enemy only uses skills: it knows none, so a passive in its list would do nothing.</summary>
+        private void RejectPassiveSkill(EnemyDefinition definition, KnownIds ids)
+        {
+            var passive = definition.Skills.Find(key => ids.PassiveSkills.Contains(new ContentId(key)));
+            if (passive != null)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' lists the passive skill '{passive}'; only characters know passive skills.");
             }
         }
 

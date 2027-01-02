@@ -217,6 +217,7 @@ namespace Pit.Authoring
                 PassiveModifiers = ToModifiers(asset.PassiveModifiers),
                 InventorySlotBonus = asset.InventorySlotBonus,
                 AllowsDualWield = asset.AllowsDualWield,
+                ShieldBeside = asset.ShieldBeside,
                 UpgradedSkill = asset.UpgradedSkill != null ? asset.UpgradedSkill.name : null,
                 ExtraHits = asset.ExtraHits,
                 ExtraAreaRadius = asset.ExtraAreaRadius,

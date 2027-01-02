@@ -14,10 +14,12 @@ namespace Pit.Sim.Content
     internal sealed class EffectContentBuilder
     {
         private readonly ContentKeys _keys;
+        private readonly BlockContentChecks _blocks;
 
-        public EffectContentBuilder(ContentKeys keys)
+        public EffectContentBuilder(ContentKeys keys, BlockContentChecks blocks)
         {
             _keys = keys;
+            _blocks = blocks;
         }
 
         /// <summary>
@@ -80,6 +82,7 @@ namespace Pit.Sim.Content
                 entry.IsStun = definition.IsStun;
                 entry.LaunchedSkillId = _keys.ResolveOptional(definition.LaunchedSkill, ids.Skills, "skill", definition.Key);
                 entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
+                _blocks.RejectBadModifiers(definition.Modifiers, $"Effect '{definition.Key}'");
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
                 {

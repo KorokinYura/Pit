@@ -340,6 +340,13 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void ContentFacts_ShieldBeside_NamesTheWeapons()
+        {
+            AssertLines(_facts.Skill(Id("spear_guard")), "A shield fits the off hand beside: spear.");
+            AssertLines(_facts.Skill(Id("great_guard")), "A shield fits the off hand beside: two-handed sword, spear.");
+        }
+
+        [Test]
         public void Skill_CooldownNotWhole_OneDecimal()
         {
             AssertLines(_facts.Skill(Id("jab")), "Physical damage 80%", "Range 1.2", "Cooldown 2.5 s");
@@ -369,6 +376,17 @@ namespace Pit.Tests.UI
             AssertLines(_facts.BasicAttack(Id(BowContent.ShortBow)), "Range 5.5");
             Assert.That(_facts.BasicAttack(Id("iron_sword")), Is.Empty);
             Assert.That(_facts.BasicAttack(Id("no_such_item")), Is.Empty);
+        }
+
+        /// <summary>A spear's blow as a bow's shot: how far it reaches is what it has over the class's own.</summary>
+        [Test]
+        public void BasicAttack_Spear_RangeOnly()
+        {
+            using var sim = new SimTestWorld(new TestContent().CreateWithGuardian(), decisions: false);
+            var facts = new ContentFacts(sim.World, _config, _assets);
+            facts.Read();
+
+            AssertLines(facts.BasicAttack(Id(TestContent.Spear)), "Range 0.9");
         }
 
         [Test]
@@ -560,7 +578,7 @@ namespace Pit.Tests.UI
             }));
             Assert.That(_facts.Skill(Id("war_stance"), 1).Split('\n'), Is.EqualTo(new[]
             {
-                $"{gain}Physical attack +25%</color>", $"{mana}Drains 0.5 mana per second</color>",
+                $"{gain}Physical attack +25%</color>", $"{mana}Drains 0.5 mana per second</color>", $"{use}Autobattle doesn't switch it</color>",
             }));
             Assert.That(_facts.Skill(Id("long_blow")).Split('\n').Skip(2), Is.EqualTo(new[] { $"{cooldown}Cast 0.5 s</color>", $"{cooldown}Cooldown 6 s</color>" }), "both are times");
             Assert.That(_facts.AsleepToggle, Is.EqualTo($"{mana}Asleep: wakes at 30% mana</color>"));
@@ -592,15 +610,15 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// A toggle (Plan 06 M4) says after its effect, which has no duration, what its level drains; a level that
-        /// drains nothing names no drain.
+        /// drains nothing names no drain. Last, that the player alone switches it.
         /// </summary>
         [Test]
         public void Toggle_Tooltip_Lines()
         {
-            AssertLines(_facts.Skill(Id("war_stance"), 1), "Physical attack +25%", "Drains 0.5 mana per second");
-            AssertLines(_facts.Skill(Id("war_stance"), 2), "Physical attack +30%", "Drains 0.5 mana per second");
-            AssertLines(_facts.Skill(Id("war_stance"), 3), "Physical attack +35%", "Drains 1.25 mana per second");
-            AssertLines(_facts.Skill(Id("war_stance"), 4), "Physical attack +40%");
+            AssertLines(_facts.Skill(Id("war_stance"), 1), "Physical attack +25%", "Drains 0.5 mana per second", "Autobattle doesn't switch it");
+            AssertLines(_facts.Skill(Id("war_stance"), 2), "Physical attack +30%", "Drains 0.5 mana per second", "Autobattle doesn't switch it");
+            AssertLines(_facts.Skill(Id("war_stance"), 3), "Physical attack +35%", "Drains 1.25 mana per second", "Autobattle doesn't switch it");
+            AssertLines(_facts.Skill(Id("war_stance"), 4), "Physical attack +40%", "Autobattle doesn't switch it");
         }
 
         /// <summary>The share is RegenRules', followed when it changes.</summary>
@@ -1141,6 +1159,8 @@ namespace Pit.Tests.UI
                 Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedAxe | WeaponType.Spear | WeaponType.Shield | WeaponType.PhysicalBow | WeaponType.MagicBow
                     | WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff,
             });
+            content.Skills.Add(new SkillDefinition { Key = "spear_guard", IsPassive = true, ShieldBeside = WeaponType.Spear });
+            content.Skills.Add(new SkillDefinition { Key = "great_guard", IsPassive = true, ShieldBeside = WeaponType.Spear | WeaponType.TwoHandedSword });
             content.Skills.Add(new SkillDefinition
             {
                 Key = "keen_eye",

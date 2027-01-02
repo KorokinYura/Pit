@@ -55,6 +55,12 @@ MonoBehaviour:
             - {fileID: -1916724361, guid: 4b779ea77132e874ebcff74b9febedb5, type: 3}
             - {fileID: -552663702, guid: 4b779ea77132e874ebcff74b9febedb5, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames:
+            - {fileID: -1200314289, guid: 4b779ea77132e874ebcff74b9febedb5, type: 3}
+            - {fileID: 134870532, guid: 4b779ea77132e874ebcff74b9febedb5, type: 3}
+            - {fileID: -232152301, guid: 4b779ea77132e874ebcff74b9febedb5, type: 3}
+            FramesPerSecond: 12
           Walk:
             Frames:
             - {fileID: 1528182714, guid: 4b779ea77132e874ebcff74b9febedb5, type: 3}
@@ -189,6 +195,9 @@ MonoBehaviour:
             - {fileID: -1815149975, guid: 4b779ea77132e874ebcff74b9febedb5, type: 3}
             - {fileID: 265894029, guid: 4b779ea77132e874ebcff74b9febedb5, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames: []
+            FramesPerSecond: 8
           Walk:
             Frames:
             - {fileID: 1910215547, guid: 4b779ea77132e874ebcff74b9febedb5, type: 3}
@@ -327,6 +336,12 @@ MonoBehaviour:
             - {fileID: -1046590379, guid: 2e712a19da2c78948a4cae1ae1c05bcf, type: 3}
             - {fileID: -1981253652, guid: 2e712a19da2c78948a4cae1ae1c05bcf, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames:
+            - {fileID: 256018913, guid: 2e712a19da2c78948a4cae1ae1c05bcf, type: 3}
+            - {fileID: 1726527395, guid: 2e712a19da2c78948a4cae1ae1c05bcf, type: 3}
+            - {fileID: 503123486, guid: 2e712a19da2c78948a4cae1ae1c05bcf, type: 3}
+            FramesPerSecond: 12
           Walk:
             Frames:
             - {fileID: -439391819, guid: 2e712a19da2c78948a4cae1ae1c05bcf, type: 3}
@@ -461,6 +476,9 @@ MonoBehaviour:
             - {fileID: -1444087505, guid: 2e712a19da2c78948a4cae1ae1c05bcf, type: 3}
             - {fileID: -25668524, guid: 2e712a19da2c78948a4cae1ae1c05bcf, type: 3}
             FramesPerSecond: 4
+          Block:
+            Frames: []
+            FramesPerSecond: 8
           Walk:
             Frames:
             - {fileID: -1012706314, guid: 2e712a19da2c78948a4cae1ae1c05bcf, type: 3}
@@ -590,3 +608,4 @@ MonoBehaviour:
   UseSkill: {fileID: 0}
   UseTrigger: 0
   EffectPriority: 1
+  TaughtRecipe: {fileID: 0}

@@ -778,8 +778,8 @@ TextureImporter:
       name: fang_staff_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 604
-        y: 27
+        x: 685
+        y: 38
         width: 30
         height: 21
       alignment: 9
@@ -800,8 +800,8 @@ TextureImporter:
       name: fang_staff_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 636
-        y: 27
+        x: 717
+        y: 38
         width: 30
         height: 21
       alignment: 9
@@ -822,8 +822,8 @@ TextureImporter:
       name: fang_staff_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 508
-        y: 26
+        x: 589
+        y: 37
         width: 30
         height: 22
       alignment: 9
@@ -845,7 +845,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 637
-        y: 58
+        y: 69
         width: 24
         height: 30
       alignment: 9
@@ -867,7 +867,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 663
-        y: 58
+        y: 69
         width: 24
         height: 30
       alignment: 9
@@ -888,8 +888,8 @@ TextureImporter:
       name: fang_staff_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 772
-        y: 59
+        x: 825
+        y: 70
         width: 24
         height: 29
       alignment: 9
@@ -911,7 +911,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 689
-        y: 58
+        y: 69
         width: 24
         height: 30
       alignment: 9
@@ -932,8 +932,8 @@ TextureImporter:
       name: fang_staff_one_handed_walk_1
       rect:
         serializedVersion: 2
-        x: 741
-        y: 59
+        x: 767
+        y: 70
         width: 29
         height: 29
       alignment: 9
@@ -955,7 +955,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 715
-        y: 58
+        y: 69
         width: 24
         height: 30
       alignment: 9
@@ -976,8 +976,8 @@ TextureImporter:
       name: fang_staff_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 824
-        y: 59
+        x: 877
+        y: 70
         width: 22
         height: 29
       alignment: 9
@@ -998,8 +998,8 @@ TextureImporter:
       name: fang_staff_one_handed_walk_5
       rect:
         serializedVersion: 2
-        x: 848
-        y: 59
+        x: 901
+        y: 70
         width: 22
         height: 29
       alignment: 9
@@ -1020,8 +1020,8 @@ TextureImporter:
       name: fang_staff_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 668
-        y: 27
+        x: 749
+        y: 38
         width: 30
         height: 21
       alignment: 9
@@ -1042,8 +1042,8 @@ TextureImporter:
       name: fang_staff_one_handed_die_1
       rect:
         serializedVersion: 2
-        x: 175
-        y: 3
+        x: 278
+        y: 14
         width: 37
         height: 16
       alignment: 9
@@ -1064,8 +1064,8 @@ TextureImporter:
       name: fang_staff_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 96
-        y: 2
+        x: 199
+        y: 13
         width: 37
         height: 17
       alignment: 9
@@ -1086,8 +1086,8 @@ TextureImporter:
       name: fang_staff_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 876
-        y: 29
+        x: 957
+        y: 40
         width: 36
         height: 19
       alignment: 9
@@ -1109,7 +1109,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 296
-        y: 52
+        y: 63
         width: 13
         height: 36
       alignment: 9
@@ -1131,7 +1131,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 33
-        y: 51
+        y: 62
         width: 17
         height: 37
       alignment: 9
@@ -1152,8 +1152,8 @@ TextureImporter:
       name: fang_staff_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 638
-        y: 9
+        x: 741
+        y: 20
         width: 39
         height: 10
       alignment: 9
@@ -1174,8 +1174,8 @@ TextureImporter:
       name: fang_staff_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 313
-        y: 24
+        x: 394
+        y: 35
         width: 33
         height: 24
       alignment: 9
@@ -1196,8 +1196,8 @@ TextureImporter:
       name: fang_staff_one_handed_attack_4
       rect:
         serializedVersion: 2
-        x: 61
-        y: 1
+        x: 164
+        y: 12
         width: 33
         height: 18
       alignment: 9
@@ -1219,7 +1219,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 380
-        y: 53
+        y: 64
         width: 12
         height: 35
       alignment: 9
@@ -1241,7 +1241,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 394
-        y: 53
+        y: 64
         width: 12
         height: 35
       alignment: 9
@@ -1263,7 +1263,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 408
-        y: 53
+        y: 64
         width: 12
         height: 35
       alignment: 9
@@ -1285,7 +1285,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 422
-        y: 53
+        y: 64
         width: 12
         height: 35
       alignment: 9
@@ -1307,7 +1307,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 449
-        y: 53
+        y: 64
         width: 10
         height: 35
       alignment: 9
@@ -1329,7 +1329,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 461
-        y: 53
+        y: 64
         width: 10
         height: 35
       alignment: 9
@@ -1351,7 +1351,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 473
-        y: 53
+        y: 64
         width: 10
         height: 35
       alignment: 9
@@ -1373,7 +1373,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 436
-        y: 53
+        y: 64
         width: 11
         height: 35
       alignment: 9
@@ -1395,7 +1395,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 485
-        y: 53
+        y: 64
         width: 10
         height: 35
       alignment: 9
@@ -1417,7 +1417,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 497
-        y: 53
+        y: 64
         width: 10
         height: 35
       alignment: 9
@@ -1439,7 +1439,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 311
-        y: 52
+        y: 63
         width: 10
         height: 36
       alignment: 9
@@ -1461,7 +1461,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 323
-        y: 52
+        y: 63
         width: 10
         height: 36
       alignment: 9
@@ -1483,7 +1483,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 100
-        y: 51
+        y: 62
         width: 11
         height: 37
       alignment: 9
@@ -1505,7 +1505,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 335
-        y: 52
+        y: 63
         width: 10
         height: 36
       alignment: 9
@@ -1527,7 +1527,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 347
-        y: 52
+        y: 63
         width: 10
         height: 36
       alignment: 9
@@ -1549,7 +1549,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 165
-        y: 51
+        y: 62
         width: 10
         height: 37
       alignment: 9
@@ -1571,7 +1571,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 177
-        y: 51
+        y: 62
         width: 10
         height: 37
       alignment: 9
@@ -1593,7 +1593,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 189
-        y: 51
+        y: 62
         width: 10
         height: 37
       alignment: 9
@@ -1615,7 +1615,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 113
-        y: 51
+        y: 62
         width: 11
         height: 37
       alignment: 9
@@ -1637,7 +1637,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 201
-        y: 51
+        y: 62
         width: 10
         height: 37
       alignment: 9
@@ -1659,7 +1659,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 126
-        y: 51
+        y: 62
         width: 11
         height: 37
       alignment: 9
@@ -1681,7 +1681,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 139
-        y: 51
+        y: 62
         width: 11
         height: 37
       alignment: 9
@@ -1703,7 +1703,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 152
-        y: 51
+        y: 62
         width: 11
         height: 37
       alignment: 9
@@ -1725,7 +1725,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 359
-        y: 53
+        y: 64
         width: 19
         height: 35
       alignment: 9
@@ -1746,8 +1746,8 @@ TextureImporter:
       name: fang_staff_one_handed_cast_24
       rect:
         serializedVersion: 2
-        x: 837
-        y: 29
+        x: 918
+        y: 40
         width: 37
         height: 19
       alignment: 9
@@ -1768,8 +1768,8 @@ TextureImporter:
       name: fang_staff_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 407
-        y: 25
+        x: 488
+        y: 36
         width: 34
         height: 23
       alignment: 9
@@ -1790,8 +1790,8 @@ TextureImporter:
       name: fang_staff_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 890
-        y: 61
+        x: 943
+        y: 72
         width: 30
         height: 27
       alignment: 9
@@ -1812,8 +1812,8 @@ TextureImporter:
       name: fang_staff_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 473
-        y: 6
+        x: 576
+        y: 17
         width: 33
         height: 13
       alignment: 9
@@ -1834,8 +1834,8 @@ TextureImporter:
       name: fang_staff_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 338
-        y: 5
+        x: 441
+        y: 16
         width: 38
         height: 14
       alignment: 9
@@ -1856,8 +1856,8 @@ TextureImporter:
       name: fang_staff_one_handed_sweep_2
       rect:
         serializedVersion: 2
-        x: 508
-        y: 7
+        x: 611
+        y: 18
         width: 38
         height: 12
       alignment: 9
@@ -1878,8 +1878,8 @@ TextureImporter:
       name: fang_staff_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 143
-        y: 22
+        x: 224
+        y: 33
         width: 29
         height: 26
       alignment: 9
@@ -1900,8 +1900,8 @@ TextureImporter:
       name: fang_staff_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 253
-        y: 23
+        x: 334
+        y: 34
         width: 28
         height: 25
       alignment: 9
@@ -1922,8 +1922,8 @@ TextureImporter:
       name: fang_staff_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 434
-        y: 6
+        x: 537
+        y: 17
         width: 37
         height: 13
       alignment: 9
@@ -1944,8 +1944,8 @@ TextureImporter:
       name: fang_staff_one_handed_sweep_6
       rect:
         serializedVersion: 2
-        x: 246
-        y: 4
+        x: 349
+        y: 15
         width: 38
         height: 15
       alignment: 9
@@ -1966,8 +1966,8 @@ TextureImporter:
       name: fang_staff_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 348
-        y: 24
+        x: 429
+        y: 35
         width: 29
         height: 24
       alignment: 9
@@ -1988,8 +1988,8 @@ TextureImporter:
       name: fang_staff_one_handed_spin_0
       rect:
         serializedVersion: 2
-        x: 754
-        y: 9
+        x: 857
+        y: 20
         width: 32
         height: 10
       alignment: 9
@@ -2010,8 +2010,8 @@ TextureImporter:
       name: fang_staff_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 214
-        y: 3
+        x: 317
+        y: 14
         width: 30
         height: 16
       alignment: 9
@@ -2032,8 +2032,8 @@ TextureImporter:
       name: fang_staff_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 623
-        y: 8
+        x: 726
+        y: 19
         width: 13
         height: 11
       alignment: 9
@@ -2054,8 +2054,8 @@ TextureImporter:
       name: fang_staff_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 788
-        y: 9
+        x: 891
+        y: 20
         width: 22
         height: 10
       alignment: 9
@@ -2076,8 +2076,8 @@ TextureImporter:
       name: fang_staff_one_handed_spin_4
       rect:
         serializedVersion: 2
-        x: 326
-        y: 4
+        x: 429
+        y: 15
         width: 10
         height: 15
       alignment: 9
@@ -2098,8 +2098,8 @@ TextureImporter:
       name: fang_staff_one_handed_spin_5
       rect:
         serializedVersion: 2
-        x: 906
-        y: 10
+        x: 0
+        y: 0
         width: 37
         height: 9
       alignment: 9
@@ -2120,8 +2120,8 @@ TextureImporter:
       name: fang_staff_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 826
-        y: 10
+        x: 929
+        y: 21
         width: 38
         height: 9
       alignment: 9
@@ -2143,7 +2143,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 246
-        y: 52
+        y: 63
         width: 15
         height: 36
       alignment: 9
@@ -2165,7 +2165,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 225
-        y: 52
+        y: 63
         width: 19
         height: 36
       alignment: 9
@@ -2187,7 +2187,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 605
-        y: 58
+        y: 69
         width: 30
         height: 30
       alignment: 9
@@ -2208,8 +2208,8 @@ TextureImporter:
       name: fang_staff_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 679
-        y: 9
+        x: 782
+        y: 20
         width: 38
         height: 10
       alignment: 9
@@ -2230,8 +2230,8 @@ TextureImporter:
       name: fang_staff_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 914
-        y: 29
+        x: 0
+        y: 11
         width: 36
         height: 19
       alignment: 9
@@ -2252,8 +2252,8 @@ TextureImporter:
       name: fang_staff_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 952
-        y: 29
+        x: 38
+        y: 11
         width: 31
         height: 19
       alignment: 9
@@ -2275,7 +2275,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 534
-        y: 54
+        y: 65
         width: 19
         height: 34
       alignment: 9
@@ -2296,8 +2296,8 @@ TextureImporter:
       name: fang_staff_one_handed_double_5
       rect:
         serializedVersion: 2
-        x: 135
-        y: 3
+        x: 238
+        y: 14
         width: 38
         height: 16
       alignment: 9
@@ -2319,7 +2319,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 509
-        y: 54
+        y: 65
         width: 23
         height: 34
       alignment: 9
@@ -2340,8 +2340,8 @@ TextureImporter:
       name: fang_staff_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 283
-        y: 23
+        x: 364
+        y: 34
         width: 28
         height: 25
       alignment: 9
@@ -2362,8 +2362,8 @@ TextureImporter:
       name: fang_staff_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 798
-        y: 59
+        x: 851
+        y: 70
         width: 24
         height: 29
       alignment: 9
@@ -2385,7 +2385,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 280
-        y: 52
+        y: 63
         width: 14
         height: 36
       alignment: 9
@@ -2407,7 +2407,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 213
-        y: 51
+        y: 62
         width: 10
         height: 37
       alignment: 9
@@ -2429,7 +2429,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 50
+        y: 61
         width: 10
         height: 38
       alignment: 9
@@ -2451,7 +2451,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 69
-        y: 51
+        y: 62
         width: 14
         height: 37
       alignment: 9
@@ -2472,8 +2472,8 @@ TextureImporter:
       name: fang_staff_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 739
-        y: 28
+        x: 820
+        y: 39
         width: 31
         height: 20
       alignment: 9
@@ -2494,8 +2494,8 @@ TextureImporter:
       name: fang_staff_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 772
-        y: 28
+        x: 853
+        y: 39
         width: 31
         height: 20
       alignment: 9
@@ -2516,8 +2516,8 @@ TextureImporter:
       name: fang_staff_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 571
-        y: 27
+        x: 652
+        y: 38
         width: 31
         height: 21
       alignment: 9
@@ -2538,8 +2538,8 @@ TextureImporter:
       name: fang_staff_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 980
-        y: 61
+        x: 29
+        y: 32
         width: 26
         height: 27
       alignment: 9
@@ -2560,8 +2560,8 @@ TextureImporter:
       name: fang_staff_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 0
-        y: 21
+        x: 57
+        y: 32
         width: 26
         height: 27
       alignment: 9
@@ -2582,8 +2582,8 @@ TextureImporter:
       name: fang_staff_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 922
-        y: 61
+        x: 975
+        y: 72
         width: 27
         height: 27
       alignment: 9
@@ -2604,8 +2604,8 @@ TextureImporter:
       name: fang_staff_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 951
-        y: 61
+        x: 0
+        y: 32
         width: 27
         height: 27
       alignment: 9
@@ -2626,8 +2626,8 @@ TextureImporter:
       name: fang_staff_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 79
-        y: 22
+        x: 160
+        y: 33
         width: 30
         height: 26
       alignment: 9
@@ -2648,8 +2648,8 @@ TextureImporter:
       name: fang_staff_dual_walk_2
       rect:
         serializedVersion: 2
-        x: 111
-        y: 22
+        x: 192
+        y: 33
         width: 30
         height: 26
       alignment: 9
@@ -2670,8 +2670,8 @@ TextureImporter:
       name: fang_staff_dual_walk_3
       rect:
         serializedVersion: 2
-        x: 28
-        y: 21
+        x: 85
+        y: 32
         width: 26
         height: 27
       alignment: 9
@@ -2692,8 +2692,8 @@ TextureImporter:
       name: fang_staff_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 203
-        y: 22
+        x: 284
+        y: 33
         width: 23
         height: 26
       alignment: 9
@@ -2714,8 +2714,8 @@ TextureImporter:
       name: fang_staff_dual_walk_5
       rect:
         serializedVersion: 2
-        x: 228
-        y: 22
+        x: 309
+        y: 33
         width: 23
         height: 26
       alignment: 9
@@ -2736,8 +2736,8 @@ TextureImporter:
       name: fang_staff_dual_die_0
       rect:
         serializedVersion: 2
-        x: 805
-        y: 28
+        x: 886
+        y: 39
         width: 30
         height: 20
       alignment: 9
@@ -2759,7 +2759,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 85
-        y: 51
+        y: 62
         width: 13
         height: 37
       alignment: 9
@@ -2780,8 +2780,8 @@ TextureImporter:
       name: fang_staff_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 866
-        y: 10
+        x: 969
+        y: 21
         width: 38
         height: 9
       alignment: 9
@@ -2802,8 +2802,8 @@ TextureImporter:
       name: fang_staff_dual_attack_2
       rect:
         serializedVersion: 2
-        x: 472
-        y: 26
+        x: 553
+        y: 37
         width: 34
         height: 22
       alignment: 9
@@ -2824,8 +2824,8 @@ TextureImporter:
       name: fang_staff_dual_attack_3
       rect:
         serializedVersion: 2
-        x: 985
-        y: 29
+        x: 71
+        y: 11
         width: 30
         height: 19
       alignment: 9
@@ -2846,8 +2846,8 @@ TextureImporter:
       name: fang_staff_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
+        x: 103
+        y: 11
         width: 29
         height: 19
       alignment: 9
@@ -2868,8 +2868,8 @@ TextureImporter:
       name: fang_staff_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 443
-        y: 25
+        x: 524
+        y: 36
         width: 27
         height: 23
       alignment: 9
@@ -2890,8 +2890,8 @@ TextureImporter:
       name: fang_staff_dual_attack_6
       rect:
         serializedVersion: 2
-        x: 379
-        y: 24
+        x: 460
+        y: 35
         width: 26
         height: 24
       alignment: 9
@@ -2912,8 +2912,8 @@ TextureImporter:
       name: fang_staff_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 719
-        y: 9
+        x: 822
+        y: 20
         width: 33
         height: 10
       alignment: 9
@@ -2934,8 +2934,8 @@ TextureImporter:
       name: fang_staff_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 31
-        y: 0
+        x: 134
+        y: 11
         width: 28
         height: 19
       alignment: 9
@@ -2956,8 +2956,8 @@ TextureImporter:
       name: fang_staff_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 418
-        y: 5
+        x: 521
+        y: 16
         width: 14
         height: 14
       alignment: 9
@@ -2978,8 +2978,8 @@ TextureImporter:
       name: fang_staff_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 586
-        y: 7
+        x: 689
+        y: 18
         width: 35
         height: 12
       alignment: 9
@@ -3000,8 +3000,8 @@ TextureImporter:
       name: fang_staff_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 812
-        y: 9
+        x: 915
+        y: 20
         width: 12
         height: 10
       alignment: 9
@@ -3022,8 +3022,8 @@ TextureImporter:
       name: fang_staff_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 548
-        y: 7
+        x: 651
+        y: 18
         width: 36
         height: 12
       alignment: 9
@@ -3044,8 +3044,8 @@ TextureImporter:
       name: fang_staff_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 378
-        y: 5
+        x: 481
+        y: 16
         width: 38
         height: 14
       alignment: 9
@@ -3067,7 +3067,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 263
-        y: 52
+        y: 63
         width: 15
         height: 36
       alignment: 9
@@ -3089,7 +3089,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 52
-        y: 51
+        y: 62
         width: 15
         height: 37
       alignment: 9
@@ -3111,7 +3111,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 12
-        y: 51
+        y: 62
         width: 19
         height: 37
       alignment: 9
@@ -3132,8 +3132,8 @@ TextureImporter:
       name: fang_staff_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 286
-        y: 4
+        x: 389
+        y: 15
         width: 38
         height: 15
       alignment: 9
@@ -3154,8 +3154,8 @@ TextureImporter:
       name: fang_staff_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 700
-        y: 28
+        x: 781
+        y: 39
         width: 37
         height: 20
       alignment: 9
@@ -3176,8 +3176,8 @@ TextureImporter:
       name: fang_staff_dual_heavy_5
       rect:
         serializedVersion: 2
-        x: 540
-        y: 26
+        x: 621
+        y: 37
         width: 29
         height: 22
       alignment: 9
@@ -3199,7 +3199,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 555
-        y: 57
+        y: 68
         width: 28
         height: 31
       alignment: 9
@@ -3220,8 +3220,8 @@ TextureImporter:
       name: fang_staff_dual_double_4
       rect:
         serializedVersion: 2
-        x: 872
-        y: 59
+        x: 925
+        y: 70
         width: 16
         height: 29
       alignment: 9
@@ -3243,7 +3243,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 585
-        y: 57
+        y: 68
         width: 18
         height: 31
       alignment: 9
@@ -3264,8 +3264,8 @@ TextureImporter:
       name: fang_staff_dual_double_6
       rect:
         serializedVersion: 2
-        x: 56
-        y: 21
+        x: 137
+        y: 32
         width: 21
         height: 27
       alignment: 9
@@ -3286,8 +3286,8 @@ TextureImporter:
       name: fang_staff_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 174
-        y: 22
+        x: 255
+        y: 33
         width: 27
         height: 26
       alignment: 9
@@ -3300,6 +3300,72 @@ TextureImporter:
       bones: []
       spriteID: cf8cc11a45ad6814c92d34a49683262a
       internalID: 2145978557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 70
+        width: 25
+        height: 29
+      alignment: 9
+      pivot: {x: -0.32, y: -0.13793103}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d608a10bceb2e084f97019729e0f0932
+      internalID: -1200314289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 32
+        width: 22
+        height: 27
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 963e3a2137ffb804f97f9a169bb0d7fb
+      internalID: 134870532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fang_staff_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 741
+        y: 69
+        width: 24
+        height: 30
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.13333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a290f674001884744ac3f0d7596381df
+      internalID: -232152301
       vertices: []
       indices: 
       edges: []
@@ -3361,6 +3427,9 @@ TextureImporter:
       fang_staff_one_handed_attack_2: -325605968
       fang_staff_one_handed_attack_3: 435927532
       fang_staff_one_handed_attack_4: 1580494597
+      fang_staff_one_handed_block_0: -1200314289
+      fang_staff_one_handed_block_1: 134870532
+      fang_staff_one_handed_block_2: -232152301
       fang_staff_one_handed_cast_0: 851422253
       fang_staff_one_handed_cast_1: -532854459
       fang_staff_one_handed_cast_10: 2039141744

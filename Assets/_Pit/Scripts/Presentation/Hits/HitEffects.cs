@@ -23,7 +23,8 @@ namespace Pit.Presentation.Hits
     /// that hurt nobody: its skill's clip in its middle on the ground, a round one (<see cref="SkillAsset.AreaClip"/>) or a
     /// cone's for the way it points on the screen (<see cref="SkillAsset.ConeClips"/>); it is the trail of the swing that
     /// landed it, so that attacker has no other. A crit has its own star and blood, and one crit makes the whole trail a
-    /// crit's. A hit of damage or healing over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A
+    /// crit's. Of a hit that a shield took a part of, crit or not, sparks fly from the drawn shield in place of the star and the
+    /// blood. A hit of damage or healing over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A
     /// cast heal, mana from a skill or a potion, neither when it regenerated, and an effect that lands or starts anew
     /// (<see cref="EffectAsset.LandingClip"/>): a light at the feet, drawn as an area is, its circle on the ground under the unit,
     /// what climbs behind and before the body. Whom it helps is lit alive alone: one that fell in the
@@ -79,6 +80,7 @@ namespace Pit.Presentation.Hits
         private readonly SpriteClip? _trailWideCrit;
         private readonly SpriteClip? _impact;
         private readonly SpriteClip? _impactCrit;
+        private readonly SpriteClip? _blockSparks;
         private readonly SpriteClip? _bloodCrit;
         private readonly SpriteClip? _dust;
         private readonly AreaClip? _heal;
@@ -115,6 +117,7 @@ namespace Pit.Presentation.Hits
             _trailWideCrit = Filled(clips.TrailWideCrit);
             _impact = Filled(clips.Impact);
             _impactCrit = Filled(clips.ImpactCrit);
+            _blockSparks = Filled(clips.BlockSparks);
             _bloodCrit = Filled(clips.BloodCrit);
             _dust = Filled(clips.Dust);
             _heal = Filled(clips.Heal);
@@ -279,7 +282,15 @@ namespace Pit.Presentation.Hits
                     var feet = FeetOf(hit.Target, hit.Position, out var look);
                     var struck = StruckPoint(feet, look);
                     bool isMirrored = IsBlownLeft(hit, feet);
-                    ShowOverUnits(hit.IsCritical ? _impactCrit : _impact, struck, isMirrored, StarStep, now);
+                    if (hit.IsBlocked)
+                    {
+                        ShowOverUnits(_blockSparks, ShieldPoint(hit.Target, struck), isMirrored, StarStep, now);
+                    }
+                    else
+                    {
+                        ShowOverUnits(hit.IsCritical ? _impactCrit : _impact, struck, isMirrored, StarStep, now);
+                    }
+
                     if (hit.IsShot)
                     {
                         ShowOverUnits(_assets.HitClip(hit.SkillId), struck, isMirrored, UpperStep, now);
@@ -364,7 +375,11 @@ namespace Pit.Presentation.Hits
                 }
 
                 bool isMirrored = IsBlownLeft(hit, feet);
-                ShowDebris(hit.IsCritical ? _bloodCrit : NextBlood(), StruckPoint(feet, look), isMirrored, now);
+                if (!hit.IsBlocked)
+                {
+                    ShowDebris(hit.IsCritical ? _bloodCrit : NextBlood(), StruckPoint(feet, look), isMirrored, now);
+                }
+
                 // Water doesn't dust: who moves there splashes (WaterSteps).
                 if (!_waters.TryGetShallow(axes.ToLocal(feet), out _))
                 {
@@ -412,6 +427,19 @@ namespace Pit.Presentation.Hits
         private Vector3 StruckPoint(Vector3 feet, BodyLook look)
         {
             return feet + new Vector3(0f, _looks.PickBoundsOf(look).yMax * _config.HitHeightShare, 0f);
+        }
+
+        /// <summary>The middle of the shield as it is drawn now, in the view root's space; for a unit drawn without one, where any hit lands.</summary>
+        private Vector3 ShieldPoint(Entity unit, Vector3 struck)
+        {
+            if (!_units.TryGetDrawn(unit, out var view) || !view.Renderers[(int)UnitLayer.OffHand].enabled)
+            {
+                return struck;
+            }
+
+            // A gear sheet's frames are cut to what they show, so a frame's middle is the shield's.
+            var middle = view.Renderers[(int)UnitLayer.OffHand].sprite.bounds.center;
+            return view.Position + Vector3.Scale(middle, view.Layers.localScale);
         }
 
         /// <summary>Whether the hit drives to the left of the screen; straight up or down is neither side.</summary>

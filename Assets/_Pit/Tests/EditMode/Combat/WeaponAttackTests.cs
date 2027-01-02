@@ -29,6 +29,8 @@ namespace Pit.Tests.Combat
         private const int ShotCooldown = 30;
         private const int ShotImpact = 4;
         private const int RatHealth = 100_000;
+        /// <summary>The warrior's and the rat's.</summary>
+        private const float BodyRadius = 0.3f;
         /// <summary>One tile from the entry, center to center: in reach of slash and of the shot.</summary>
         private static readonly float2 Near = new float2(2.5f, 1.5f);
         /// <summary>5 tiles from the entry, center to center: only the shot reaches it.</summary>
@@ -47,6 +49,29 @@ namespace Pit.Tests.Combat
             var swing = sim.EntityManager.GetComponentData<Swing>(hero);
             Assert.That((swing.SkillId, swing.Target), Is.EqualTo((new ContentId(BowContent.Shot), rat)));
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "it shoots from where it stands");
+        }
+
+        /// <summary>A spear's blow is its own, whoever holds it, and reaches farther than the class's slash: 0.9 tiles, edge to edge, and no more (a hair nearer: of the exact distance the rounding decides).</summary>
+        [TestCase("warrior", TestContent.Spear, 0.899f, SkillUseResult.Used)]
+        [TestCase("warrior", TestContent.Spear, 1f, SkillUseResult.OutOfRange)]
+        [TestCase("cleric", TestContent.Spear, 0.899f, SkillUseResult.Used)]
+        [TestCase("cleric", TestContent.Spear, 1f, SkillUseResult.OutOfRange)]
+        [TestCase("warrior", Sword, 0.899f, SkillUseResult.OutOfRange)]
+        public void Spear_AnyClass_JabsFromNineTenths(string classKey, string held, float gap, SkillUseResult expected)
+        {
+            var content = new TestContent().CreateWithGuardian();
+            content.Classes.Find(c => c.Key == "cleric").IsStarter = true;
+            using var sim = NewSim(content);
+            var hero = Solo(sim, held, classKey);
+            string attack = held == TestContent.Spear ? TestContent.SpearJab : Slash;
+            Assert.That(AttackOf(sim, hero, classKey), Is.EqualTo(new ContentId(attack)));
+            var rat = sim.SpawnEnemy("rat", Arena, sim.LocalPosition(hero) + new float2(gap + (2f * BodyRadius), 0f));
+            int health = sim.EntityManager.HealthOf(rat);
+
+            Assert.That(Use(sim, hero, attack, rat), Is.EqualTo(expected));
+            sim.Tick(5);
+
+            Assert.That(sim.EntityManager.HealthOf(rat), expected == SkillUseResult.Used ? Is.LessThan(health) : Is.EqualTo(health));
         }
 
         [Test]

@@ -2845,6 +2845,123 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>A shield is what it blocks with, and its defense counts only on a hit it blocks.</summary>
+        [TestCase(StatType.BlockChance)]
+        [TestCase(StatType.BlockDefense)]
+        public void Build_ShieldWithoutItsBlock_Throws(StatType stat)
+        {
+            var without = new TestContent().Create();
+            Item(without, "wooden_shield").Modifiers.RemoveAll(modifier => modifier.Stat == stat);
+            AssertItemThrows(without, "wooden_shield");
+
+            var negative = new TestContent().Create();
+            Item(negative, "wooden_shield").Modifiers.Add(new StatModifier { Stat = stat, Flat = -5 });
+            AssertItemThrows(negative, "wooden_shield");
+        }
+
+        [Test]
+        public void Build_ShieldWithDefense_Throws([Values] bool isEnhancement, [Values] bool isPercent)
+        {
+            var definitions = EnhanceableShield();
+            var defense = new StatModifier { Stat = StatType.Defense, Flat = isPercent ? 0 : 1, Percent = isPercent ? 1 : 0 };
+            var shield = Item(definitions, "wooden_shield");
+            (isEnhancement ? shield.EnhancementModifiers : shield.Modifiers).Add(defense);
+
+            AssertRefusedWith(definitions, "wooden_shield", "Defense");
+        }
+
+        [Test]
+        public void Build_EnhancementRaisesAShieldsBlock_Built()
+        {
+            using var blob = new ContentBlobBuilder().Build(EnhanceableShield());
+
+            ref var shield = ref blob.Value.Items[blob.Value.FindItem(new ContentId("wooden_shield"))];
+            Assert.That((shield.EnhancementModifiers[0].Stat, shield.EnhancementModifiers[0].Flat), Is.EqualTo((StatType.BlockDefense, 3)));
+        }
+
+        /// <summary>Only a held shield blocks, so what makes a block possible stands on shields alone; and it is a number of points.</summary>
+        [TestCase(0, 1)]
+        [TestCase(1, 0)]
+        [TestCase(-1, 0)]
+        public void Build_BlockDefenseOnAnythingButAShield_Throws(int percent, int flat)
+        {
+            AssertModifierRefusedEverywhere(new StatModifier { Stat = StatType.BlockDefense, Flat = flat, Percent = percent });
+        }
+
+        /// <summary>Chances add up in points, so a percent of one would be something else than it says.</summary>
+        [Test]
+        public void Build_PercentOfBlockChance_Throws()
+        {
+            AssertModifierRefusedEverywhere(new StatModifier { Stat = StatType.BlockChance, Flat = 50, Percent = 10 });
+        }
+
+        /// <summary>A raise has the modifiers of the first level in other numbers, so one of its own may be a percent.</summary>
+        [Test]
+        public void Build_PercentOfBlockChanceInARaise_Throws()
+        {
+            var definitions = new TestContent().Create();
+            var passive = Skill(definitions, "toughness");
+            passive.PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.BlockChance, Flat = 50 } };
+            passive.Raises.Add(new SkillLevelDefinition { Level = 2, GoldCost = 400, PassiveModifiers = { new StatModifier { Stat = StatType.BlockChance, Flat = 60, Percent = 10 } } });
+
+            AssertRefusedWith(definitions, "toughness", "BlockChance");
+        }
+
+        [Test]
+        public void Build_PercentOfABlockOnAShield_Throws([Values(StatType.BlockChance, StatType.BlockDefense)] StatType stat, [Values] bool isEnhancement)
+        {
+            var definitions = EnhanceableShield();
+            var shield = Item(definitions, "wooden_shield");
+            (isEnhancement ? shield.EnhancementModifiers : shield.Modifiers).Add(new StatModifier { Stat = stat, Percent = 10 });
+
+            AssertRefusedWith(definitions, "wooden_shield", stat.ToString());
+        }
+
+        /// <summary>A passive, a buff, a set and any item may raise the chance of whoever holds a shield.</summary>
+        [Test]
+        public void Build_FlatBlockChance_AnywhereBuilt()
+        {
+            foreach (var (place, _, modifiers) in ModifierPlaces(out var definitions))
+            {
+                modifiers.Add(new StatModifier { Stat = StatType.BlockChance, Flat = 150 });
+                Assert.That(() => new ContentBlobBuilder().Build(definitions).Dispose(), Throws.Nothing, place);
+            }
+        }
+
+        /// <summary>A class blocks by its shield.</summary>
+        [Test]
+        public void Build_BaseBlockOnAClass_Throws([Values(StatType.BlockChance, StatType.BlockDefense)] StatType stat)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Classes.Find(definition => definition.Key == "warrior").BaseStats.Set(stat, 1);
+
+            AssertRefusedWith(definitions, "warrior", stat.ToString());
+        }
+
+        /// <summary>An enemy has no shield to take off: it blocks with both numbers or has neither.</summary>
+        [TestCase(0, 0, false)]
+        [TestCase(200, 50, false)]
+        [TestCase(200, 0, true)]
+        [TestCase(0, 50, true)]
+        [TestCase(-1, -1, true)]
+        [TestCase(1001, 50, true)]
+        public void Build_EnemyBlock_BothOrNeither(int chance, int defense, bool isRefused)
+        {
+            var definitions = new TestContent().Create();
+            var rat = definitions.Enemies.Find(enemy => enemy.Key == "rat");
+            (rat.Stats.BlockChance, rat.Stats.BlockDefense) = (chance, defense);
+
+            if (isRefused)
+            {
+                AssertRefusedWith(definitions, "rat", "BlockChance");
+                return;
+            }
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            var stats = blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].Stats;
+            Assert.That((stats.BlockChance, stats.BlockDefense), Is.EqualTo((chance, defense)));
+        }
+
         [Test]
         public void Build_AttackSpeed_InTheBlob()
         {
@@ -3130,6 +3247,34 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("'short_bow'"));
         }
 
+        /// <summary>A spear names its own basic attack too: a blow of physical damage alone, where a bow's flies.</summary>
+        [Test]
+        public void Build_BadSpearAttack_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Item(d, TestContent.Spear).BasicAttackSkill = null, "'spear'"),
+                (d => Item(d, TestContent.Spear).BasicAttackSkill = "", "'spear'"),
+                (d => Item(d, "rusty_sword").BasicAttackSkill = TestContent.SpearJab, "'rusty_sword'"),
+                (d => Skill(d, TestContent.SpearJab).ProjectileSpeed = 12f, "'spear'"),
+                (d => Skill(d, TestContent.SpearJab).MagicDamagePercent = 50, "'spear'"),
+                (d => Skill(d, TestContent.SpearJab).Kind = SkillKind.Magic, "'spear'"),
+                (d => (Skill(d, TestContent.SpearJab).DamagePercent, Skill(d, TestContent.SpearJab).Effect) = (0, "poison"), "'spear'"),
+            };
+
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new TestContent().CreateWithGuardian();
+                cases[i].Break(definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(cases[i].Key), $"case {i}");
+            }
+
+            using var blob = new ContentBlobBuilder().Build(new TestContent().CreateWithGuardian());
+            ref var content = ref blob.Value;
+            Assert.That(content.Items[content.FindItem(new ContentId(TestContent.Spear))].BasicAttackSkillId, Is.EqualTo(new ContentId(TestContent.SpearJab)));
+            Assert.That(content.Skills[content.FindSkill(new ContentId(TestContent.SpearJab))].IsBasicAttack, Is.True);
+        }
+
         /// <summary>
         /// A basic attack, whoever's it is, is no class's or enemy's ordinary skill: used as one it would share the basic
         /// attack's cooldown and crits. A class may list its own (the characters don't know it as a skill), and an enemy may
@@ -3197,6 +3342,10 @@ namespace Pit.Tests.Content
             var packMule = new TestContent().Create();
             Skill(packMule, "pack_mule").Armors = ArmorType.Light;
             AssertSkillThrows(packMule, "pack_mule");
+
+            var beside = new TestContent().CreateWithGuardian();
+            Skill(beside, TestContent.SpearAndShield).Weapons = WeaponType.Spear;
+            AssertSkillThrows(beside, TestContent.SpearAndShield);
         }
 
         /// <summary>Active skills are bound only to weapon types (Yura, 2026-12-21).</summary>
@@ -3431,6 +3580,39 @@ namespace Pit.Tests.Content
             var dualWield = new TestContent().Create();
             Skill(dualWield, "dual_wield").Raises.Add(new SkillLevelDefinition());
             AssertSkillThrows(dualWield, "dual_wield");
+
+            var beside = new TestContent().CreateWithGuardian();
+            Skill(beside, TestContent.SpearAndShield).Raises.Add(new SkillLevelDefinition());
+            AssertSkillThrows(beside, TestContent.SpearAndShield);
+        }
+
+        /// <summary>A shield stands beside two-handed melee weapons only: one hand leaves room for it anyway, and a bow has none.</summary>
+        [Test]
+        public void Build_ShieldBeside_TwoHandedMeleeTypesOnly()
+        {
+            foreach (var types in new[] { WeaponType.Spear, WeaponType.TwoHandedSword | WeaponType.TwoHandedAxe | WeaponType.TwoHandedStaff })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").ShieldBeside = types;
+                using var blob = new ContentBlobBuilder().Build(definitions);
+                Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("dual_wield"))].ShieldBeside, Is.EqualTo(types));
+            }
+
+            foreach (var type in new[] { WeaponType.OneHandedSword, WeaponType.OneHandedAxe, WeaponType.OneHandedStaff, WeaponType.Shield, WeaponType.PhysicalBow, WeaponType.MagicBow, (WeaponType)1024 })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, "dual_wield").ShieldBeside = WeaponType.Spear | type;
+                AssertRefusedWith(definitions, "dual_wield", "ShieldBeside");
+            }
+        }
+
+        [Test]
+        public void Build_ShieldBesideOnActiveSkill_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "whirlwind").ShieldBeside = WeaponType.Spear;
+
+            AssertSkillThrows(definitions, "whirlwind");
         }
 
         /// <summary>
@@ -3969,6 +4151,55 @@ namespace Pit.Tests.Content
         private void AssertItemThrows(ContentDefinitions definitions, string key)
         {
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
+        private void AssertRefusedWith(ContentDefinitions definitions, string key, string field)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains(field), key);
+        }
+
+        /// <summary>Everything but a shield that has modifiers: what it is, the key a refusal names and the list itself.</summary>
+        private List<(string Place, string Key, List<StatModifier> Modifiers)> ModifierPlaces(out ContentDefinitions definitions)
+        {
+            definitions = new TestContent().Create();
+            var set = AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor");
+            return new List<(string, string, List<StatModifier>)>
+            {
+                ("an armor", "leather_cap", Item(definitions, "leather_cap").Modifiers),
+                ("a weapon", "rusty_sword", Item(definitions, "rusty_sword").Modifiers),
+                ("an enhancement", "iron_helmet", Item(definitions, "iron_helmet").EnhancementModifiers),
+                ("an effect", "battle_cry_fx", Effect(definitions, "battle_cry_fx").Modifiers),
+                ("a set", "robe_set", set.Steps[0].Modifiers),
+                ("a passive", "toughness", Skill(definitions, "toughness").PassiveModifiers),
+            };
+        }
+
+        private void AssertModifierRefusedEverywhere(StatModifier modifier)
+        {
+            foreach (var (_, key, modifiers) in ModifierPlaces(out var definitions))
+            {
+                modifiers.Add(modifier);
+                AssertRefusedWith(definitions, key, modifier.Stat.ToString());
+                modifiers.Remove(modifier);
+            }
+
+            Assert.That(() => new ContentBlobBuilder().Build(CleanPlaces()).Dispose(), Throws.Nothing, "precondition: without it all is built");
+
+            ContentDefinitions CleanPlaces()
+            {
+                ModifierPlaces(out var clean);
+                return clean;
+            }
+        }
+
+        /// <summary>The test's shield, of a rank that can be enhanced: each level adds 3 to its block defense.</summary>
+        private ContentDefinitions EnhanceableShield()
+        {
+            var definitions = new TestContent().Create();
+            var shield = Item(definitions, "wooden_shield");
+            (shield.Rank, shield.MaxEnhancementLevel) = (1, 5);
+            shield.EnhancementModifiers.Add(new StatModifier { Stat = StatType.BlockDefense, Flat = 3 });
+            return definitions;
         }
 
         private ContentDefinitions Charging()

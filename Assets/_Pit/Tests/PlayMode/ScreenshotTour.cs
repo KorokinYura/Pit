@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
@@ -25,6 +26,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Crafting;
+using Pit.Sim.Discovery;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
@@ -46,6 +48,7 @@ using Pit.UI.NewGame;
 using Pit.UI.Settings;
 using Pit.UI.Skills;
 using Pit.UI.Training;
+using Pit.UI.Wiki;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Collections;
@@ -122,8 +125,11 @@ namespace Pit.Tests.PlayMode
         private const string WildDog = "wild_dog";
         // How much of a picture's middle ShootClose enlarges (its pixels), and how many times.
         private const int CloseScale = 3;
+        // From the picture's middle up to that of _closeTall, so that a blocked hit's word is on it.
+        private const int CloseTallRise = 150;
         private readonly Vector2Int _closeWide = new Vector2Int(640, 260);
         private readonly Vector2Int _closeSmall = new Vector2Int(300, 200);
+        private readonly Vector2Int _closeTall = new Vector2Int(480, 560);
 
         private readonly GameScenes _game = new GameScenes();
         private readonly SceneTrips _scenes;
@@ -394,10 +400,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             var (skill, effect, place) = TeachToggle(hero);
-            var sender = _game.Container.Resolve<ICharacterCommandSender>();
-            _switchOff = () => sender.SwitchToggle(hero, skill, false);
-            sender.SwitchToggle(hero, skill, true);
-            yield return _game.NextTick();
+            yield return SwitchOn(hero, skill);
             SetMana(hero, 60);
             yield return _game.NextTick();
             yield return Frames(3);
@@ -539,6 +542,123 @@ namespace Pit.Tests.PlayMode
             yield return Frames(3);
             Assert.That((view.Chosen, view.Message.text), Is.EqualTo((bread, "Needs level 5")));
             yield return ShootWindow(WindowId.Quests, Entity.Null, "150-quest-needs-level");
+        }
+
+        /// <summary>
+        /// The wiki on the page of an enemy with many drops and a rare list, on that of an enemy of a clan, scrolled down to its two
+        /// rare lists, and on the page of an item that comes from many places. Each time the player has met one enemy alone and
+        /// found part of its drops, so open lines stand beside closed ones. Then, by a link, the page of an item made at the forge,
+        /// with the village closed, which would open every ingredient. The quest log, the village, the recipes and what the
+        /// player has met and found are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Wiki()
+        {
+            yield return StartInField();
+            FreezeDecisions();
+            LeaveTrainingBehind();
+            var facts = _game.Container.Resolve<WikiFacts>();
+            facts.Read();
+            var looter = facts.Enemies.Where(enemy => facts.RareListsOf(enemy).Any(list => list.Items.Count > 1)).OrderByDescending(enemy => facts.DropsOf(enemy).Count).First();
+            var member = facts.Enemies.First(enemy => facts.ClanOf(enemy).Count > 1 && facts.RareListsOf(enemy).Count > 1);
+            MeetAlone(looter, 1234, EveryOtherDrop(facts, looter));
+            yield return _game.NextTick();
+            yield return OpenByKey(Key.B);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<WikiView>();
+            yield return ChooseEntry(view.Enemies, looter);
+            Assert.That(view.EnemyPage.Killed.text, Is.EqualTo("Killed: 1,234"));
+            var drops = view.Details.GetComponentsInChildren<DropRowView>();
+            Assert.That(drops.Select(drop => drop.Name.Target.IsNone).Distinct().Count(), Is.EqualTo(2), "open drops and closed ones");
+            AssertRareOpenAndClosed(view.Details);
+            yield return ShootWindow(WindowId.Wiki, Entity.Null, "170-wiki-enemy");
+
+            MeetAlone(member, 56, EveryOtherDrop(facts, member));
+            yield return _game.NextTick();
+            yield return Frames(3);
+            yield return ChooseEntry(view.Enemies, member);
+            Assert.That(view.EnemyPage.Killed.text, Is.EqualTo("Killed: 56"));
+            // The page's first lines are the clan's, the enemy itself among them.
+            var clan = facts.ClanOf(member);
+            var helpers = view.Details.GetComponentsInChildren<WikiLineView>().Take(clan.Count);
+            Assert.That(helpers.Select(line => line.Name.Text.text == WikiEntry.ClosedName), Is.EqualTo(clan.Select(helper => helper != member)).And.Some.True, "only itself is open");
+            AssertRareOpenAndClosed(view.Details);
+            view.Details.Scroll.verticalNormalizedPosition = 0f;
+            yield return ShootWindow(WindowId.Wiki, Entity.Null, "173-wiki-clan");
+
+            // Dropped by several, so that one of them may be closed, and with the most other parts on its page.
+            var knowledge = _game.Container.Resolve<WikiKnowledge>();
+            var items = _game.Container.Resolve<ContentAssetIndex>();
+            var item = items.ItemIds.Where(id => facts.DroppedBy(id).Count(source => knowledge.IsListed(source.EnemyId)) > 1)
+                .OrderByDescending(id => PartsOf(facts, knowledge, id)).ThenByDescending(id => facts.DroppedBy(id).Count).First();
+            MeetAlone(facts.DroppedBy(item).First(source => knowledge.IsListed(source.EnemyId)).EnemyId, 7, new[] { item });
+            yield return _game.NextTick();
+            Click(view.Tabs[1]);
+            Click(view.Filters[_game.Container.Resolve<ItemCategories>().Row.ToList().IndexOf(_game.Container.Resolve<ItemCategories>().Of(item))]);
+            // Found by its name, wherever in the list it stands.
+            view.Items.Search.Field.text = items.ItemName(item);
+            yield return Frames(3);
+            yield return ChooseEntry(view.Items, item);
+            view.Items.Search.Field.text = "";
+            yield return Frames(3);
+            Assert.That(view.ItemPage.Name.text, Is.EqualTo(items.ItemName(item)));
+            Assert.That(view.Details.GetComponentsInChildren<ValueLineView>().Select(line => line.Name.Text.text == WikiEntry.ClosedName).Distinct().Count(), Is.EqualTo(2), "open lines and closed ones");
+            yield return ShootWindow(WindowId.Wiki, Entity.Null, "174-wiki-item");
+
+            // Of those a new game can make of several things, the one with the longest card.
+            var words = _game.Container.Resolve<ItemText>();
+            var body = new StringBuilder();
+            int LengthOf(ContentId id)
+            {
+                words.WriteBody(body, new ShownItem(id));
+                return body.Length;
+            }
+
+            var forged = items.ItemIds.Where(id => facts.CanBeGot(id) && facts.RecipesFor(id).Any(recipe => facts.IngredientsOf(recipe).Count > 1)).OrderByDescending(LengthOf).First();
+            var recipe = facts.RecipesFor(forged).First(candidate => facts.IngredientsOf(candidate).Count > 1);
+            var ingredient = facts.IngredientsOf(recipe)[0].Item;
+            FindAlone(forged, ingredient);
+            if (!knowledge.IsRecipeKnown(recipe))
+            {
+                LearnForThePicture(recipe);
+            }
+
+            CloseVillage();
+            yield return _game.NextTick();
+            Click(view.Filters[0]);
+            view.Items.Search.Field.text = items.ItemName(ingredient);
+            yield return Frames(3);
+            yield return ChooseEntry(view.Items, ingredient);
+            view.Items.Search.Field.text = "";
+            yield return Frames(3);
+            Click(view.Details.GetComponentsInChildren<LinkView>().First(link => link.Target == forged));
+            yield return Frames(3);
+            Assert.That(view.ItemPage.Name.text, Is.EqualTo(items.ItemName(forged)));
+            Assert.That(view.Items.Rows.Single(row => row.gameObject.activeSelf && row.Entry == forged).Button.IsChosen, Is.True, "its row is shown and chosen");
+            Assert.That(view.Details.GetComponentsInChildren<DropRowView>().Select(row => row.Name.Target.IsNone).Distinct().Count(), Is.EqualTo(2), "open ingredients and closed ones");
+            if (items.ItemIds.Count(knowledge.IsItemOpen) < view.Items.Rows.Count)
+            {
+                Assert.That(view.Items.Rows.Any(row => row.gameObject.activeSelf && !row.Button.interactable), Is.True, "closed rows after the open ones");
+            }
+
+            yield return ShootWindow(WindowId.Wiki, Entity.Null, "175-wiki-forged-item");
+        }
+
+        /// <summary>The buttons over the groups, all four there, with the dev tools' wrench and as a release build has them. The quest log and the buttons are put back after.</summary>
+        [UnityTest]
+        public IEnumerator ButtonsOverTheGroups()
+        {
+            yield return StartInField();
+            LeaveTrainingBehind();
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var panel = _game.Container.Resolve<GroupPanelView>();
+            Assert.That((panel.ToolButton.gameObject.activeSelf, panel.WikiButton.gameObject.activeSelf), Is.EqualTo((true, true)));
+            Shoot("171-buttons-with-wrench");
+
+            TakeWrenchAway(panel);
+            yield return Frames(3);
+            Shoot("172-buttons");
         }
 
         [UnityTest]
@@ -1522,17 +1642,284 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator HealerLearnTab()
         {
+            yield return ShootLearnTab(StartsWithAllyHeal, "a class that starts with a heal for an ally", "159-healer-learn");
+        }
+
+        /// <summary>The same of the first class that starts with a taunt, the Guardian, then the tab scrolled to its end. The hero is put back after.</summary>
+        [UnityTest]
+        public IEnumerator GuardianLearnTab()
+        {
+            yield return ShootLearnTab(StartsWithTaunt, "a class that starts with a taunt", "176-guardian-learn");
+            _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>().LearnScroll.verticalNormalizedPosition = 0f;
+            yield return Frames(2);
+            Shoot("176-guardian-learn-end");
+        }
+
+        /// <summary>The stats window of the hero as that Guardian, its shield in hand: the rows of its chance to block and of what a block adds.</summary>
+        [UnityTest]
+        public IEnumerator GuardianStats()
+        {
             yield return StartInField();
             var hero = Selected();
-            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
-            ForgetLearned(hero);
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
+            // The gear counts in one tick, the roster reads it in the next.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return OpenByKey(Key.T);
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Stats, hero), Is.True, "the stats window is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Stats.StatsView>();
+            var stats = _game.World.EntityManager.GetComponentData<FinalStats>(hero).Value;
+            foreach (var stat in new[] { StatType.BlockChance, StatType.BlockDefense })
+            {
+                Assert.That(stats.Get(stat), Is.GreaterThan(0), $"its shield gives {stat}");
+                Assert.That(view.Rows, Has.Some.Matches<Pit.UI.Stats.StatRowView>(row => row.Stat == stat && row.gameObject.activeInHierarchy), $"a row for {stat}");
+            }
+
+            Shoot("177-stats-block");
+        }
+
+        /// <summary>
+        /// The same Guardian with its toggle on, staged as <see cref="Hits"/> and as close as the camera goes: with the canvas, for
+        /// the effect's icon at the group panel, then without it as its shield takes a part of a blow from the side it faces: the
+        /// word, the sparks and the lifted shield, and a moment later; then of a crit; then of two blows of three, while it
+        /// strikes one of the three, so a plain number stands beside the blocked ones. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GuardianBlocks()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
+            ZoomIn();
+            // Up the road from there: a twig on the ground would look like a part of the shield.
+            yield return StageFight(hero, grid => WidestOpenGround(grid) + OnScreen(0f, 3.2f));
+            var (skill, effect) = ToggleOf(hero);
+            yield return SwitchOn(hero, skill);
+            SetMana(hero, 100);
+            yield return _game.NextTick();
+            _game.Container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+            var picture = _game.Container.Resolve<ContentAssetIndex>().EffectIcon(effect);
+            Assert.That(
+                _game.Container.Resolve<GroupPanelView>().GetComponentsInChildren<EffectIconView>(),
+                Has.Some.Matches<EffectIconView>(icon => icon.Icon.sprite == picture),
+                "the toggle's icon at the group panel");
+            Shoot("178-guardian-toggle");
+
+            _game.Container.Resolve<Canvas>().enabled = false;
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(hero, out var view), Is.True, "the hero is drawn");
+            float front = view!.Facing == Facing.Right ? 1f : -1f;
+            int kind = KindWithTrail();
+            var enemy = SpawnSturdyEnemies(hero, new[] { (kind, OnScreen(0.8f * front, 0f)) })[0];
+            yield return Strike(new[] { (enemy, hero, 7, false) }, blocked: 1);
+            AssertBlocks(view, "Block 7");
+            ShootClose("179-block", _closeTall, CloseTallRise);
+            yield return Step(0.1f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Block), "its shield is still up");
+            ShootClose("179-block-later", _closeTall, CloseTallRise);
+
+            yield return Step(ClearSeconds);
+            yield return Strike(new[] { (enemy, hero, 14, true) }, blocked: 1);
+            AssertBlocks(view, "Block 14");
+            ShootClose("179-block-crit", _closeTall, CloseTallRise);
+
+            yield return Step(ClearSeconds);
+            var others = SpawnSturdyEnemies(hero, new[] { (kind, OnScreen(0.4f * front, 1.2f)), (kind, OnScreen(0.4f * front, -1.2f)) });
+            yield return Strike(new[] { (enemy, hero, 7, false), (others[0], hero, 9, false), (others[1], hero, 12, false), (hero, enemy, 8, false) }, blocked: 2);
+            Assert.That(NumbersShown(), Is.SupersetOf(new[] { "Block 7", "Block 9", "12", "8" }), "every blow's number");
+            ShootClose("179-block-crowd", _closeTall, CloseTallRise);
+            yield return Step(0.1f);
+            ShootClose("179-block-crowd-later", _closeTall, CloseTallRise);
+        }
+
+        /// <summary>A blocked hit as it should be seen: the shield's move, the sparks, a character's red flash and the word with the number.</summary>
+        private void AssertBlocks(UnitView view, string number)
+        {
+            Assert.That((view.Clip, view.Flash), Is.EqualTo((UnitClip.Block, (FlashKind?)FlashKind.Character)), "its shield moves, and it flashes red");
+            Assert.That(IsDrawn(_game.Container.Resolve<PresentationConfig>().HitEffects.BlockSparks.Frames), Is.True, "the sparks");
+            Assert.That(NumbersShown(), Has.Member(number), "the word and the number");
+        }
+
+        private List<string> NumbersShown()
+        {
+            return _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<TextMeshPro>().Select(text => text.text).ToList();
+        }
+
+        /// <summary>
+        /// A character with each spear of the content up from the hero, a shield beside every second one, the camera as close as
+        /// it goes; all is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Spears()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Time.timeScale = 0f;
+            ZoomIn();
+            var spears = WeaponsOf(WeaponType.Spear);
+            var shields = WeaponsOf(WeaponType.Shield);
+            Assert.That(spears, Has.Count.GreaterThan(1), "spears, one alone and one beside a shield");
+            var hands = spears.Select((spear, i) => (spear, i % 2 == 1 ? shields[i / 2 % shields.Count] : default)).ToList();
+            var holders = LineUp(hero, hands);
+            yield return Frames(3);
+            AssertOpenWindows(0);
+            for (int i = 0; i < holders.Count; i++)
+            {
+                Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(holders[i], out var view), Is.True, "the one with the spear is drawn");
+                Assert.That(
+                    (view!.Renderers[(int)UnitLayer.MainHand].enabled, view.Renderers[(int)UnitLayer.OffHand].enabled),
+                    Is.EqualTo((true, !hands[i].Item2.IsNone)),
+                    $"its hands, {hands[i]}");
+            }
+
+            AssertOnScreen(holders);
+
+            Shoot("180-field-spears");
+        }
+
+        /// <summary>
+        /// The skills window of the hero as that Guardian with a spear alone in its hands: the tooltip of its toggle, then, among the
+        /// passive skills, that of the one that lets a shield stand beside the spear, and near it, dimmed, the one that needs a
+        /// shield. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GuardianSkillTips()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
+            ArmWith(hero, WeaponType.Spear);
+            yield return _game.NextTick();
             yield return OpenSkills(hero);
+            yield return ShootSkillTip(ShownSkills(), ToggleOf(hero).Skill, "Drains ", "181-guardian-toggle-tip");
+
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
-            Click(view.Tabs[(int)SkillTab.Learn]);
-            view.LearnScroll.verticalNormalizedPosition = 1f;
+            Click(view.Tabs[(int)SkillTab.Passive]);
             yield return Frames(2);
-            Assert.That(view.Rows.Count(row => row.gameObject.activeSelf), Is.GreaterThan(1), "the skills to learn");
-            Shoot("159-healer-learn");
+            var beside = FirstSkill(LetsAShieldBeside, "a passive that lets a shield stand beside a weapon");
+            var mastery = SlotOf(view.PassiveGrid, FirstSkill(IsShieldPassive, "a passive that needs a shield"));
+            AssertDimmed(SlotOf(view.PassiveGrid, beside), false, "the passive that needs nothing");
+            AssertDimmed(mastery, true, "the passive that needs a shield, without one");
+            yield return Hover(SlotOf(view.PassiveGrid, beside));
+            var tip = OnCanvas((RectTransform)_game.Container.Resolve<Tooltip>().transform);
+            Assert.That(tip.Overlaps(OnCanvas((RectTransform)mastery.transform)), Is.False, "the tooltip doesn't cover the dimmed one");
+            yield return ShootSkillTip(view.PassiveGrid, beside, "A shield fits the off hand beside", "182-guardian-passive-tip");
+        }
+
+        /// <summary>
+        /// The bar and the group panel of the hero as that Guardian: its toggle on and its buff that needs a shield on it, their
+        /// effects' icons side by side at the group panel; then, its mana spent, the toggle asleep on the bar. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GuardianEffects()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
+            yield return _game.NextTick();
+            var (skill, effect) = ToggleOf(hero);
+            yield return SwitchOn(hero, skill);
+            SetMana(hero, 60);
+            var wall = EffectOf(FirstSkill(IsShieldBuff, "a buff for its user that needs a shield"));
+            _restore += () => Drop(hero, wall);
+            var entityManager = _game.World.EntityManager;
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, Source = hero, EffectId = wall, ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            // It lands in one tick, the roster reads it in the next.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var icons = Array.ConvertAll(_game.Container.Resolve<GroupPanelView>().GetComponentsInChildren<EffectIconView>(), icon => icon.Icon.sprite);
+            int toggleAt = Array.IndexOf(icons, assets.EffectIcon(effect));
+            int wallAt = Array.IndexOf(icons, assets.EffectIcon(wall));
+            Assert.That(Mathf.Min(toggleAt, wallAt), Is.GreaterThanOrEqualTo(0), "both effects' icons at the group panel");
+            Assert.That(Mathf.Abs(toggleAt - wallAt), Is.EqualTo(1), "side by side");
+            Shoot("183-guardian-effects");
+
+            SetMana(hero, 0);
+            yield return WaitUntil(() => IsAsleep(hero, skill), "the toggle without mana sleeps");
+            SetMana(hero, 15);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var bar = Object.FindAnyObjectByType<BottomBarView>();
+            var slot = bar.Slots[SlotOf(hero, skill)];
+            Assert.That((slot.Light.enabled, slot.Light.sprite), Is.EqualTo((true, bar.ToggleAsleep)), "the ring of a sleeping toggle");
+            Shoot("184-guardian-toggle-asleep");
+        }
+
+        /// <summary>
+        /// The inventory of the hero as that Guardian: with a spear alone, the off hand free for a shield; with a shield beside the
+        /// spear; then the cards of the two. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GuardianHands()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
+            ArmWith(hero, WeaponType.Spear);
+            yield return OpenHands(hero);
+            var (mainHand, offHand) = ShownHands();
+            Assert.That((mainHand.Item.IsNone, offHand.Item.IsNone, offHand.Slot.Dim.enabled), Is.EqualTo((false, true, false)), "a spear, and room for a shield");
+            Shoot("185-inventory-guardian-spear");
+
+            Arm(_game.World.EntityManager.GetBuffer<EquipmentSlot>(hero), WeaponsOf(WeaponType.Spear)[0], WeaponsOf(WeaponType.Shield)[0]);
+            _game.World.EntityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            // As in ItemCards: stopped time holds the hero still, not the camera.
+            Time.timeScale = 0f;
+            yield return Frames(3);
+            Assert.That((mainHand.Item.IsNone, offHand.Item.IsNone), Is.EqualTo((false, false)), "a spear and a shield");
+            Shoot("186-inventory-spear-and-shield");
+
+            var card = _game.Container.Resolve<ItemCard>();
+            Click(mainHand.Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the spear's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("Spear").And.Contain("\nRange "), "the kind line names the weapon's type, and how far it reaches");
+            Shoot("187-item-card-spear");
+
+            Click(offHand.Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the shield's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("\nBlock chance ").And.Contain("\nBlock defense "), "what it blocks with");
+            Shoot("188-item-card-shield");
+        }
+
+        /// <summary>The inventory of the hero as it is, of a class that holds no shield beside a spear: the spear, darker, in the off hand too. Its hands are put back after.</summary>
+        [UnityTest]
+        public IEnumerator SpearInBothHands()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Hold(hero, WeaponsOf(WeaponType.Spear)[0]);
+            yield return OpenHands(hero);
+            var (mainHand, offHand) = ShownHands();
+            Assert.That((mainHand.Item.IsNone, offHand.Item.IsNone, offHand.Slot.Dim.enabled), Is.EqualTo((false, true, true)), "the spear takes the off hand too");
+            Shoot("189-inventory-spear-in-both-hands");
+        }
+
+        /// <summary>Opens the hero's inventory and waits until it shows the gear just put on.</summary>
+        private IEnumerator OpenHands(Entity hero)
+        {
+            yield return OpenByKey(Key.I);
+            // The gear counts in one tick, the window reads it in the next.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
+        }
+
+        /// <summary>The slots of the two hands in the open inventory.</summary>
+        private (ItemSlotView MainHand, ItemSlotView OffHand) ShownHands()
+        {
+            var slots = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>().Equipment;
+            var layout = default(EquipmentLayout);
+            return (slots[layout.SlotOf(EquipmentSlotKind.MainHand)], slots[layout.SlotOf(EquipmentSlotKind.OffHand)]);
         }
 
         /// <summary>
@@ -1554,15 +1941,15 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The tooltip of the content's first taunt in the skills window of the hero as a character of the first class that can
-        /// learn it: a skill not known is listed only for a class that teaches it. The hero is put back after.
+        /// The tooltip of the content's first taunt in the skills window of the hero as a character of the first class that starts
+        /// with it. The hero is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator TauntSkillTip()
         {
             yield return StartInField();
             var hero = Selected();
-            Become(hero, LearnsTaunt, "a class that can learn a taunt");
+            Become(hero, StartsWithTaunt, "a class that starts with a taunt");
             yield return OpenSkills(hero);
             yield return ShootSkillTip(ShownSkills(), TauntSkill(), "Attacks only the taunter", "72-taunt-tip");
         }
@@ -2114,6 +2501,8 @@ namespace Pit.Tests.PlayMode
                 Assert.That(view!.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "with its bow");
             }
 
+            AssertOnScreen(archers);
+
             Shoot("38-field-bows");
         }
 
@@ -2134,8 +2523,10 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = 0f;
             int own = arrows.Count;
             var targets = LineUpEnemies(hero);
-            LooseArrows(LineUpArchers(hero), targets);
+            var archers = LineUpArchers(hero);
+            LooseArrows(archers, targets);
             yield return Frames(3);
+            AssertOnScreen(archers);
             AssertOpenWindows(0);
             Assert.That(arrows.Count, Is.GreaterThanOrEqualTo(own + targets.Count), "every arrow is drawn");
             Shoot("39-field-arrows");
@@ -3229,6 +3620,26 @@ namespace Pit.Tests.PlayMode
             return (active, passive);
         }
 
+        /// <summary>The first toggle the hero's class can learn that needs no gear, and its effect.</summary>
+        private (ContentId Skill, ContentId Effect) ToggleOf(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ref var learnable = ref content.Classes[content.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)].Learnable;
+            for (int i = 0; i < learnable.Length; i++)
+            {
+                ref var skill = ref content.Skills[content.FindSkill(learnable[i].SkillId)];
+                if (skill.IsToggle && skill.Weapons == WeaponType.None && skill.Armors == ArmorType.None)
+                {
+                    return (skill.Id, skill.EffectId);
+                }
+            }
+
+            Assert.Fail("the hero's class can learn a toggle that needs no gear");
+            return default;
+        }
+
         /// <summary>
         /// A setup shortcut: the hero learns its class's first toggle skill and has it on the bar's first free slot. Returns
         /// it, its effect and its place on the bar; the tear-down puts the hero's skills, bar and mana back.
@@ -3236,20 +3647,7 @@ namespace Pit.Tests.PlayMode
         private (ContentId Skill, ContentId Effect, int Place) TeachToggle(Entity hero)
         {
             var entityManager = _game.World.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
-            ref var learnable = ref content.Classes[content.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)].Learnable;
-            ContentId toggle = default, effect = default;
-            for (int i = 0; i < learnable.Length && toggle.IsNone; i++)
-            {
-                ref var skill = ref content.Skills[content.FindSkill(learnable[i].SkillId)];
-                if (skill.IsToggle && skill.Weapons == WeaponType.None && skill.Armors == ArmorType.None)
-                {
-                    (toggle, effect) = (skill.Id, skill.EffectId);
-                }
-            }
-
-            Assert.That(toggle.IsNone, Is.False, "the hero's class can learn a toggle that needs no gear");
+            var (toggle, effect) = ToggleOf(hero);
             var known = entityManager.GetBuffer<KnownSkill>(hero);
             int knownCount = known.Length;
             known.Add(new KnownSkill { SkillId = toggle, Level = 1 });
@@ -3274,10 +3672,26 @@ namespace Pit.Tests.PlayMode
                 {
                     entityManager.SetComponentData(hero, previousMana);
                 }
-
-                Assert.That(entityManager.GetBuffer<ActiveToggle>(hero, true).IsEmpty, Is.True, "the toggle is off for the next stops");
             };
             return (toggle, effect, free);
+        }
+
+        /// <summary>The hero's toggle is switched on, as a click does; the tear-down switches it off and checks that it is.</summary>
+        private IEnumerator SwitchOn(Entity hero, ContentId skill)
+        {
+            var entityManager = _game.World.EntityManager;
+            var sender = _game.Container.Resolve<ICharacterCommandSender>();
+            _switchOff = () => sender.SwitchToggle(hero, skill, false);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    Assert.That(entityManager.GetBuffer<ActiveToggle>(hero, true).IsEmpty, Is.True, "the toggle is off for the next stops");
+                }
+            };
+            sender.SwitchToggle(hero, skill, true);
+            yield return _game.NextTick();
+            Assert.That(entityManager.GetBuffer<ActiveToggle>(hero, true).IsEmpty, Is.False, "the toggle is on");
         }
 
         /// <summary>A share of the hero's maximum mana, written past the rules.</summary>
@@ -3474,20 +3888,20 @@ namespace Pit.Tests.PlayMode
             };
         }
 
-        /// <summary>The content's weapons that shoot, by rank.</summary>
+        /// <summary>The content's bows, by rank.</summary>
         private List<ContentId> BowsOf(ref ContentBlob content)
         {
             var bows = new List<(int Rank, ContentId Id)>();
             for (int i = 0; i < content.Items.Length; i++)
             {
                 ref var item = ref content.Items[i];
-                if (!item.BasicAttackSkillId.IsNone)
+                if ((item.Weapon & (WeaponType.PhysicalBow | WeaponType.MagicBow)) != 0)
                 {
                     bows.Add((item.Rank, item.Id));
                 }
             }
 
-            Assert.That(bows, Is.Not.Empty, "a weapon that shoots");
+            Assert.That(bows, Is.Not.Empty, "a bow");
             bows.Sort((a, b) => a.Rank.CompareTo(b.Rank));
             return bows.ConvertAll(bow => bow.Id);
         }
@@ -3497,10 +3911,16 @@ namespace Pit.Tests.PlayMode
         {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            var bows = BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value);
+            Hold(hero, BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value)[^1]);
+        }
+
+        /// <summary>A setup shortcut: the weapon alone in the hero's hands; the tear-down puts its own weapons back.</summary>
+        private void Hold(Entity hero, ContentId weapon)
+        {
+            var entityManager = _game.World.EntityManager;
             var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
             var previous = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
-            Arm(equipment, bows[^1]);
+            Arm(equipment, weapon);
             entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             _restore += () =>
             {
@@ -3590,7 +4010,8 @@ namespace Pit.Tests.PlayMode
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<LearnedRecipe>());
             var known = query.GetSingletonEntity();
             var previous = entityManager.GetBuffer<LearnedRecipe>(known).AsNativeArray().ToArray();
-            _restore += () => entityManager.GetBuffer<LearnedRecipe>(known).CopyFrom(previous);
+            Action undo = () => entityManager.GetBuffer<LearnedRecipe>(known).CopyFrom(previous);
+            _restore = undo + _restore;
             entityManager.GetBuffer<LearnedRecipe>(known).Add(new LearnedRecipe { RecipeId = recipe });
         }
 
@@ -3626,56 +4047,137 @@ namespace Pit.Tests.PlayMode
             return weapon;
         }
 
-        private void Arm(DynamicBuffer<EquipmentSlot> equipment, ContentId weapon)
+        private void Arm(DynamicBuffer<EquipmentSlot> equipment, ContentId weapon, ContentId offHand = default)
         {
             var layout = default(EquipmentLayout);
             equipment[layout.SlotOf(EquipmentSlotKind.MainHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = weapon };
-            equipment[layout.SlotOf(EquipmentSlotKind.OffHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+            equipment[layout.SlotOf(EquipmentSlotKind.OffHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand, ItemId = offHand };
         }
 
         /// <summary>
-        /// A setup shortcut: for every bow of the content a figure with the hero's look and gear that holds it, side by
-        /// side up the screen from the hero, clear of the trees below it. A figure has only what a view draws, so no rule knows it; the tear-down takes them away.
+        /// A setup shortcut: for every bow of the content a figure that holds it (<see cref="LineUp"/>).
         /// </summary>
         private List<Entity> LineUpArchers(Entity hero)
         {
-            const float Spacing = 1.2f;
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            return LineUp(hero, BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value).ConvertAll(bow => (bow, default(ContentId))));
+        }
+
+        /// <summary>
+        /// A setup shortcut: for every pair of items a figure with the hero's look and gear that holds them, side by
+        /// side up the screen from the hero, where nothing tall hides them. A figure has only what a view draws, so no rule knows it; the tear-down takes them away.
+        /// </summary>
+        /// <param name="hands">What is in the main hand and in the other one, which may be none.</param>
+        private List<Entity> LineUp(Entity hero, IReadOnlyList<(ContentId MainHand, ContentId OffHand)> hands)
+        {
             var entityManager = _game.World.EntityManager;
-            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            var bows = BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value);
-            var archers = new List<Entity>();
+            var figures = new List<Entity>();
             _restore += () =>
             {
-                foreach (var archer in archers)
+                foreach (var figure in figures)
                 {
-                    if (entityManager.Exists(archer))
+                    if (entityManager.Exists(figure))
                     {
-                        entityManager.DestroyEntity(archer);
+                        entityManager.DestroyEntity(figure);
                     }
                 }
             };
             var gear = entityManager.GetBuffer<EquipmentSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             var place = entityManager.GetComponentData<LocalTransform>(hero);
             var stats = entityManager.GetComponentData<FinalStats>(hero);
-            for (int i = 0; i < bows.Count; i++)
+            var offsets = ClearRow(hero, hands.Count);
+            for (int i = 0; i < hands.Count; i++)
             {
-                // Left, right, farther left, farther right.
-                float right = (i / 2 + 1) * Spacing * (i % 2 == 0 ? -1f : 1f);
-                var archer = entityManager.CreateEntity();
-                archers.Add(archer);
-                entityManager.AddComponentData(archer, place.Translate(new float3(OnScreen(right, 2.4f), 0f)));
-                entityManager.AddComponentData(archer, entityManager.GetComponentData<Team>(hero));
-                entityManager.AddComponentData(archer, new Health { Current = stats.Value.MaxHp });
-                entityManager.AddComponentData(archer, stats);
-                entityManager.AddComponentData(archer, entityManager.GetComponentData<Character>(hero));
-                entityManager.AddComponentData(archer, entityManager.GetComponentData<Appearance>(hero));
-                entityManager.AddSharedComponent(archer, entityManager.GetSharedComponent<LocationId>(hero));
-                var equipment = entityManager.AddBuffer<EquipmentSlot>(archer);
+                var figure = entityManager.CreateEntity();
+                figures.Add(figure);
+                entityManager.AddComponentData(figure, place.Translate(new float3(offsets[i], 0f)));
+                entityManager.AddComponentData(figure, entityManager.GetComponentData<Team>(hero));
+                entityManager.AddComponentData(figure, new Health { Current = stats.Value.MaxHp });
+                entityManager.AddComponentData(figure, stats);
+                entityManager.AddComponentData(figure, entityManager.GetComponentData<Character>(hero));
+                entityManager.AddComponentData(figure, entityManager.GetComponentData<Appearance>(hero));
+                entityManager.AddSharedComponent(figure, entityManager.GetSharedComponent<LocationId>(hero));
+                var equipment = entityManager.AddBuffer<EquipmentSlot>(figure);
                 equipment.CopyFrom(gear);
-                Arm(equipment, bows[i]);
+                Arm(equipment, hands[i].MainHand, hands[i].OffHand);
             }
 
-            return archers;
+            return figures;
+        }
+
+        /// <summary>So many places in a row up the screen from the unit, the nearest to it first, each on open ground that no tree below it covers.</summary>
+        private List<float2> ClearRow(Entity hero, int count)
+        {
+            const float Up = 2.4f;
+            const float Spacing = 0.75f;
+            // Past it a figure is under the group panel or off the picture.
+            const float Farthest = 3.7f;
+            // How far up the screen from its foot a tree reaches.
+            const float TreeHeight = 4f;
+            const float Step = 0.1f;
+            var entityManager = _game.World.EntityManager;
+            var grid = _game.NavGrid(_game.FindLocation(entityManager.GetSharedComponent<LocationId>(hero).Index));
+            var feet = entityManager.GetComponentData<LocalTransform>(hero).Position.xy;
+            var places = new List<float>();
+            for (float side = 0f; side <= Farthest && places.Count < count; side += Step)
+            {
+                foreach (float right in new[] { side, -side })
+                {
+                    if (places.Count < count && places.TrueForAll(taken => math.abs(taken - right) >= Spacing) && IsClear(right))
+                    {
+                        places.Add(right);
+                    }
+                }
+            }
+
+            Assert.That(places, Has.Count.EqualTo(count), "clear ground for every figure");
+            return places.ConvertAll(right => OnScreen(right, Up));
+
+            bool IsClear(float right)
+            {
+                for (float below = 0f; below <= TreeHeight; below += 0.5f)
+                {
+                    for (float aside = -0.5f; aside <= 0.5f; aside += 0.5f)
+                    {
+                        if (!grid.IsWalkable(grid.ToCell(feet + OnScreen(right + aside, Up - below))))
+                        {
+                            return false;
+                        }
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        /// <summary>Each stands on the picture with a figure's room around it.</summary>
+        private void AssertOnScreen(IReadOnlyList<Entity> units)
+        {
+            const float Room = 0.05f;
+            var camera = _game.Container.Resolve<PresentationScene>().Camera;
+            foreach (var unit in units)
+            {
+                var place = ScreenPointOf(unit) / new Vector2(camera.pixelWidth, camera.pixelHeight);
+                Assert.That(Mathf.Min(place.x, place.y, 1f - place.x, 1f - place.y), Is.GreaterThan(Room), $"on the screen, {place}");
+            }
+        }
+
+        /// <summary>The content's items of a weapon's type, by rank.</summary>
+        private List<ContentId> WeaponsOf(WeaponType type)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var found = new List<(int Rank, ContentId Id)>();
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                if (content.Items[i].Weapon == type)
+                {
+                    found.Add((content.Items[i].Rank, content.Items[i].Id));
+                }
+            }
+
+            Assert.That(found, Is.Not.Empty, $"an item of type {type}");
+            return found.OrderBy(item => item.Rank).Select(item => item.Id).ToList();
         }
 
         /// <summary>
@@ -4132,10 +4634,19 @@ namespace Pit.Tests.PlayMode
             return false;
         }
 
-        /// <summary>It can learn the content's first taunt.</summary>
-        private bool LearnsTaunt(ref ContentBlob content, ref ClassBlob characterClass)
+        /// <summary>It knows the content's first taunt from the hire.</summary>
+        private bool StartsWithTaunt(ref ContentBlob content, ref ClassBlob characterClass)
         {
-            return CanLearn(ref characterClass, TauntSkill());
+            var taunt = TauntSkill();
+            for (int i = 0; i < characterClass.SkillIds.Length; i++)
+            {
+                if (characterClass.SkillIds[i] == taunt)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool LearnsCharge(ref ContentBlob content, ref ClassBlob characterClass)
@@ -4721,7 +5232,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>The picture, and beside it, as name-close, so much of its middle enlarged <see cref="CloseScale"/> times, pixel by pixel.</summary>
-        private void ShootClose(string name, Vector2Int size)
+        /// <param name="rise">How many pixels above the picture's middle.</param>
+        private void ShootClose(string name, Vector2Int size, int rise = 0)
         {
             Shoot(name);
             var picture = _game.Capture(_game.Container.Resolve<PresentationScene>().Camera);
@@ -4731,7 +5243,7 @@ namespace Pit.Tests.PlayMode
                 var from = picture.GetPixels32();
                 var to = new Color32[close.width * close.height];
                 int left = (picture.width - size.x) / 2;
-                int low = (picture.height - size.y) / 2;
+                int low = (picture.height - size.y) / 2 + rise;
                 for (int i = 0; i < to.Length; i++)
                 {
                     to[i] = from[(low + i / close.width / CloseScale) * picture.width + left + i % close.width / CloseScale];
@@ -5200,6 +5712,91 @@ namespace Pit.Tests.PlayMode
             WriteLog(Array.Empty<ActiveQuest>(), QuestsBefore(first));
         }
 
+        /// <summary>Of its plain drops, then of its rare ones.</summary>
+        private ContentId[] EveryOtherDrop(WikiFacts facts, ContentId enemy)
+        {
+            var drops = facts.DropsOf(enemy).Select(drop => drop.ItemId).Concat(facts.RareListsOf(enemy).SelectMany(list => list.Items)).Distinct();
+            return drops.Where((_, place) => place % 2 == 0).ToArray();
+        }
+
+        /// <summary>How many parts an item's page has besides who drops it.</summary>
+        private int PartsOf(WikiFacts facts, WikiKnowledge knowledge, ContentId item)
+        {
+            return new[]
+            {
+                facts.RecipesFor(item).Any(knowledge.IsRecipeKnown),
+                facts.IsSold(item),
+                facts.QuestsGiving(item).Count > 0,
+                facts.IsFromDismantling(item),
+                facts.RecipesUsing(item).Any(knowledge.IsRecipeKnown),
+            }.Count(hasPart => hasPart);
+        }
+
+        /// <summary>A setup shortcut: the player has met this enemy only and found these of its drops, which opened the items too; the tear-down puts back what was met and found.</summary>
+        private void MeetAlone(ContentId enemy, int kills, ContentId[] found)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<FoundItem>());
+            var itemsBefore = query.GetSingletonBuffer<FoundItem>(true).AsNativeArray().ToArray();
+            var items = itemsBefore.Concat(found.Select(item => new FoundItem { ItemId = item })).Distinct().ToArray();
+            WriteDiscoveries(new[] { new MetEnemy { EnemyId = enemy, Kills = kills } }, found.Select(item => new FoundDrop { EnemyId = enemy, ItemId = item }).ToArray(), items);
+        }
+
+        /// <summary>A setup shortcut: the player has met nobody and found these items only; the tear-down puts back what was met and found.</summary>
+        private void FindAlone(params ContentId[] found)
+        {
+            WriteDiscoveries(Array.Empty<MetEnemy>(), Array.Empty<FoundDrop>(), found.Select(item => new FoundItem { ItemId = item }).ToArray());
+        }
+
+        private void WriteDiscoveries(MetEnemy[] met, FoundDrop[] drops, FoundItem[] items)
+        {
+            // Before the earlier ones, so of several calls the first one's state, the player's, is the last put back.
+            _restore = _game.WriteDiscoveries(met, drops, items) + _restore;
+        }
+
+        /// <summary>A setup shortcut: the village isn't open yet, as in a new game; the tear-down opens it again.</summary>
+        private void CloseVillage()
+        {
+            var entityManager = _game.World.EntityManager;
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadWrite<OpenedLocation>());
+            var locations = query.GetSingletonEntity();
+            var before = entityManager.GetBuffer<OpenedLocation>(locations, true).AsNativeArray().ToArray();
+            Action undo = () => entityManager.GetBuffer<OpenedLocation>(locations).CopyFrom(before);
+            _restore = undo + _restore;
+            var others = before.Where(place => !(assets.TryGetLocation(place.LocationId, out var asset) && asset.IsHub)).ToArray();
+            entityManager.GetBuffer<OpenedLocation>(locations).CopyFrom(others);
+        }
+
+        /// <summary>A click on an open entry's row of the wiki, its page drawn.</summary>
+        private IEnumerator ChooseEntry(WikiListView list, ContentId entry)
+        {
+            Click(list.Rows.Single(row => row.gameObject.activeSelf && row.Entry == entry).Button);
+            yield return Frames(3);
+        }
+
+        /// <summary>The slots of a page's rare lists; a drop's own slot is none of them.</summary>
+        private void AssertRareOpenAndClosed(WikiColumn page)
+        {
+            var slots = page.GetComponentsInChildren<WikiSlotView>().Where(slot => slot.transform.parent == page.SlotTemplate.transform.parent);
+            Assert.That(slots.Select(slot => slot.Item.IsNone).Distinct().Count(), Is.EqualTo(2), "open rare slots and closed ones");
+        }
+
+        /// <summary>The header as a build without the dev tools has it; the tear-down puts the wrench back.</summary>
+        private void TakeWrenchAway(GroupPanelView panel)
+        {
+            void Show(bool isShown)
+            {
+                panel.ToolButton.gameObject.SetActive(isShown);
+                foreach (var button in new[] { panel.HubButton, panel.GroupsButton, panel.QuestsButton, panel.WikiButton })
+                {
+                    ((RectTransform)button.transform).anchoredPosition += new Vector2(isShown ? panel.HeaderPitch : -panel.HeaderPitch, 0f);
+                }
+            }
+
+            Show(false);
+            _restore += () => Show(true);
+        }
+
         /// <summary>A setup shortcut: nobody is above this level; the tear-down puts the levels back.</summary>
         private void CapLevels(int level)
         {
@@ -5433,7 +6030,8 @@ namespace Pit.Tests.PlayMode
         /// The attackers swing together and every blow lands in the tick their swings end; then to where a blow shows best.
         /// The swing names no skill, so it only draws, and the damage is the request's: the same number every run.
         /// </summary>
-        private IEnumerator Strike(IReadOnlyList<(Entity Attacker, Entity Target, int Damage, bool IsCritical)> blows)
+        /// <param name="blocked">Of how many of the blows, the first ones, a shield takes a part; the damage is what is left.</param>
+        private IEnumerator Strike(IReadOnlyList<(Entity Attacker, Entity Target, int Damage, bool IsCritical)> blows, int blocked = 0)
         {
             var entityManager = _game.World.EntityManager;
             // The new ones are drawn, and stand where they were put.
@@ -5452,9 +6050,10 @@ namespace Pit.Tests.PlayMode
                 yield return _game.NextTick();
             }
 
-            foreach (var blow in blows)
+            for (int i = 0; i < blows.Count; i++)
             {
-                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = blow.Target, Source = blow.Attacker, Amount = blow.Damage * StatRules.Point, IsCritical = blow.IsCritical });
+                var blow = blows[i];
+                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = blow.Target, Source = blow.Attacker, Amount = blow.Damage * StatRules.Point, IsCritical = blow.IsCritical, IsBlocked = i < blocked });
             }
 
             yield return _game.NextTick();
@@ -5767,6 +6366,12 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
+        private bool LetsAShieldBeside(ref SkillBlob skill) => skill.IsPassive && skill.ShieldBeside != WeaponType.None;
+
+        private bool IsShieldPassive(ref SkillBlob skill) => skill.IsPassive && skill.Weapons == WeaponType.Shield;
+
+        private bool IsShieldBuff(ref SkillBlob skill) => skill.Target == SkillTarget.Self && !skill.IsPassive && !skill.IsToggle && !skill.EffectId.IsNone && skill.Weapons == WeaponType.Shield;
+
         /// <summary>A character's charge: a beast's needs no weapon.</summary>
         private bool IsCharge(ref SkillBlob skill)
         {
@@ -5847,6 +6452,22 @@ namespace Pit.Tests.PlayMode
             yield return _game.NextTick();
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+        }
+
+        /// <summary>The Learn tab of the hero as a character of the first such class that knows only what its class starts with. The tear-down puts the hero back.</summary>
+        private IEnumerator ShootLearnTab(ClassChoice takes, string wanted, string name)
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, takes, wanted);
+            ForgetLearned(hero);
+            yield return OpenSkills(hero);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
+            Click(view.Tabs[(int)SkillTab.Learn]);
+            view.LearnScroll.verticalNormalizedPosition = 1f;
+            yield return Frames(2);
+            Assert.That(view.Rows.Count(row => row.gameObject.activeSelf), Is.GreaterThan(1), "the skills to learn");
+            Shoot(name);
         }
 
         /// <summary>The active skills in the open skills window.</summary>

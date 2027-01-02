@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -14,7 +15,7 @@ namespace Pit.Tests.Performance
 {
     /// <summary>
     /// What the main menu waits for as it opens: the five slots read, each a late game's save (measurements.md, One save): eight
-    /// groups of four and the hero with full bags and gear, skills and bars, and a full stash. Printed, no ceiling.
+    /// groups of four and the hero with full bags and gear, skills and bars, a full stash, and everything met and found. Printed, no ceiling.
     /// </summary>
     [Category("Performance")]
     public sealed class LateSavesTests
@@ -106,7 +107,18 @@ namespace Pit.Tests.Performance
             save.NextPersistentId = next;
             save.CompletedQuests.AddRange(content.Quests.Select(quest => Id(quest.Key)));
             save.OpenedLocations = content.Locations.Select(location => Id(location.Key)).ToList();
+            var enemies = content.Enemies.Where(enemy => !enemy.IsDummy).ToArray();
+            save.MetEnemies = enemies.Select(enemy => new MetEnemyRecord { EnemyId = Id(enemy.Key), Kills = 1000 }).ToList();
+            save.FoundDrops = enemies.SelectMany(enemy => DropsOf(content, enemy).Select(item => new FoundDropRecord { EnemyId = Id(enemy.Key), ItemId = Id(item) })).ToList();
+            save.FoundItems = items.ToList();
             return save;
+        }
+
+        /// <summary>The items of the enemy's loot table and its rare lists, each once.</summary>
+        private IEnumerable<string> DropsOf(ContentDefinitions content, EnemyDefinition enemy)
+        {
+            return content.LootTables.Where(table => table.Key == enemy.LootTable)
+                .SelectMany(table => table.Entries.Select(entry => entry.Item).Concat(table.Rolls.SelectMany(roll => roll.Items))).Distinct();
         }
 
         private ulong Upgraded(SaveGame save, int item, ulong id)

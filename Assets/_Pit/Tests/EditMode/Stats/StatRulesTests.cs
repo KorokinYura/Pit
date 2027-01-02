@@ -279,6 +279,47 @@ namespace Pit.Tests.Stats
             Assert.That(Calc(rules, new StatBlock { MaxHp = 20_000_000, MaxMana = 100 }, (StatType.HpRegen, 0, 100)).HpRegen, Is.EqualTo(int.MaxValue));
         }
 
+        /// <summary>A shield's, a passive's and a buff's chance add up in points.</summary>
+        [Test]
+        public void BlockChance_FlatsAddUp()
+        {
+            var block = new StatBlock { MaxHp = 100 };
+
+            Assert.That(Calc(block, (StatType.BlockChance, 200, 0)).BlockChance, Is.EqualTo(200));
+            Assert.That(Calc(block, (StatType.BlockChance, 200, 0), (StatType.BlockChance, 150, 0)).BlockChance, Is.EqualTo(350));
+            Assert.That(Calc(block, (StatType.BlockChance, 200, 0), (StatType.BlockChance, 150, 0), (StatType.BlockChance, 200, 0)).BlockChance, Is.EqualTo(550));
+        }
+
+        [Test]
+        public void BlockChance_BetweenZeroAndTheCap()
+        {
+            var rules = new TestConfig().CreateStatRules();
+            rules.MaxBlockChance = 900;
+
+            Assert.That(Calc(rules, default, (StatType.BlockChance, 200, 0), (StatType.BlockChance, 700, 0)).BlockChance, Is.EqualTo(900));
+            Assert.That(Calc(rules, default, (StatType.BlockChance, 200, 0), (StatType.BlockChance, 701, 0)).BlockChance, Is.EqualTo(900));
+            Assert.That(Calc(rules, default, (StatType.BlockChance, 200, 0), (StatType.BlockChance, -300, 0)).BlockChance, Is.EqualTo(0));
+        }
+
+        /// <summary>The percents of Defense, so that a bonus to it leaves the share a block lets through as it was.</summary>
+        [Test]
+        public void BlockDefense_GrowsWithDefensesPercents()
+        {
+            var modifiers = new[] { (StatType.BlockDefense, 90, 0), (StatType.Defense, 90, 30), (StatType.Defense, 0, 15), (StatType.MagicDefense, 0, 50) };
+
+            var stats = Calc(default(StatBlock), modifiers);
+
+            Assert.That(stats.BlockDefense, Is.EqualTo(13050), "90 * 145%");
+            Assert.That(stats.BlockDefense, Is.EqualTo(stats.Defense));
+        }
+
+        /// <summary>No shield, no block: it has no floor as the defenses do.</summary>
+        [Test]
+        public void BlockDefense_ZeroStaysZero()
+        {
+            Assert.That(Calc(new StatBlock { Defense = 100 }, (StatType.Defense, 50, 100)).BlockDefense, Is.EqualTo(0));
+        }
+
         private StatRules Regenerating(int hpPermille, int manaPermille)
         {
             var rules = new TestConfig().CreateStatRules();

@@ -50,5 +50,14 @@ namespace Pit.Save.Records
         /// were learned: it loads knowing those that were in the game then (RecipeBlob.IsKnownToOldSaves).
         /// </summary>
         public List<int>? LearnedRecipes;
+        /// <summary>
+        /// The enemy types the player has met, ordered by their ids. Null, as the two lists below, in a save from before the wiki:
+        /// it reads as empty, and what the characters and the stash hold opens at the first tick.
+        /// </summary>
+        public List<MetEnemyRecord>? MetEnemies;
+        /// <summary>The drops the player has seen, ordered by the enemy's id, then the item's.</summary>
+        public List<FoundDropRecord>? FoundDrops;
+        /// <summary>The items the player has found, ordered.</summary>
+        public List<int>? FoundItems;
     }
 }

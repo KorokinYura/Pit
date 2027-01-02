@@ -281,7 +281,7 @@ namespace Pit.UI.Inventory
         private bool MayHold(ContentId item, EquipmentSlotKind kind)
         {
             CacheType(item);
-            return kind != EquipmentSlotKind.OffHand || default(EquipmentFit).AreHandsValid(EquipmentType.None, _fitType, _items.Snapshot.Value.MayDualWield);
+            return kind != EquipmentSlotKind.OffHand || default(EquipmentFit).AreHandsValid(EquipmentType.None, WeaponType.None, _fitType, _items.Snapshot.Value.HandRights);
         }
 
         private void CacheType(ContentId item)

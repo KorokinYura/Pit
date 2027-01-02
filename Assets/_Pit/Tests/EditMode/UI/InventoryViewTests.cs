@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Inventory;
@@ -151,6 +152,36 @@ namespace Pit.Tests.UI
             Assert.That(view.Bag[1].Slot.Lock.enabled, Is.False);
             _stage.Click(view.Bag[0]);
             Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Locked"), "on the card");
+        }
+
+        /// <summary>
+        /// Who may hold a shield beside its two-handed weapon sees the shield there, and without it an empty slot like any
+        /// other: the outline and the slot's own tooltip, no darker copy.
+        /// </summary>
+        [Test]
+        public void ShieldBesideTwoHanded_ShieldOrAnEmptySlot_NoDarkerCopy()
+        {
+            _stage.Dispose();
+            var content = new TestContent().Create();
+            content.Skills.Find(skill => skill.Key == "dual_wield").ShieldBeside = WeaponType.TwoHandedAxe;
+            _stage = new InventoryStage(content: content);
+            Sim.EntityManager.GetBuffer<KnownSkill>(_stage.Hero).Add(new KnownSkill { SkillId = new ContentId("dual_wield"), Level = 1 });
+            Sim.Equip(_stage.Hero, "great_axe", 0);
+            Sim.Equip(_stage.Hero, "wooden_shield", 1);
+
+            var offHand = _stage.Open().Equipment[1];
+            Assert.That(offHand.Item.Id, Is.EqualTo(new ContentId("wooden_shield")));
+            Assert.That(offHand.Slot.Icon.sprite, Is.SameAs(_stage.Panel.Assets.ItemIcon(new ContentId("wooden_shield"))));
+            Assert.That(offHand.Slot.Dim.enabled, Is.False);
+
+            _stage.RightClick(offHand);
+            _stage.Handle(_stage.Sent.Moves[0]);
+
+            Assert.That(offHand.Item.IsNone, Is.True);
+            Assert.That(offHand.Slot.Icon.sprite.name, Is.EqualTo("slot_equip_off_hand"));
+            Assert.That(offHand.Slot.Dim.enabled, Is.False);
+            _stage.Hover(offHand);
+            Assert.That(_stage.Parts.Tooltip.Name.text, Is.EqualTo("Off hand"));
         }
 
         /// <summary>

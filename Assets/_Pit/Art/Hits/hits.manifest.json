@@ -475,6 +475,70 @@
     }
    ]
   },
+  "block_sparks": {
+   "pivot": [
+    0.5,
+    0.42857142857142855
+   ],
+   "frames": [
+    {
+     "name": "block_sparks_0",
+     "x": 0,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "block_sparks_1",
+     "x": 66,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "block_sparks_2",
+     "x": 132,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "block_sparks_3",
+     "x": 198,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "block_sparks_4",
+     "x": 264,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "block_sparks_5",
+     "x": 330,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "block_sparks_6",
+     "x": 396,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "block_sparks_7",
+     "x": 462,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    }
+   ]
+  },
   "poison": {
    "pivot": [
     0.5,

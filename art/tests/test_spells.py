@@ -61,9 +61,9 @@ class SpellsTests(unittest.TestCase):
             self.assertEqual(places, sorted(set(places), reverse=True), name)
 
     def test_nothing_is_cut_at_the_canvas_edge(self):
-        """Cleave's sheets are cropped to their pictures, so those touch the edge."""
+        """Cleave's and Wide sweep's sheets are cropped to their pictures, so those touch the edge."""
         for name, (sheet, _) in self.drawn.items():
-            if name.startswith("cleave_"):
+            if name.startswith(("cleave_", "wide_sweep_")):
                 continue
             alpha = sheet.frames[..., 3]
             edge = max(alpha[:, 0].max(), alpha[:, -1].max(), alpha[:, :, 0].max(), alpha[:, :, -1].max())

@@ -760,7 +760,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_idle_0
       rect:
         serializedVersion: 2
-        x: 406
+        x: 426
         y: 44
         width: 17
         height: 21
@@ -782,7 +782,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_idle_1
       rect:
         serializedVersion: 2
-        x: 118
+        x: 175
         y: 17
         width: 17
         height: 20
@@ -804,7 +804,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_idle_2
       rect:
         serializedVersion: 2
-        x: 425
+        x: 445
         y: 44
         width: 17
         height: 21
@@ -826,7 +826,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_ready_0
       rect:
         serializedVersion: 2
-        x: 444
+        x: 464
         y: 44
         width: 17
         height: 21
@@ -848,7 +848,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_ready_1
       rect:
         serializedVersion: 2
-        x: 463
+        x: 483
         y: 44
         width: 17
         height: 21
@@ -870,7 +870,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_ready_2
       rect:
         serializedVersion: 2
-        x: 482
+        x: 502
         y: 44
         width: 17
         height: 21
@@ -892,7 +892,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_walk_0
       rect:
         serializedVersion: 2
-        x: 501
+        x: 521
         y: 44
         width: 17
         height: 21
@@ -958,7 +958,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_walk_4
       rect:
         serializedVersion: 2
-        x: 520
+        x: 540
         y: 44
         width: 17
         height: 21
@@ -980,7 +980,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_die_0
       rect:
         serializedVersion: 2
-        x: 539
+        x: 559
         y: 44
         width: 17
         height: 21
@@ -1024,7 +1024,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_die_2
       rect:
         serializedVersion: 2
-        x: 540
+        x: 597
         y: 19
         width: 21
         height: 18
@@ -1046,7 +1046,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_die_3
       rect:
         serializedVersion: 2
-        x: 839
+        x: 896
         y: 21
         width: 22
         height: 16
@@ -1068,7 +1068,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_attack_0
       rect:
         serializedVersion: 2
-        x: 558
+        x: 578
         y: 44
         width: 17
         height: 21
@@ -1090,7 +1090,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_attack_1
       rect:
         serializedVersion: 2
-        x: 577
+        x: 597
         y: 44
         width: 17
         height: 21
@@ -1112,7 +1112,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_attack_2
       rect:
         serializedVersion: 2
-        x: 596
+        x: 616
         y: 44
         width: 17
         height: 21
@@ -1134,7 +1134,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_attack_3
       rect:
         serializedVersion: 2
-        x: 137
+        x: 194
         y: 17
         width: 17
         height: 20
@@ -1178,7 +1178,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_0
       rect:
         serializedVersion: 2
-        x: 156
+        x: 213
         y: 17
         width: 17
         height: 20
@@ -1200,7 +1200,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_1
       rect:
         serializedVersion: 2
-        x: 175
+        x: 232
         y: 17
         width: 17
         height: 20
@@ -1222,7 +1222,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_2
       rect:
         serializedVersion: 2
-        x: 615
+        x: 635
         y: 44
         width: 17
         height: 21
@@ -1244,7 +1244,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_3
       rect:
         serializedVersion: 2
-        x: 194
+        x: 251
         y: 17
         width: 17
         height: 20
@@ -1266,7 +1266,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_4
       rect:
         serializedVersion: 2
-        x: 213
+        x: 270
         y: 17
         width: 17
         height: 20
@@ -1288,7 +1288,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_5
       rect:
         serializedVersion: 2
-        x: 634
+        x: 654
         y: 44
         width: 17
         height: 21
@@ -1310,7 +1310,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_6
       rect:
         serializedVersion: 2
-        x: 232
+        x: 289
         y: 17
         width: 17
         height: 20
@@ -1332,7 +1332,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_7
       rect:
         serializedVersion: 2
-        x: 428
+        x: 485
         y: 18
         width: 17
         height: 19
@@ -1354,7 +1354,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_8
       rect:
         serializedVersion: 2
-        x: 653
+        x: 673
         y: 44
         width: 17
         height: 21
@@ -1376,7 +1376,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_9
       rect:
         serializedVersion: 2
-        x: 251
+        x: 308
         y: 17
         width: 17
         height: 20
@@ -1398,7 +1398,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_10
       rect:
         serializedVersion: 2
-        x: 447
+        x: 504
         y: 18
         width: 17
         height: 19
@@ -1420,7 +1420,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_11
       rect:
         serializedVersion: 2
-        x: 672
+        x: 692
         y: 44
         width: 17
         height: 21
@@ -1442,7 +1442,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_12
       rect:
         serializedVersion: 2
-        x: 691
+        x: 711
         y: 44
         width: 17
         height: 21
@@ -1464,7 +1464,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_13
       rect:
         serializedVersion: 2
-        x: 466
+        x: 523
         y: 18
         width: 17
         height: 19
@@ -1486,7 +1486,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_14
       rect:
         serializedVersion: 2
-        x: 710
+        x: 730
         y: 44
         width: 17
         height: 21
@@ -1508,7 +1508,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_15
       rect:
         serializedVersion: 2
-        x: 729
+        x: 749
         y: 44
         width: 17
         height: 21
@@ -1530,7 +1530,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_16
       rect:
         serializedVersion: 2
-        x: 485
+        x: 542
         y: 18
         width: 17
         height: 19
@@ -1552,7 +1552,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_17
       rect:
         serializedVersion: 2
-        x: 748
+        x: 768
         y: 44
         width: 17
         height: 21
@@ -1574,7 +1574,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_18
       rect:
         serializedVersion: 2
-        x: 767
+        x: 787
         y: 44
         width: 17
         height: 21
@@ -1596,7 +1596,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_19
       rect:
         serializedVersion: 2
-        x: 504
+        x: 561
         y: 18
         width: 16
         height: 19
@@ -1618,7 +1618,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_20
       rect:
         serializedVersion: 2
-        x: 786
+        x: 806
         y: 44
         width: 17
         height: 21
@@ -1640,7 +1640,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_21
       rect:
         serializedVersion: 2
-        x: 805
+        x: 825
         y: 44
         width: 17
         height: 21
@@ -1662,7 +1662,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_22
       rect:
         serializedVersion: 2
-        x: 522
+        x: 579
         y: 18
         width: 16
         height: 19
@@ -1728,7 +1728,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_25
       rect:
         serializedVersion: 2
-        x: 270
+        x: 327
         y: 17
         width: 17
         height: 20
@@ -1750,7 +1750,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_cast_26
       rect:
         serializedVersion: 2
-        x: 824
+        x: 844
         y: 44
         width: 17
         height: 21
@@ -1772,7 +1772,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_sweep_0
       rect:
         serializedVersion: 2
-        x: 843
+        x: 863
         y: 44
         width: 17
         height: 21
@@ -1794,7 +1794,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_sweep_1
       rect:
         serializedVersion: 2
-        x: 862
+        x: 882
         y: 44
         width: 17
         height: 21
@@ -1838,7 +1838,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_sweep_3
       rect:
         serializedVersion: 2
-        x: 881
+        x: 901
         y: 44
         width: 17
         height: 21
@@ -1860,7 +1860,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_sweep_4
       rect:
         serializedVersion: 2
-        x: 289
+        x: 346
         y: 17
         width: 17
         height: 20
@@ -1882,7 +1882,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_sweep_5
       rect:
         serializedVersion: 2
-        x: 900
+        x: 920
         y: 44
         width: 17
         height: 21
@@ -1926,7 +1926,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_sweep_7
       rect:
         serializedVersion: 2
-        x: 919
+        x: 939
         y: 44
         width: 17
         height: 21
@@ -1970,7 +1970,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_spin_1
       rect:
         serializedVersion: 2
-        x: 777
+        x: 834
         y: 19
         width: 12
         height: 18
@@ -1992,7 +1992,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_spin_2
       rect:
         serializedVersion: 2
-        x: 761
+        x: 818
         y: 19
         width: 14
         height: 18
@@ -2014,7 +2014,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_spin_3
       rect:
         serializedVersion: 2
-        x: 167
+        x: 218
         y: 3
         width: 7
         height: 11
@@ -2080,7 +2080,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_spin_6
       rect:
         serializedVersion: 2
-        x: 938
+        x: 958
         y: 44
         width: 17
         height: 21
@@ -2102,7 +2102,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_heavy_0
       rect:
         serializedVersion: 2
-        x: 957
+        x: 977
         y: 44
         width: 17
         height: 21
@@ -2146,7 +2146,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_heavy_2
       rect:
         serializedVersion: 2
-        x: 976
+        x: 996
         y: 44
         width: 17
         height: 21
@@ -2168,8 +2168,8 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_heavy_3
       rect:
         serializedVersion: 2
-        x: 995
-        y: 44
+        x: 0
+        y: 16
         width: 17
         height: 21
       alignment: 9
@@ -2190,7 +2190,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_heavy_4
       rect:
         serializedVersion: 2
-        x: 308
+        x: 365
         y: 17
         width: 17
         height: 20
@@ -2212,7 +2212,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_heavy_5
       rect:
         serializedVersion: 2
-        x: 0
+        x: 19
         y: 16
         width: 17
         height: 21
@@ -2234,7 +2234,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_double_4
       rect:
         serializedVersion: 2
-        x: 327
+        x: 384
         y: 17
         width: 17
         height: 20
@@ -2278,7 +2278,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_double_7
       rect:
         serializedVersion: 2
-        x: 19
+        x: 38
         y: 16
         width: 17
         height: 21
@@ -2300,7 +2300,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_shout_0
       rect:
         serializedVersion: 2
-        x: 38
+        x: 57
         y: 16
         width: 17
         height: 21
@@ -2322,7 +2322,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_shout_1
       rect:
         serializedVersion: 2
-        x: 346
+        x: 403
         y: 17
         width: 17
         height: 20
@@ -2344,7 +2344,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_shout_2
       rect:
         serializedVersion: 2
-        x: 365
+        x: 422
         y: 17
         width: 17
         height: 20
@@ -2366,7 +2366,7 @@ TextureImporter:
       name: militia_sword_offhand_one_handed_shout_3
       rect:
         serializedVersion: 2
-        x: 57
+        x: 76
         y: 16
         width: 17
         height: 21
@@ -2388,7 +2388,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_idle_0
       rect:
         serializedVersion: 2
-        x: 863
+        x: 920
         y: 22
         width: 24
         height: 15
@@ -2410,7 +2410,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_idle_1
       rect:
         serializedVersion: 2
-        x: 889
+        x: 946
         y: 22
         width: 24
         height: 15
@@ -2432,7 +2432,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_idle_2
       rect:
         serializedVersion: 2
-        x: 941
+        x: 998
         y: 23
         width: 24
         height: 14
@@ -2454,7 +2454,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_ready_0
       rect:
         serializedVersion: 2
-        x: 563
+        x: 620
         y: 19
         width: 20
         height: 18
@@ -2476,7 +2476,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_ready_1
       rect:
         serializedVersion: 2
-        x: 585
+        x: 642
         y: 19
         width: 20
         height: 18
@@ -2498,7 +2498,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_ready_2
       rect:
         serializedVersion: 2
-        x: 607
+        x: 664
         y: 19
         width: 20
         height: 18
@@ -2520,7 +2520,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_walk_0
       rect:
         serializedVersion: 2
-        x: 629
+        x: 686
         y: 19
         width: 20
         height: 18
@@ -2542,7 +2542,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_walk_1
       rect:
         serializedVersion: 2
-        x: 651
+        x: 708
         y: 19
         width: 20
         height: 18
@@ -2564,7 +2564,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_walk_4
       rect:
         serializedVersion: 2
-        x: 673
+        x: 730
         y: 19
         width: 20
         height: 18
@@ -2586,7 +2586,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_die_0
       rect:
         serializedVersion: 2
-        x: 915
+        x: 972
         y: 22
         width: 24
         height: 15
@@ -2608,7 +2608,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_attack_0
       rect:
         serializedVersion: 2
-        x: 816
+        x: 873
         y: 20
         width: 21
         height: 17
@@ -2630,7 +2630,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_attack_1
       rect:
         serializedVersion: 2
-        x: 76
+        x: 133
         y: 17
         width: 19
         height: 20
@@ -2696,7 +2696,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_attack_4
       rect:
         serializedVersion: 2
-        x: 61
+        x: 112
         y: 3
         width: 27
         height: 11
@@ -2718,8 +2718,8 @@ TextureImporter:
       name: militia_sword_offhand_dual_attack_5
       rect:
         serializedVersion: 2
-        x: 993
-        y: 23
+        x: 26
+        y: 0
         width: 23
         height: 14
       alignment: 9
@@ -2762,7 +2762,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_spin_0
       rect:
         serializedVersion: 2
-        x: 10
+        x: 61
         y: 1
         width: 22
         height: 13
@@ -2784,7 +2784,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_spin_1
       rect:
         serializedVersion: 2
-        x: 145
+        x: 196
         y: 3
         width: 20
         height: 11
@@ -2806,7 +2806,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_spin_2
       rect:
         serializedVersion: 2
-        x: 224
+        x: 275
         y: 13
         width: 1
         height: 1
@@ -2828,7 +2828,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_spin_3
       rect:
         serializedVersion: 2
-        x: 203
+        x: 254
         y: 6
         width: 19
         height: 8
@@ -2850,7 +2850,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_spin_4
       rect:
         serializedVersion: 2
-        x: 0
+        x: 51
         y: 0
         width: 8
         height: 14
@@ -2872,7 +2872,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_spin_5
       rect:
         serializedVersion: 2
-        x: 118
+        x: 169
         y: 3
         width: 25
         height: 11
@@ -2894,7 +2894,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_spin_6
       rect:
         serializedVersion: 2
-        x: 176
+        x: 227
         y: 4
         width: 25
         height: 10
@@ -2982,7 +2982,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_heavy_3
       rect:
         serializedVersion: 2
-        x: 90
+        x: 141
         y: 3
         width: 26
         height: 11
@@ -3004,7 +3004,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_heavy_4
       rect:
         serializedVersion: 2
-        x: 791
+        x: 848
         y: 20
         width: 23
         height: 17
@@ -3070,7 +3070,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_double_1
       rect:
         serializedVersion: 2
-        x: 97
+        x: 154
         y: 17
         width: 19
         height: 20
@@ -3092,8 +3092,8 @@ TextureImporter:
       name: militia_sword_offhand_dual_double_2
       rect:
         serializedVersion: 2
-        x: 967
-        y: 23
+        x: 0
+        y: 0
         width: 24
         height: 14
       alignment: 9
@@ -3136,7 +3136,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_double_4
       rect:
         serializedVersion: 2
-        x: 384
+        x: 441
         y: 18
         width: 20
         height: 19
@@ -3158,7 +3158,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_double_5
       rect:
         serializedVersion: 2
-        x: 34
+        x: 85
         y: 2
         width: 25
         height: 12
@@ -3224,7 +3224,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_shout_0
       rect:
         serializedVersion: 2
-        x: 695
+        x: 752
         y: 19
         width: 20
         height: 18
@@ -3246,7 +3246,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_shout_1
       rect:
         serializedVersion: 2
-        x: 717
+        x: 774
         y: 19
         width: 20
         height: 18
@@ -3268,7 +3268,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_shout_2
       rect:
         serializedVersion: 2
-        x: 406
+        x: 463
         y: 18
         width: 20
         height: 19
@@ -3290,7 +3290,7 @@ TextureImporter:
       name: militia_sword_offhand_dual_shout_3
       rect:
         serializedVersion: 2
-        x: 739
+        x: 796
         y: 19
         width: 20
         height: 18
@@ -3304,6 +3304,72 @@ TextureImporter:
       bones: []
       spriteID: 3cfc2701d80aba144a312b014b5c7ee2
       internalID: -264080070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_sword_offhand_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 44
+        width: 18
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.47619048}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61a33749467d28847a9ace06282dd540
+      internalID: -501202285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_sword_offhand_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 16
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 0.88235295, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cca70cbadc624c47b307efa123a647b
+      internalID: -2063233674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_sword_offhand_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 16
+        width: 17
+        height: 21
+      alignment: 9
+      pivot: {x: 1.0588236, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a190ab035535cf4b866bdecb4d74266
+      internalID: -544076024
       vertices: []
       indices: 
       edges: []
@@ -3369,6 +3435,9 @@ TextureImporter:
       militia_sword_offhand_one_handed_attack_2: 1768424705
       militia_sword_offhand_one_handed_attack_3: 899203932
       militia_sword_offhand_one_handed_attack_4: 846962126
+      militia_sword_offhand_one_handed_block_0: -501202285
+      militia_sword_offhand_one_handed_block_1: -2063233674
+      militia_sword_offhand_one_handed_block_2: -544076024
       militia_sword_offhand_one_handed_cast_0: 1596023412
       militia_sword_offhand_one_handed_cast_1: 2094296969
       militia_sword_offhand_one_handed_cast_10: 1717679025
