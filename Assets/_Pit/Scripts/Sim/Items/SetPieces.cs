@@ -49,22 +49,22 @@ namespace Pit.Sim.Items
             for (int slot = 0; slot < equipment.Length; slot++)
             {
                 int item = equipment[slot].IsEmpty ? -1 : content.FindItem(equipment[slot].ItemId);
-                if (item >= 0 && content.Items[item].SetIds.Length > 0)
+                if (item >= 0)
                 {
-                    worn.AddPiece(content.Items[item].Id);
+                    worn.Add(ref content.Items[item]);
                 }
             }
 
-            for (int i = 0; i < content.Sets.Length; i++)
+            var left = worn.Sets;
+            while (left.Length > 0)
             {
-                int best = FindBestLeft(worn, ref content);
-                if (best < 0)
+                int best = FindBest(ref left, worn.Armor, ref content);
+                ref var set = ref content.Sets[content.FindSet(left[best].Set)];
+                left.RemoveAt(best);
+                if (!SharesWithGiving(ref set, worn, ref content))
                 {
-                    break;
+                    worn.GiveBonuses(set.Id);
                 }
-
-                ref var set = ref content.Sets[best];
-                worn.AddSet(set.Id, CountWorn(ref set, worn), givesBonuses: !SharesWithGiving(ref set, worn, ref content));
             }
 
             return worn;
@@ -98,17 +98,15 @@ namespace Pit.Sim.Items
             return pieces <= count;
         }
 
-        /// <summary>The best set with worn pieces that isn't counted yet; -1 when none is left.</summary>
-        private int FindBestLeft(in WornSetPieces worn, ref ContentBlob content)
+        /// <summary>The index of the best of the sets; there is one at least.</summary>
+        private int FindBest(ref FixedList128Bytes<WornSetPieces.SetCount> sets, ArmorType worn, ref ContentBlob content)
         {
-            int best = -1;
+            int best = 0;
             int bestRank = -1;
-            for (int i = 0; i < content.Sets.Length; i++)
+            for (int i = 0; i < sets.Length; i++)
             {
-                ref var set = ref content.Sets[i];
-                int count = CountWorn(ref set, worn);
-                int rank = RankOf(ref set, count, worn.Armor);
-                if (count > 0 && worn.CountOf(set.Id) == 0 && rank > bestRank)
+                int rank = RankOf(ref content.Sets[content.FindSet(sets[i].Set)], sets[i].Count, worn);
+                if (rank > bestRank)
                 {
                     best = i;
                     bestRank = rank;
@@ -122,17 +120,6 @@ namespace Pit.Sim.Items
         private int RankOf(ref SetBlob set, int count, ArmorType worn)
         {
             return (count * RankOfAPiece) + (set.Armor == worn ? RankOfAPiece - 1 : (int)ArmorType.Heavy - (int)set.Armor);
-        }
-
-        private int CountWorn(ref SetBlob set, in WornSetPieces worn)
-        {
-            int count = 0;
-            for (int i = 0; i < set.ItemIds.Length; i++)
-            {
-                count += worn.IsWorn(set.ItemIds[i]) ? 1 : 0;
-            }
-
-            return count;
         }
 
         private bool SharesWithGiving(ref SetBlob set, in WornSetPieces worn, ref ContentBlob content)

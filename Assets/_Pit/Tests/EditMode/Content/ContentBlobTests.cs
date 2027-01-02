@@ -4459,6 +4459,30 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// Two sets that share an item may not both reach a step after the first, whose bonuses differ: each such step needs all its
+        /// set's pieces, a body armor of its own among them. A set that shares no item may have any.
+        /// </summary>
+        [TestCase("robe_set")]
+        [TestCase("light_set")]
+        public void Build_SharedItem_LaterStepForAPartOfTheSet_Throws(string stepped)
+        {
+            var definitions = WithSharedGloves();
+            AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor", "gloves").Steps[0].Pieces = 1;
+            AddSet(definitions, "light_set", "leather_cap", "jerkin", "gloves").Steps[0].Pieces = 1;
+            var later = new SetStepDefinition { Pieces = 2, Modifiers = { new StatModifier { Stat = StatType.MaxHp, Flat = 5 } } };
+            definitions.Sets.Find(set => set.Key == stepped).Steps.Add(later);
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
+                .With.Message.Contains($"'{stepped}'").And.Message.Contains("'gloves'").And.Message.Contains("step of 2"));
+
+            later.Pieces = 3;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.Nothing, "all its pieces");
+
+            later.Pieces = 2;
+            definitions.Sets.RemoveAll(set => set.Key != stepped);
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.Nothing, "shares no item");
+        }
+
         /// <summary>A step needs at least a piece, and steps come in ascending order (no two for one count).</summary>
         [Test]
         public void Build_SetStepPiecesNotAscending_Throws()

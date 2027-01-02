@@ -142,8 +142,9 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// Sets that share an item each have a body armor, of different types, and the same first step: of those with a worn piece in
-        /// common one gives its bonuses, and the worn armor's type, which breaks the ties (SetPieces), never decides the shared pieces' own.
+        /// Sets that share an item each have a body armor, of different types, which breaks their ties (SetPieces). Only one of them
+        /// gives its bonuses, so they have the same first step, which makes it no matter which, and a later step needs all its
+        /// set's pieces, which no two of them can have worn.
         /// </summary>
         private void RejectBadSharing(SetDefinition set, SetDefinition other, string item, List<ItemDefinition> items)
         {
@@ -158,6 +159,20 @@ namespace Pit.Sim.Content
             if (set.Steps.Count > 0 && other.Steps.Count > 0 && !IsSameStep(set.Steps[0], other.Steps[0]))
             {
                 throw new ArgumentOutOfRangeException(nameof(set), $"Set '{set.Key}' lists '{item}', which is in set '{other.Key}' too, but their first steps differ; sets that share an item have the same one, pieces and modifiers.");
+            }
+
+            RejectPartialSteps(set, other, item);
+            RejectPartialSteps(other, set, item);
+        }
+
+        private void RejectPartialSteps(SetDefinition set, SetDefinition other, string item)
+        {
+            for (int i = 1; i < set.Steps.Count; i++)
+            {
+                if (set.Steps[i].Pieces < set.Items.Count)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(set), $"Set '{set.Key}' has a step of {set.Steps[i].Pieces} pieces after its first and shares '{item}' with set '{other.Key}'; such a step needs all {set.Items.Count} of its pieces.");
+                }
             }
         }
 

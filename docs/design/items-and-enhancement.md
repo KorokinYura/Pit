@@ -19,12 +19,12 @@
   - **The first bows [Yura]:** `short_bow` (a physical bow of the starting rank) and `rune_bow` (a magic bow of the next rank, with more magic attack, enhanced like the other gear of its rank), both sold by the general store and worn by any class; a bow gives its holder the bow shot (see combat, bows). **[builder]** The shot is the item's `BasicAttack`, a skill; a spear has one too, a blow. The content build refuses a bow or a spear without one, any other item with one, and one that is not a shot for a bow (`ProjectileSpeed` above 0), a blow for a spear, dealing physical damage only or that breaks the rules of every basic attack (no mana cost, no weapon or armor types, no raises, no toggle).
 - **Armor sets [Yura].** Named sets in content (`SetAsset` in `Assets/_Pit/Content/Sets/`: its `Items` and its `Steps`, each a piece count `Pieces` with its modifiers). A set is made of a helmet, an armor, gloves and boots, never weapons, shields, cloaks or jewelry, and gives a bonus for all its pieces and partial ones (for 2 of 4).
   - **[Yura]** Each armor type has a set of its own, with bonuses of its own for all its pieces. An item's card shows one set, its 4 pieces.
-  - **[Yura]** The sets of a step give the same bonus for two pieces, so its gloves and boots alone, which are in all of them, give it.
+  - **[Yura]** All sets of a step have its gloves and boots and the same bonus for two pieces, so those two alone give it.
   - **[Yura]** A bonus is for the pieces of one set: two pieces of different sets give none. Two of one set and two of another work together, each pair with its bonus.
   - **[builder]** A shared piece counts in each of its sets, but of the sets that share a worn piece only one gives its bonuses: the one with the most worn pieces, at a tie the one of the worn armor's type, then the first (robe, light, heavy). An item shows its set that gives the bonuses, else the best by that order.
   - **[builder]** Every step up to the count adds its modifiers. An enhanced piece counts as its template.
-  - **[builder]** The content build refuses a set of fewer than two items, with two for a slot, without steps, or with a step that has no modifiers or needs more pieces than the set has; and a shared item, unless its sets each have a body armor, of a different type, and the same first step.
-  - **[Yura]** Shipped: `cloth_set`, and for each later step of rank 0 a robe, a light and a heavy set. The 4-piece step keeps a whole step of armor better than any mix with earlier pieces.
+  - **[builder]** The content build refuses a set of fewer than two items, with two for a slot, without steps, or with a step that has no modifiers or needs more pieces than the set has; and a shared item, unless its sets each have a body armor, of a different type, the same first step, and later steps only for all their pieces.
+  - **[Yura]** Shipped: `cloth_set`, and for each later step of rank 0 a robe, a light and a heavy set. The 4-piece step keeps a whole step of armor better than any mix with earlier pieces of its type.
 
 ## Equipment slots **[Yura, 2026-12-02]**
 

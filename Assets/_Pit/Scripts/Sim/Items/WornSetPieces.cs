@@ -27,22 +27,28 @@ namespace Pit.Sim.Items
             _giving = default;
         }
 
-        public void AddPiece(ContentId item)
+        /// <summary>The sets with a worn piece, each once.</summary>
+        public readonly FixedList128Bytes<SetCount> Sets => _sets;
+
+        /// <summary>Adds a worn item and counts it in each of its sets; one of no set is left out.</summary>
+        public void Add(ref ItemBlob item)
         {
-            if (_pieces.Length < _pieces.Capacity)
+            if (item.SetIds.Length == 0 || _pieces.Length == _pieces.Capacity)
             {
-                _pieces.Add(item);
+                return;
+            }
+
+            _pieces.Add(item.Id);
+            for (int i = 0; i < item.SetIds.Length; i++)
+            {
+                Count(item.SetIds[i]);
             }
         }
 
-        public void AddSet(ContentId set, int count, bool givesBonuses)
+        /// <summary>The set gives the bonuses its count reaches.</summary>
+        public void GiveBonuses(ContentId set)
         {
-            if (_sets.Length < _sets.Capacity)
-            {
-                _sets.Add(new SetCount { Set = set, Count = count });
-            }
-
-            if (givesBonuses && _giving.Length < _giving.Capacity)
+            if (_giving.Length < _giving.Capacity)
             {
                 _giving.Add(set);
             }
@@ -103,7 +109,25 @@ namespace Pit.Sim.Items
             return false;
         }
 
-        private struct SetCount
+        private void Count(ContentId set)
+        {
+            for (int i = 0; i < _sets.Length; i++)
+            {
+                if (_sets[i].Set == set)
+                {
+                    _sets[i] = new SetCount { Set = set, Count = _sets[i].Count + 1 };
+                    return;
+                }
+            }
+
+            if (_sets.Length < _sets.Capacity)
+            {
+                _sets.Add(new SetCount { Set = set, Count = 1 });
+            }
+        }
+
+        /// <summary>A set and how many of its pieces are worn.</summary>
+        public struct SetCount
         {
             public ContentId Set;
             public int Count;
