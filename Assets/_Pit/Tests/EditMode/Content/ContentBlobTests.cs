@@ -2511,6 +2511,19 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>What no stun lands on is a boss, the training's dummies aside.</summary>
+        [Test]
+        public void ShippedBosses_ResistDebuffs()
+        {
+            var bosses = new ShippedContent().Create().Enemies.Where(enemy => enemy.IsControlImmune && !enemy.IsDummy).ToList();
+
+            Assert.That(bosses.Select(boss => boss.Key), Is.SupersetOf(new[] { "rat_king", "pack_leader" }));
+            foreach (var boss in bosses)
+            {
+                Assert.That(boss.Stats.DebuffResist, Is.Positive, boss.Key);
+            }
+        }
+
         /// <summary>The leader of the wolves attacks first and calls its clan from far, sees as far as it leaps, follows through its whole den, and nothing stuns it.</summary>
         [Test]
         public void ShippedPackLeader_ItsNumbers()

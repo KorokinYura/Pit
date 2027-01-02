@@ -40,6 +40,10 @@ namespace Pit.Tests.Content
         private const int CellsPerSpider = 18;
         /// <summary>From a camp's or a web's place to the thing it is known by.</summary>
         private const float Beside = 3f;
+        /// <summary>The part of an enemy that plants may cover.</summary>
+        private const float MostHidden = 0.3f;
+        /// <summary>In cells; the tallest plant reaches no farther up the screen.</summary>
+        private const int FarthestPlant = 3;
         /// <summary>The ticks of a night beside the den: ten minutes.</summary>
         private const int NightTicks = 6000;
         private const int WolfTicks = 200;
@@ -95,7 +99,7 @@ namespace Pit.Tests.Content
             Assert.That(packs.Select(pack => pack.Cells.Count), Is.All.InRange(5, CellsOfAPack));
         }
 
-        /// <summary>Each alone, and every zone shows whose it is by its webs; no web hangs where no spider lives.</summary>
+        /// <summary>Each alone, and every zone shows whose it is by its webs; no web lies where no spider lives.</summary>
         [Test]
         public void Spiders_ScatteredAmongTheirWebs()
         {
@@ -199,9 +203,35 @@ namespace Pit.Tests.Content
             var opaque = new OpaquePixels();
             var body = opaque.Of(Hask().Npc!.Look.Idle.Frames[0]).Where(pixel => pixel.y > OpaquePixels.FeetPixels).ToList();
             Assert.That(body, Is.Not.Empty, "precondition");
-            foreach (var (cell, wall, cellsAway) in opaque.WallsBefore(walls, new Vector2Int(Hask().Cell.x, Hask().Cell.y)))
+            foreach (var (cell, wall, cellsAway) in opaque.TilesBefore(walls, new Vector2Int(Hask().Cell.x, Hask().Cell.y)))
             {
                 Assert.That(opaque.CoveredBy(wall, cellsAway, body), Is.Empty, $"{walls.GetTile(cell).name} at {cell} hides him");
+            }
+        }
+
+        /// <summary>On every cell of its zone an enemy is seen over the plants before it, whichever way it looks. Trees fade before it, plants don't.</summary>
+        [Test]
+        public void Plants_HideNoEnemy()
+        {
+            var enemies = new ShippedContent().LoadCatalog().Assets.OfType<EnemyAsset>().ToDictionary(enemy => enemy.name);
+            var decor = _forest.Asset.Map!.Decor;
+            var opaque = new OpaquePixels();
+            foreach (var zone in _forest.ZonesByDistance())
+            {
+                var body = opaque.Of(enemies[zone.Enemy].Look.Idle.Frames[0]);
+                foreach (var cell in zone.Cells)
+                {
+                    var hidden = new HashSet<Vector2Int>();
+                    foreach (var (place, plant, cellsAway) in opaque.TilesBefore(decor, new Vector2Int(cell.x, cell.y), FarthestPlant))
+                    {
+                        if (decor.GetTile<MapTile>(place).Flat == null)
+                        {
+                            hidden.UnionWith(opaque.CoveredBy(plant, cellsAway, body));
+                        }
+                    }
+
+                    Assert.That(hidden.Count, Is.LessThan(MostHidden * body.Count), $"{zone.Enemy} at {cell}");
+                }
             }
         }
 

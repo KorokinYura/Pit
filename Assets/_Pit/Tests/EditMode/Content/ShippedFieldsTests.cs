@@ -192,7 +192,7 @@ namespace Pit.Tests.Content
             var body = opaque.Of(Marta().Npc!.Look.Idle.Frames[0]).Where(pixel => pixel.y > OpaquePixels.FeetPixels).ToList();
             Assert.That(body, Is.Not.Empty, "precondition");
             int looked = 0;
-            foreach (var (cell, wall, cellsAway) in opaque.WallsBefore(walls, cellOfMarta))
+            foreach (var (cell, wall, cellsAway) in opaque.TilesBefore(walls, cellOfMarta))
             {
                 looked++;
                 Assert.That(opaque.CoveredBy(wall, cellsAway, body), Is.Empty, $"{walls.GetTile(cell).name} at {cell} hides her");

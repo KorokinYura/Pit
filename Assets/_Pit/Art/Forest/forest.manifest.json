@@ -809,23 +809,23 @@
   },
   "cobweb_a": {
    "file": "cobweb_a.png",
-   "w": 112,
-   "h": 130,
+   "w": 120,
+   "h": 62,
    "pivot": [
-    56,
-    16
+    60,
+    31
    ],
-   "layer": "Decor"
+   "layer": "Flat"
   },
   "cobweb_b": {
    "file": "cobweb_b.png",
    "w": 96,
-   "h": 122,
+   "h": 50,
    "pivot": [
     48,
-    16
+    25
    ],
-   "layer": "Decor"
+   "layer": "Flat"
   },
   "bones": {
    "file": "bones.png",

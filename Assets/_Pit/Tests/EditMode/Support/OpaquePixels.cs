@@ -50,29 +50,32 @@ namespace Pit.Tests.Support
             return pixels;
         }
 
-        /// <summary>The painted wall tiles nearer to the viewer than somebody on this cell and near enough to cover them, for <see cref="CoveredBy"/>.</summary>
-        public IEnumerable<(Vector3Int Cell, Sprite Wall, Vector2Int CellsAway)> WallsBefore(Tilemap walls, Vector2Int stander)
+        /// <summary>The painted tiles of a map's layer nearer to the viewer than somebody on this cell and near enough to cover them, for <see cref="CoveredBy"/>.</summary>
+        public IEnumerable<(Vector3Int Cell, Sprite Tile, Vector2Int CellsAway)> TilesBefore(Tilemap layer, Vector2Int stander, int farthest = FarthestCover)
         {
-            foreach (var cell in walls.cellBounds.allPositionsWithin)
+            for (int x = -farthest; x <= farthest; x++)
             {
-                var cellsAway = (Vector2Int)cell - stander;
-                var wall = walls.GetSprite(cell);
-                if (wall != null && cellsAway.x + cellsAway.y < 0 && Mathf.Max(Mathf.Abs(cellsAway.x), Mathf.Abs(cellsAway.y)) <= FarthestCover)
+                for (int y = -farthest; y < -x && y <= farthest; y++)
                 {
-                    yield return (cell, wall, cellsAway);
+                    var cell = new Vector3Int(stander.x + x, stander.y + y, 0);
+                    var tile = layer.GetSprite(cell);
+                    if (tile != null)
+                    {
+                        yield return (cell, tile, new Vector2Int(x, y));
+                    }
                 }
             }
         }
 
         /// <summary>
-        /// Those of the pixels, counted from the feet of somebody on this cell, whichever way they look, that a painted wall tile
+        /// Those of the pixels, counted from the feet of somebody on this cell, whichever way they look, that a painted tile
         /// nearer to the viewer covers.
         /// </summary>
-        public HashSet<Vector2Int> CoveredBy(Sprite wall, Vector2Int cellsAway, IEnumerable<Vector2Int> pixels)
+        public HashSet<Vector2Int> CoveredBy(Sprite tile, Vector2Int cellsAway, IEnumerable<Vector2Int> pixels)
         {
             // A cell is 64 pixels wide and 32 high.
             var shift = new Vector2Int((cellsAway.x - cellsAway.y) * 32, (cellsAway.x + cellsAway.y) * 16);
-            var opaque = Of(wall);
+            var opaque = Of(tile);
             var covered = new HashSet<Vector2Int>();
             foreach (var pixel in pixels)
             {
