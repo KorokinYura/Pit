@@ -15,7 +15,8 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Ends the runs that BossRuns begins. A run's end is set SimConfig.BossRunLootTicks after its enemies are all dead, and
     /// BossRunWipeTicks after nobody of the group lives, is getting up or is about to (a ReviveRequest waits); the sooner holds. In
-    /// that tick it asks for the group's recall, or as soon as the hub is open. Once the group is elsewhere, by whatever way,
+    /// that tick it sends a group that came through a passage, with somebody alive, back there (LeaveRunRequest), and asks for any
+    /// other's recall, or as soon as the hub is open. Once the group is elsewhere, by whatever way,
     /// everything that is left there goes in the same tick, the enemies without a slot too, and the location waits for the next
     /// entry. After the tick's deaths, so that a boss and a last member who die in one tick end the run once.
     /// </summary>
@@ -72,7 +73,8 @@ namespace Pit.Sim.Roster
                 }
 
                 uint end = run.EndTick;
-                if (!HasLiving(members[run.Group], fallen, bodies, revives))
+                bool hasLiving = HasLiving(members[run.Group], fallen, bodies, revives);
+                if (!hasLiving)
                 {
                     uint wipeEnd = tick + (uint)config.BossRunWipeTicks;
                     end = end == 0 ? wipeEnd : math.min(end, wipeEnd);
@@ -88,9 +90,18 @@ namespace Pit.Sim.Roster
                     commands.SetComponent(entity, run);
                 }
 
-                // Asked for only when it can be done: a refusal each tick would reach the player.
-                if (end != 0 && tick >= end && isHubOpen)
+                if (end == 0 || tick < end)
                 {
+                    continue;
+                }
+
+                if (hasLiving && run.ReturnIndex != BossRun.FromHub)
+                {
+                    commands.AddComponent(commands.CreateEntity(), new LeaveRunRequest { Group = run.Group });
+                }
+                else if (isHubOpen)
+                {
+                    // Asked for only when it can be done: a refusal each tick would reach the player.
                     commands.AddComponent(commands.CreateEntity(), new RecallGroupRequest { Group = run.Group });
                 }
             }

@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
+using Pit.ContentAssets;
 using Pit.Presentation.Roster;
+using Pit.Sim.Content;
 using Pit.UI;
 using Pit.UI.Common;
 using Pit.UI.Groups;
@@ -14,9 +16,11 @@ namespace Pit.Tests.Support
     /// <summary>The shipped groups window, opened by the group panel's button, over the panel's test world.</summary>
     public sealed class GroupsWindowStage : IDisposable
     {
-        public GroupsWindowStage()
+        /// <param name="catalog">The content the UI shows; null for the shipped catalog.</param>
+        /// <param name="content">The simulation's content; null for the test content.</param>
+        public GroupsWindowStage(ContentCatalog? catalog = null, ContentDefinitions? content = null)
         {
-            Panel = new GroupPanelStage(hasWindows: true);
+            Panel = new GroupPanelStage(hasWindows: true, catalog: catalog, content: content);
         }
 
         public GroupPanelStage Panel { get; }

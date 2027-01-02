@@ -30,6 +30,8 @@ namespace Pit.UI.Groups
         [Tooltip("On the Recall button: why it is off while the hub is closed.")]
         public HoverTip RecallTip = null!;
         public TextButton RejoinButton = null!;
+        [Tooltip("On the Rejoin button: why it is off in a boss location.")]
+        public HoverTip RejoinTip = null!;
         public TextButton DisbandButton = null!;
 
         private Entity _group;
@@ -62,6 +64,7 @@ namespace Pit.UI.Groups
             Wire(RecallButton, config, () => RecallAsked?.Invoke());
             RecallTip.Attach(tooltip, "", "");
             Wire(RejoinButton, config, () => RejoinAsked?.Invoke());
+            RejoinTip.Attach(tooltip, "", "");
             Wire(DisbandButton, config, () => DisbandAsked?.Invoke());
         }
 
@@ -116,6 +119,7 @@ namespace Pit.UI.Groups
             RecallButton.interactable = !group.IsInHub && isHubOpen;
             RecallTip.Say(isHubOpen ? "" : "Recall", isHubOpen ? "" : LocationRefusals.HubClosed);
             RejoinButton.interactable = group.CanRejoin;
+            RejoinTip.Say(group.IsInBossLocation ? "Rejoin" : "", group.IsInBossLocation ? LocationRefusals.NoRejoinInDen : "");
             DisbandButton.interactable = group.IsInHub;
         }
 

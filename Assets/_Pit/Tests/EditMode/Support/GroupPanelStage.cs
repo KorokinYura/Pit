@@ -397,7 +397,7 @@ namespace Pit.Tests.Support
         /// <summary>The groups window's factory over this world, for a UI's windows.</summary>
         public GroupsWindowFactory CreateGroupsFactory(UiStage ui)
         {
-            return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
+            return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, new KeyCounts(Sim.World, Locations), Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
         }
 
         private SettingsWindowFactory CreateSettingsFactory()

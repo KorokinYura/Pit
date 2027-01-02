@@ -48,6 +48,7 @@ namespace Pit.Sim.Setup
 
             var registry = commands.CreateEntity();
             commands.AddComponent<LocationRegistry>(registry);
+            commands.AddComponent<LastRunStart>(registry);
             var registryEntries = commands.AddBuffer<LocationEntry>(registry);
 
             ref var order = ref content.Value.LocationOrder;

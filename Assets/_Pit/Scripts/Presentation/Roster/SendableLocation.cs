@@ -7,11 +7,20 @@ namespace Pit.Presentation.Roster
     {
         public readonly ContentId Id;
         public readonly string DisplayName;
+        /// <summary>The key an entry takes; none for an ordinary location.</summary>
+        public readonly ContentId KeyId;
+        /// <summary>The key's display name; empty without one.</summary>
+        public readonly string KeyName;
 
-        public SendableLocation(ContentId id, string displayName)
+        public SendableLocation(ContentId id, string displayName, ContentId keyId, string keyName)
         {
             Id = id;
             DisplayName = displayName;
+            KeyId = keyId;
+            KeyName = keyName;
         }
+
+        /// <summary>A boss location, entered with a key.</summary>
+        public bool NeedsKey => !KeyId.IsNone;
     }
 }

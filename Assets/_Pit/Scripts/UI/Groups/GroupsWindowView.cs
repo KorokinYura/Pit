@@ -92,7 +92,7 @@ namespace Pit.UI.Groups
             Pool.Attach(config, tooltip, window);
             Create.Attach(config, tooltip, window);
             Settings.Attach(config, tooltip, window);
-            Locations.Attach(config);
+            Locations.Attach(config, tooltip, window);
             Wire(Pool, row => CharacterClicked?.Invoke(row));
             Wire(Create.Candidates, row => CandidateClicked?.Invoke(row));
             Wire(Create.Members, row => CandidateClicked?.Invoke(row));

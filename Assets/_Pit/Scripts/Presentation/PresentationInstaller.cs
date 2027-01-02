@@ -125,6 +125,7 @@ namespace Pit.Presentation
             builder.Register<StashCounts>(Lifetime.Singleton);
             builder.Register<StashReader>(Lifetime.Singleton);
             builder.Register<SendableLocations>(Lifetime.Singleton);
+            builder.Register<KeyCounts>(Lifetime.Singleton);
             builder.Register<CameraRig>(Lifetime.Singleton);
             builder.Register<CameraShake>(Lifetime.Singleton);
             builder.Register<EventSystemPointer>(Lifetime.Singleton);

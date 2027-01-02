@@ -70,6 +70,7 @@ namespace Pit.Sim.Roster
             _factory.SetSlotsDue(entity, contentIndex, _tick);
             _commands.SetComponent(entity, new BossRun { Group = group, ReturnIndex = returnIndex });
             _commands.SetComponentEnabled<BossRun>(entity, true);
+            _commands.SetComponent(_registryEntity, new LastRunStart { Tick = _tick });
             return true;
         }
 

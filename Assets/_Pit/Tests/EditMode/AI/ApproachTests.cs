@@ -235,6 +235,24 @@ namespace Pit.Tests.AI
             Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.None));
         }
 
+        /// <summary>A key in the stash is one to go in with.</summary>
+        [Test]
+        public void PassageToADen_WithoutAKey_IsRefused([Values] bool hasKey)
+        {
+            using var sim = new SimTestWorld(_passages.CreateWithDen());
+            var hero = _npcs.Crew(sim).Single();
+            if (hasKey)
+            {
+                sim.Give(sim.Stash, TestContent.DenKey, 1);
+            }
+
+            sim.OrderManualApproach(hero, _passages.Find(sim, TestContent.Den));
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(hasKey ? new string[0] : new[] { LocationRefusals.NoKey }));
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(hasKey ? ManualOrderKind.Approach : ManualOrderKind.None));
+            Assert.That(sim.CountOf(sim.Stash, TestContent.DenKey), Is.EqualTo(hasKey ? 1 : 0), "an order takes nothing");
+        }
+
         [Test]
         public void PassageElsewhere_IsRefused()
         {

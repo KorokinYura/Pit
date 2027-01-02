@@ -258,7 +258,12 @@ GROUPS_WINDOW = {'w': 432,
               'modePitch': 34,
               'buttons': ['Send', 'Recall', 'Rejoin', 'Disband'],
               'buttonH': 16,
-              'dropLine': 'drop_line'}}
+              'dropLine': 'drop_line'},
+ 'locations': {'buttonH': 16,
+               'keyButtonH': 28,
+               'gap': 4,
+               'note': "a boss location's button is keyButtonH high: its name in the upper half, its key and how many there "
+                       'are in the lower, colors.text.disabled'}}
 
 
 # Plan 05 M3 (Task 11): the character windows, in art px. Every window is a character window on the window sprite; its

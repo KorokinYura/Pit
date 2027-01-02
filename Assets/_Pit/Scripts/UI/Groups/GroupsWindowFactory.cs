@@ -16,6 +16,7 @@ namespace Pit.UI.Groups
         private readonly RosterFocus _focus;
         private readonly GroupReorders _reorders;
         private readonly SendableLocations _locations;
+        private readonly KeyCounts _keys;
         private readonly ISimCommandSender _commands;
         private readonly IGroupCommandSender _groupCommands;
         private readonly UiConfig _config;
@@ -23,13 +24,14 @@ namespace Pit.UI.Groups
         private readonly UiDrag _drag;
         private readonly ConfirmDialog _confirm;
 
-        public GroupsWindowFactory(World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands, UiConfig config, Tooltip tooltip, UiDrag drag, ConfirmDialog confirm)
+        public GroupsWindowFactory(World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, KeyCounts keys, ISimCommandSender commands, IGroupCommandSender groupCommands, UiConfig config, Tooltip tooltip, UiDrag drag, ConfirmDialog confirm)
         {
             _world = world;
             _roster = roster;
             _focus = focus;
             _reorders = reorders;
             _locations = locations;
+            _keys = keys;
             _commands = commands;
             _groupCommands = groupCommands;
             _config = config;
@@ -49,7 +51,7 @@ namespace Pit.UI.Groups
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<GroupsWindowView>();
-            return new GroupsWindowController(content, _world, _roster, _focus, _reorders, _locations, _commands, _groupCommands, _drag, _confirm, windows);
+            return new GroupsWindowController(content, _world, _roster, _focus, _reorders, _locations, _keys, _commands, _groupCommands, _drag, _confirm, windows);
         }
     }
 }

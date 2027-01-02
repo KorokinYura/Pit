@@ -192,14 +192,11 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void Card_BossKey_KindLineInWords_NoRightClickHint()
+        public void Card_BossKey_KindLineInWords_ItsLocation_NoRightClickHint()
         {
-            Assert.That(_stage.Assets.TryGetItem(_stage.RatTail, out var key), Is.True);
-            key!.Kind = ItemKind.BossKey;
+            Open(new ShownItem(_stage.DenKey, place: ItemPlace.Inventory));
 
-            Open(new ShownItem(_stage.RatTail, place: ItemPlace.Inventory));
-
-            Assert.That(Parsed(), Does.StartWith("Boss key\n").And.Not.Contain("Right click:"));
+            Assert.That(Parsed(), Does.StartWith("Boss key\nOpens Old den\n").And.Not.Contain("Right click:"));
         }
 
         /// <summary>What a consumable gives stands with the stats, before its description.</summary>

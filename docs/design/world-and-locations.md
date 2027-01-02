@@ -131,9 +131,9 @@ Built: the NPCs, and locations opened by quests and passages; the order: `docs/p
 
 ### Opening locations
 
-- Only a few locations are open at the start of a new game **[Yura]**: today the one the config names (`StartLocation`); without one every location is open. A closed location is not listed, and a send to it is refused; any open one can be sent to, a boss location for its key.
-- The hub is one of them. While it is closed, nothing leads there: Recall, Disband, moving a member and the hub view are refused, a boss run whose end has come waits, and the Village and Recall buttons are off with the reason in their tooltips.
-- The open locations are saved. A save with a character from before they were counts as having every location open.
+- Only a few locations are open at the start of a new game **[Yura]**: today the one the config names (`StartLocation`); without one every location is open. A closed location is not listed, and a send to it is refused; any open one can be sent to.
+- The hub is one of them. While it is closed, nothing leads there: Recall, Disband, moving a member and the hub view are refused, a boss run that ends in the hub waits, and the Village and Recall buttons are off with the reason in their tooltips.
+- The open locations are saved, and a load opens what the completed quests open, and the hub for a group from a lair. A save with a character but no list has every location open.
 - A location opens through a quest's reward or when a character finds a **passage** to it in an already open location. **[Yura]** In the demo the main chain opens the locations and a passage opens the optional one ([demo](demo.md#locations)). **[Yura]** Locations differ in their look and their enemies. **[Yura, 2026-12-20]**
 - A passage is a point in a location (`LocationAsset.Passages`: position, target and the ground its entrance is drawn over). The first living character of any group that comes within `PassageRange` (config) of one that is found by walking (`IsFoundByWalking`) opens the target for good. An open passage has an arrow over it, a closed one shows nothing. The outpost has two: the ruins' door to the rat cellar, which is found, and its road to the village, which only the king's quest opens.
 - A right click on an open one or its drawing sends the selected character there, and when it arrives the whole group moves to the target location's entry point, dead members' bodies too (they stay dead), so a group is never split between locations. Autobattle never goes through one.

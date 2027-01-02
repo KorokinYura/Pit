@@ -10,7 +10,7 @@ using UnityEngine;
 namespace Pit.UI.Groups
 {
     /// <summary>
-    /// The groups window's list of the locations a group can be sent to, a button for each. It makes its buttons on demand
+    /// The groups window's list of the locations a group can be sent to, a row for each. It makes its rows on demand
     /// and reuses them. It decides nothing.
     /// </summary>
     public sealed class LocationListView : MonoBehaviour
@@ -19,26 +19,29 @@ namespace Pit.UI.Groups
         [Tooltip("Says which group is sent.")]
         public TMP_Text Title = null!;
         public PixelScroll Scroll = null!;
-        [Tooltip("An inactive button; the list makes its buttons from it.")]
-        public TextButton Template = null!;
+        [Tooltip("An inactive row; the list makes its rows from it.")]
+        public LocationRowView Template = null!;
 
-        private readonly List<TextButton> _buttons = new List<TextButton>();
-        // The locations as drawn.
-        private readonly List<SendableLocation> _drawn = new List<SendableLocation>();
+        private readonly List<LocationRowView> _rows = new List<LocationRowView>();
         private FixedString32Bytes _group;
         private UiConfig _config = null!;
+        private Tooltip _tooltip = null!;
+        private RectTransform _beside = null!;
 
-        /// <summary>Every button made so far; those past the locations are hidden.</summary>
-        public IReadOnlyList<TextButton> Buttons => _buttons;
+        /// <summary>Every row made so far; those past the locations are hidden.</summary>
+        public IReadOnlyList<LocationRowView> Rows => _rows;
 
         public Action? BackAsked { get; set; }
 
         public Action<ContentId>? Chosen { get; set; }
 
         /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config)
+        /// <param name="beside">The rect a row's tooltip stands right of.</param>
+        public void Attach(UiConfig config, Tooltip tooltip, RectTransform beside)
         {
             _config = config;
+            _tooltip = tooltip;
+            _beside = beside;
             Template.gameObject.SetActive(false);
             Title.color = config.TextColor;
             BackButton.Attach(config);
@@ -51,16 +54,16 @@ namespace Pit.UI.Groups
             _group = default;
             BackAsked = null;
             Chosen = null;
-            for (int i = 0; i < _buttons.Count; i++)
+            for (int i = 0; i < _rows.Count; i++)
             {
-                _drawn[i] = default;
-                _buttons[i].gameObject.SetActive(false);
+                _rows[i].Forget();
             }
 
             Scroll.Rewind();
         }
 
-        public void Draw(in FixedString32Bytes group, IReadOnlyList<SendableLocation> locations)
+        /// <param name="keys">Read for the group.</param>
+        public void Draw(in FixedString32Bytes group, IReadOnlyList<SendableLocation> locations, KeyCounts keys)
         {
             if (group != _group)
             {
@@ -70,39 +73,26 @@ namespace Pit.UI.Groups
 
             for (int i = 0; i < locations.Count; i++)
             {
-                Show(i, locations[i]);
+                if (i == _rows.Count)
+                {
+                    MakeRow();
+                }
+
+                _rows[i].Show(locations[i], keys.Of(locations[i].KeyId));
             }
 
-            for (int i = locations.Count; i < _buttons.Count; i++)
+            for (int i = locations.Count; i < _rows.Count; i++)
             {
-                _buttons[i].gameObject.SetActive(false);
+                _rows[i].gameObject.SetActive(false);
             }
         }
 
-        private void Show(int index, in SendableLocation location)
+        private void MakeRow()
         {
-            if (index == _buttons.Count)
-            {
-                MakeButton();
-            }
-
-            _buttons[index].gameObject.SetActive(true);
-            if (location.DisplayName != _drawn[index].DisplayName)
-            {
-                _buttons[index].Label.SetText(location.DisplayName);
-            }
-
-            _drawn[index] = location;
-        }
-
-        private void MakeButton()
-        {
-            int index = _buttons.Count;
-            var button = Instantiate(Template, Template.transform.parent, false);
-            button.Attach(_config);
-            button.onClick.AddListener(() => Chosen?.Invoke(_drawn[index].Id));
-            _buttons.Add(button);
-            _drawn.Add(default);
+            var row = Instantiate(Template, Template.transform.parent, false);
+            row.Attach(_config, _tooltip, _beside);
+            row.Control.onClick.AddListener(() => Chosen?.Invoke(row.Location.Id));
+            _rows.Add(row);
         }
     }
 }

@@ -222,6 +222,11 @@ namespace Pit.Tests.Support
                 ids.ForEach(id => Add(id));
             }
 
+            if (TryGetSingletonEntity<LastRunStart>(sim, out var lastRunStart))
+            {
+                Add((ulong)entities.GetComponentData<LastRunStart>(lastRunStart).Tick);
+            }
+
             if (TryGetSingletonEntity<LearnedRecipes>(sim, out var learnedRecipes))
             {
                 // Sorted, as the open locations.

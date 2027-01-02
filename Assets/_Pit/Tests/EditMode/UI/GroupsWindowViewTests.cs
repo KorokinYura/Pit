@@ -820,19 +820,19 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void Locations_ButtonsReused_NoAllocation()
+        public void Locations_RowsReused_NoAllocation()
         {
             var away = _stage.Panel.CreateGroup(1, "arena");
             _stage.OpenSettings(_stage.Panel.CreateGroup(1));
             _stage.Click(_stage.View.Settings.SendButton);
             _stage.Panel.Refresh();
-            var buttons = _stage.View.Locations.Buttons.ToArray();
-            Assert.That(buttons, Has.Length.EqualTo(_stage.Panel.Locations.All.Count));
+            var rows = _stage.View.Locations.Rows.ToArray();
+            Assert.That(rows, Has.Length.EqualTo(_stage.Panel.Locations.All.Count));
             var hurt = _stage.Panel.Member(away, 0);
             RefreshFrames(hurt, 60);
 
             Assert.That(() => RefreshFrames(hurt, 40), Is.Not.AllocatingGCMemory());
-            Assert.That(_stage.View.Locations.Buttons, Is.EqualTo(buttons));
+            Assert.That(_stage.View.Locations.Rows, Is.EqualTo(rows));
         }
 
         [Test]
@@ -874,11 +874,11 @@ namespace Pit.Tests.UI
             parts = new Component[] { locations.BackButton, locations.Title, locations.Scroll };
             AssertInside(Bounds(_stage.View.Body), parts);
             AssertApart(parts);
-            Assert.That(locations.Buttons, Is.Not.Empty);
-            foreach (var button in locations.Buttons)
+            Assert.That(locations.Rows, Is.Not.Empty);
+            foreach (var location in locations.Rows)
             {
-                AssertInside(Bounds(locations.Scroll.viewport), button);
-                AssertLabelFits(button);
+                AssertInside(Bounds(locations.Scroll.viewport), location);
+                AssertLabelFits(location.Control);
             }
         }
 
