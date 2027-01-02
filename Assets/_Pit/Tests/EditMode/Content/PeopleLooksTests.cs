@@ -215,6 +215,31 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// Whatever is held and whatever is worn beside it, each piece of armor and each cloak, both its parts, is there in every clip of
+        /// both bodies: none strikes where the body does something else, or stands idle where it blocks.
+        /// </summary>
+        [Test]
+        public void EverythingWornOnTheBody_InEveryClipOfBothBodies()
+        {
+            var pieces = _assets.OfType<ItemAsset>().Where(item => default(EquipmentFit).IsMain(item.Equipment) && item.Equipment is not (EquipmentType.OneHandedWeapon or EquipmentType.TwoHandedWeapon or EquipmentType.Shield)).ToList();
+            Assert.That(pieces.Select(item => item.Equipment).Distinct(), Is.EquivalentTo(new[] { EquipmentType.Helmet, EquipmentType.Armor, EquipmentType.Gloves, EquipmentType.Boots, EquipmentType.Cloak }), "precondition");
+            foreach (var item in pieces)
+            {
+                foreach (var gear in item.Equipment == EquipmentType.Cloak ? new[] { item.Look.Worn, item.Look.Over } : new[] { item.Look.Worn })
+                {
+                    foreach (var body in _appearance.MaleBody.Sets.Concat(_appearance.FemaleBody.Sets))
+                    {
+                        string label = $"{item.name} {body.Set}";
+                        var clips = gear.Of(body.Set);
+                        Assert.That(clips, Is.Not.Null, label);
+                        Assert.That((clips!.Ready.Frames.Length, clips.Block.Frames.Length), Is.EqualTo((body.Look.Ready.Frames.Length, body.Look.Block.Frames.Length)), label);
+                        Assert.That(clips.Swings.Select(swing => swing.Motion), Is.EqualTo(body.Look.Swings.Select(swing => swing.Motion)), label);
+                    }
+                }
+            }
+        }
+
         /// <summary>A bare body's sheet is neutral: its tint is the whole tone.</summary>
         [Test]
         public void SkinTones_TheManifestsColors()

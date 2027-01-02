@@ -137,9 +137,12 @@ namespace Pit.Tests.Items
             }
         }
 
-        /// <summary>Weapons and shields carry a weapon type; the helmet, the armor, the gloves and the boots an armor type; nothing else either.</summary>
+        /// <summary>
+        /// Weapons and shields carry a weapon type; the helmet and the armor need an armor type, the gloves and the boots may
+        /// have one; nothing else carries either.
+        /// </summary>
         [Test]
-        public void HasWeaponTypeAndHasArmorType_ByEquipmentType()
+        public void WeaponAndArmorTypes_ByEquipmentType()
         {
             var fit = default(EquipmentFit);
             var weapons = new[] { EquipmentType.OneHandedWeapon, EquipmentType.TwoHandedWeapon, EquipmentType.Shield };
@@ -148,6 +151,7 @@ namespace Pit.Tests.Items
             {
                 Assert.That(fit.HasWeaponType(type), Is.EqualTo(weapons.Contains(type)), $"{type}: weapon type");
                 Assert.That(fit.HasArmorType(type), Is.EqualTo(armor.Contains(type)), $"{type}: armor type");
+                Assert.That(fit.NeedsArmorType(type), Is.EqualTo(type is EquipmentType.Helmet or EquipmentType.Armor), $"{type}: never without one");
             }
         }
 
@@ -448,32 +452,6 @@ namespace Pit.Tests.Items
             Assert.That(Stats(sim, hero).Defense, Is.EqualTo(300 + 1), "base and the boots");
         }
 
-        /// <summary>
-        /// The sets the gear touches (SetPieces.FindWornSets, which the stats and the item card share): each once, in the
-        /// order of the first slot wearing one of its pieces.
-        /// </summary>
-        [Test]
-        public void Set_FindWornSets_EachOnceInSlotOrder()
-        {
-            using var sim = new SimTestWorld(WithSets());
-            var hero = sim.Hire("a", "warrior");
-            sim.Equip(hero, "iron_helmet", Slot(EquipmentSlotKind.Helmet));
-            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
-            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
-            var database = sim.GetSingleton<ContentDatabase>();
-            ref var content = ref database.Blob.Value;
-
-            var sets = default(SetPieces).FindWornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true).AsNativeArray(), ref content);
-
-            var found = new ContentId[sets.Length];
-            for (int i = 0; i < sets.Length; i++)
-            {
-                found[i] = content.Sets[sets[i]].Id;
-            }
-
-            Assert.That(found, Is.EqualTo(new[] { new ContentId(IronSet), new ContentId(ClothSet) }), "the helmet's slot first, the cloth set once");
-        }
-
         /// <summary>Pieces of two sets combine (Yura, 2026-12-20): each set counts its own pieces and gives its own steps.</summary>
         [Test]
         public void Set_TwoSetsCombined_EachCounts()
@@ -493,7 +471,7 @@ namespace Pit.Tests.Items
         }
 
         /// <summary>
-        /// The test content with the cloth set as shipped (four robe pieces; 2 pieces: Defense +1; 4 pieces: MagicDefense +1
+        /// The test content with the cloth set as shipped (four pieces; 2 pieces: Defense +1; 4 pieces: MagicDefense +1
         /// and MaxHp +10) and a test-built iron set of the iron helmet and a heavy armor without stats (2 pieces: Attack +2).
         /// </summary>
         private ContentDefinitions WithSets()

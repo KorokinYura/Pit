@@ -23,7 +23,7 @@ namespace Pit.Sim.Content
         public List<ShopDefinition> Shops = new List<ShopDefinition>();
         public List<RecipeDefinition> Recipes = new List<RecipeDefinition>();
         public List<QuestDefinition> Quests = new List<QuestDefinition>();
-        /// <summary>Armor sets; an item is in at most one.</summary>
+        /// <summary>Armor sets; an item may be in one of each armor type.</summary>
         public List<SetDefinition> Sets = new List<SetDefinition>();
         /// <summary>The characters' look options; null for content without them (most test content): hires then get the default look.</summary>
         public AppearanceDefinition? Appearance;
@@ -438,7 +438,7 @@ namespace Pit.Sim.Content
         public string? BasicAttackSkill;
         /// <summary>Percent; above 0 on every weapon, which needs a flat Attack and MagicAttack above 0 too, and 0 on a shield and anything else.</summary>
         public int AttackSpeed;
-        /// <summary>One type, required on a helmet, an armor, gloves or boots and only there.</summary>
+        /// <summary>One type, required on a helmet or an armor; gloves and boots may have one (None: for any armor), other items none.</summary>
         public ArmorType Armor;
         /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment and scrolls.</summary>
         public int Rank;
@@ -470,9 +470,10 @@ namespace Pit.Sim.Content
     }
 
     /// <summary>
-    /// An armor set (Plan 06 M2): two or more helmets, armors, gloves and boots, each in no other set, and its steps in
-    /// ascending piece counts; every step whose <see cref="SetStepDefinition.Pieces"/> is at most the number of the set's
-    /// items worn adds its modifiers.
+    /// An armor set (Plan 06 M2): two or more of a helmet, an armor, gloves and boots, and its steps in ascending piece counts;
+    /// every step whose <see cref="SetStepDefinition.Pieces"/> is at most the number of its worn pieces adds its modifiers;
+    /// of sets with a worn piece in common only one's do. Sets that share an item have a body armor each, of
+    /// different types, the same first step, and later steps only for all their pieces.
     /// </summary>
     public sealed class SetDefinition
     {
@@ -481,7 +482,7 @@ namespace Pit.Sim.Content
         public List<SetStepDefinition> Steps = new List<SetStepDefinition>();
     }
 
-    /// <summary>A set bonus: the modifiers worn from <see cref="Pieces"/> of the set's items on (1 to the item count).</summary>
+    /// <summary>A set bonus: the modifiers worn from <see cref="Pieces"/> of the set's items on (1 to as many as it has).</summary>
     public sealed class SetStepDefinition
     {
         public int Pieces;

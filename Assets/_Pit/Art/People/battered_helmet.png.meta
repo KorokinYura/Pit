@@ -1,0 +1,3605 @@
+fileFormatVersion: 2
+guid: 1188fffbdbdc2d52f4798018585f6a03
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7fe36c1680f7e465a8dab428fe748c6
+      internalID: 1220616696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 915562ba0501b03ff14b4ff2a3376848
+      internalID: -811322012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e0a10d8b59aca6a5bbdb83c78cb0cdb
+      internalID: -1741863664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d739ee284891a06846b378d6c256731a
+      internalID: -1672083302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9409c4336598b0d92f5d4f92d2c04d1a
+      internalID: -974150587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f098a6926adb0a043be65155687e9e7
+      internalID: -373202134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a26aeba35ef774d687bdf5742ac45a11
+      internalID: -1739655681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e61b155ea675b7db6331774fa23a6ccd
+      internalID: 1778015348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad27d4634608e1361dee8f3690b28368
+      internalID: -1975527080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5809dba8b74add73c061f59bf7f0b1e
+      internalID: -318760393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 109
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.8076923, y: -0.7037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 119555f8d14ca4557c7c11d3c3d44c63
+      internalID: 1266344588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 109
+        width: 25
+        height: 27
+      alignment: 9
+      pivot: {x: 1.08, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f7c2bd5383d5cf86804266570441da6
+      internalID: -1795746890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 81
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 1.12, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e18710827c925e8db3ba12f8cdfe03c
+      internalID: 913654263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d134015ca03871a131ece1523d3830e
+      internalID: -707997627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 996a4617b7a8b565fc10456ebee5611d
+      internalID: 430753436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c189340b507cdec7aa56c0079db09d20
+      internalID: 377736886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6eefb81cc7ae2a4147899c5b679f0519
+      internalID: 1711999760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39486a16cc0a7d825bdf66d091dc507a
+      internalID: 804069622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 717857aa1bb022c1cd21c77d69ea214a
+      internalID: -694156739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9b5efc4f169b98198e8170d6afd5927
+      internalID: -2137608204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51fc8f4802c6384c185fcdc6e2734476
+      internalID: 820840687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b978a10f2b0840125e4cd53276c4281
+      internalID: 1424228155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbc46ced2407b6f6b759dc3bac3b8aaf
+      internalID: 265719501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c52ad451c53ea33f3d59c4a769d625d7
+      internalID: -770260836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82cad7106a7211b4f4435b107db1bad4
+      internalID: 923841671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25b70600edffb65cc38f064b4966b21d
+      internalID: 741506988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52dcea00a2e1dcac72b8e8b10b1fcb79
+      internalID: 841835703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c25259e0beeeb5cba6250b0795045579
+      internalID: 1081190321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00b02bd2bb0dbf0e9191a3045e71c5dd
+      internalID: 269194467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d79d67bd97d7739b33584a3fd0744520
+      internalID: -340322888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1de6d7a1ee70a75c90521bc2a071db15
+      internalID: 1914421676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc3589fd5efcaf18d453c1a6fa7c5235
+      internalID: 524505127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 565a968eb361b594eb4867b030090d8f
+      internalID: -157544326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dae0db5ca42517b2399a341c337a8c9e
+      internalID: 1982083483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: defbd148b2ba2734f78995b2798b0e9c
+      internalID: 1482900021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9799942a52d963b50118ab5db187b331
+      internalID: 2005810501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 82
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a8d9faf69b3d4f3934ed3e972035eca
+      internalID: 645073341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6d6d4c5ab65e08964939c2d4a3b4857
+      internalID: -883710444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81869ea5ef2a857dec703f92553d48b9
+      internalID: 346365175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ada8122e43a61f9e2f8f1191516b30b3
+      internalID: 194619042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca53d2bad36918009a4ed1c172ccfb9d
+      internalID: -572435397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bf1dfe82b89aaf730893a418f3ed916
+      internalID: -122313135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ddcecf6e40e116d3367d02b61a63156
+      internalID: 1751236385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 281
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c27c275c12f26610f46a3641ccaecb4c
+      internalID: -278972058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edbb8fd01a93febd3a2a20f9837bdec0
+      internalID: 1963121193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c92a238e473742e438920c749f8bbb5c
+      internalID: -57531308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 1
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e54190afaf3fa27c76462e9b067c72df
+      internalID: 1750735586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f95523c9761f59551ef12514dc621757
+      internalID: 131467071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 82
+        width: 27
+        height: 25
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a647a19071e011551d5a21b6daf0a205
+      internalID: -1116743492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 110
+        width: 27
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db2ee9ec10f854673964edc151b64460
+      internalID: 1534658280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 110
+        width: 27
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a444c3bd479cb3757ee9d019b8075ca
+      internalID: 1958439417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 1
+        width: 27
+        height: 24
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.0416666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b01d910e0a4704a1beb5de786f86d68b
+      internalID: 2128162438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5aefdc1074a30e82e556f732ca72aa0e
+      internalID: 928941171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65b735dc92ba8c5fc6baa814b5e9d5f6
+      internalID: -62268103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d34509974cffd4e08860f1a5e396df9
+      internalID: -658866917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbc19f3be7bd1d4f30db0155301ecde0
+      internalID: 314213386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc731e7718d7bc577792876ce2237084
+      internalID: 1521583929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 393
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.8076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f85b5020dacaa8aa54757315d02ccf6
+      internalID: -995714776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c322a89aa4a0b7f3db23b92508a05aba
+      internalID: -1305135086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2f3e19584015a7e7a3e496451c680a5
+      internalID: -1085447215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11742ed5bd57713d220c117a1014ddc6
+      internalID: -1854943545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4e763128d2a8b21a921f4a33b7f2297
+      internalID: -1067310266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8370df8366acfc02ddbdbe69c3bd0d9c
+      internalID: 861802461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e681497459844b03ab803722a19c2c6
+      internalID: 1484047053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 1
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3472fea0ceff64de3077566c5e4c57bd
+      internalID: -1441059935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06726f2fdcdb761a585ffd2e11c851fe
+      internalID: 2092863430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9248cfd019e77c560fe7ff9dfc01ad4d
+      internalID: -493695692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8723a4d147668445a692a9316be845a1
+      internalID: 896287917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f3f09fb637af17b8175c3e98250872b
+      internalID: 1783139851
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f6ac31240aa8dda2dcbb3f709a3d461
+      internalID: -806170036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 244866d5da361671251e44e465c39220
+      internalID: -464703819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20f5c0614283bd852667d7d32f52b8dc
+      internalID: 1054295521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.30769232, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f351291360fc6763fc05ebfaa7008b1f
+      internalID: -107154065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f7f1cbe9411a9d142517e9f44b35dbb
+      internalID: -2141547390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 113
+        y: 1
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45c249f4029bb875fdb84fdf1d850b7e
+      internalID: -214580750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 82
+        width: 27
+        height: 25
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e36dd4e1f41a7e4f08c372dd64343078
+      internalID: 1544705383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac9670ac2020f7613db417d3ea2bed7d
+      internalID: -1589686503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9837ab5e7b813611e9cf77f65a511992
+      internalID: -1056134347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 1
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 521cffa7c7393567c32a6436440d1b83
+      internalID: 858463739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96b19bc04d63cb9706ca826eac4008b3
+      internalID: 130833629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ad3e356fadc127e914cd852ef05a2dc
+      internalID: 1799976977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cbef2f3e66b15e1ca708e4cfe823da3
+      internalID: -1229185138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c7b1494592f8bc75e08f8e50effc882
+      internalID: 1863394465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7da647c38583c39290bcac2708f6241
+      internalID: 326026228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af43d6727372ac2d165b05440a4e4b82
+      internalID: -1673174540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d82d59fde502e245b8e119d9a1a9c08
+      internalID: 1573433100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b65ea3063c14e2e12f3ade7746e8d54f
+      internalID: 212468149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9d94ff3c029c192e88c0b23225466cc
+      internalID: -688098728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c08716f202fbb1b62eb396f599fe6290
+      internalID: -308809180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b1ba2f39896d3ad0e44c3033a2d6251
+      internalID: -1166739150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19327fc03e32b947ae556d8c8530a4d4
+      internalID: -2024653783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 431c1e9f34facdefdf86fc36314d9d99
+      internalID: 1349778116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6302e82c02eadedc23c750949f737fe1
+      internalID: 773946315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63d742d062e335059b787f54c04078d9
+      internalID: -62516773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 960e01ba5dec201cbfcae3b51681b17d
+      internalID: 1044613465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6576ccaa56aad399d49d4a6fefe362f
+      internalID: -738142969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 732951c957fcd05769b03fdc89cd14a2
+      internalID: 1761729591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb7697d901d472e4134b09c58da83c41
+      internalID: -184183771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb7302345d87a0e1658dce68f91ceda1
+      internalID: -1630029912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41a20787e0c34a4a5f63a59ae3f686b1
+      internalID: -369683543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61ecf310d8b197d15f790443c6a2e1f1
+      internalID: -601484036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4bfb9ccae3123ffb2dbb421080ed1ce
+      internalID: -1974255468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6396d760ff5bcc46753ab8f08b326c77
+      internalID: 1299405018
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f86741073f3841b0828a6f9c2b34644
+      internalID: -1257878864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 120d6ccfeebc770521b66425d988c3ba
+      internalID: 1058687832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86749624f166740d63cbe9d8ca205a11
+      internalID: -438386804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01f6bb8f2764b2d15e86c817dc40500e
+      internalID: -880179195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: def0ee81ac4fa851229ba316c16221e6
+      internalID: -1184893500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60f4ea992c5eda50b4731fb8e3a7f12c
+      internalID: -187291227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efb0194dcecfa33ff3cb410ea897a7c4
+      internalID: 1601551825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6414a836b1ca7354cf37b6d647d8d164
+      internalID: -82992680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d7c09b962ec0e83b6e53e677e0e7e13
+      internalID: -1385219787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 334eff2acc0e4aef3b95007718df4055
+      internalID: 2099957176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9d9ec09f98ee6832fe536837b4d24fc
+      internalID: -335633924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c61f5e42eeee45e97f9d5b4d5b8bdcab
+      internalID: -447994921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eb77ca80c7bc23229efd2c6ce7744fb
+      internalID: -1715355579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60028684fddc171486da0e0c931a5808
+      internalID: -964681971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8ae25e9ef53c982084937cfb263856f
+      internalID: 1577819173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3e95d34d6d20c2d02e5040964affc5a
+      internalID: 1433248754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 1
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccfb86bd6ff6274366eebce388e8c556
+      internalID: -493182272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4ae93de3e1d92c0196b23c00b9ecc3c
+      internalID: 1911245425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b75837e376eb9cac69da803da606ad15
+      internalID: -1418120078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff4d1a04d129c100c2f7b8412b268cf3
+      internalID: 1896441144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cbc099840029e37983f17b198cb15ff
+      internalID: 1463148364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad3a361c8e61cd3601f8bbc732db7608
+      internalID: -882341714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce7d78365dc85e09896e99130e65ef6f
+      internalID: 1109082160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65384614, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d25276ba6982f4eec7e48691fbe1315
+      internalID: -1974338471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.23076923, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c32f5443a8f61552529fa93997df22e
+      internalID: 1235652682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfeaf75a6f1789e26f34c7ad6ce4c957
+      internalID: -472876854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d95b39a1214ce32e20e3548edcb18955
+      internalID: -706879568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f73006497ad5b3d320a2a773fe44ff87
+      internalID: 17503741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70f6ec2f6f51f61f9ed7363ae3d701ea
+      internalID: 1588213833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d73d216b04ca8496bb075564b4259a85
+      internalID: 1705125687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 574e330ade4fd4f379698202f14208a3
+      internalID: -1856375390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.26923078, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b7dd49b43187714fefef2e581908e68
+      internalID: 1989187747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.26923078, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4cf658c446c962a1b7910b177aaa9af
+      internalID: 2093306152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 701c05544500485d536d2b2cfe59a405
+      internalID: -2112162410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e48ca66f3982b0cd2f6e11169587387
+      internalID: -1292179193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.65384614, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc3575be23e700df8e3dd9bb090b1d66
+      internalID: -1718945537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a71ad94316a778b1b3fe70a25fb3bceb
+      internalID: 1247980859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7e17c16689f26805dfcc1db50b5eb71
+      internalID: -969464773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99a6b839ed8de1b00ab0be62a472b475
+      internalID: 850373872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47aaa2fb5345f97cea854e48f3554a0d
+      internalID: -831671991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c3930af70ac15ae630a0d823b07c678
+      internalID: 675358761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8493c4bdb2b8808e40b57c33e7716984
+      internalID: -1635808248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1714bf051430fb4a0b31d9b37bf38402
+      internalID: 1992957528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac8cafa1f5ed468f76583c334f9e6d3e
+      internalID: -1608830494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 110
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b43b6d3409536b5135c84184837f64db
+      internalID: 733112553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad1c40e07a61810742e942867594c585
+      internalID: 573980631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c7efe2f135054a4e7828899e13bdcc5
+      internalID: -1630820023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: battered_helmet_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3c01dfc96f41e74e17ceb64cfbea458
+      internalID: 253014893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 777d00fd9ab26acafcd9df82fe05eec8
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      battered_helmet_bow_attack_1: -831671991
+      battered_helmet_bow_attack_2: 675358761
+      battered_helmet_bow_power_shot_1: -1635808248
+      battered_helmet_bow_power_shot_2: 1992957528
+      battered_helmet_bow_power_shot_3: -1608830494
+      battered_helmet_bow_power_shot_4: 733112553
+      battered_helmet_bow_power_shot_5: 573980631
+      battered_helmet_bow_ready_0: -969464773
+      battered_helmet_bow_ready_2: 850373872
+      battered_helmet_dual_attack_0: -806170036
+      battered_helmet_dual_attack_2: -464703819
+      battered_helmet_dual_attack_3: 1054295521
+      battered_helmet_dual_attack_4: -107154065
+      battered_helmet_dual_attack_5: -2141547390
+      battered_helmet_dual_attack_6: -214580750
+      battered_helmet_dual_block_0: 1573433100
+      battered_helmet_dual_block_1: 212468149
+      battered_helmet_dual_block_2: -688098728
+      battered_helmet_dual_block_3: -308809180
+      battered_helmet_dual_block_4: -1166739150
+      battered_helmet_dual_double_3: 1863394465
+      battered_helmet_dual_double_4: 326026228
+      battered_helmet_dual_double_6: -1673174540
+      battered_helmet_dual_heavy_0: -1589686503
+      battered_helmet_dual_heavy_1: -1056134347
+      battered_helmet_dual_heavy_2: 858463739
+      battered_helmet_dual_heavy_3: 130833629
+      battered_helmet_dual_heavy_4: 1799976977
+      battered_helmet_dual_heavy_5: -1229185138
+      battered_helmet_dual_spin_2: 1544705383
+      battered_helmet_one_handed_attack_0: -707997627
+      battered_helmet_one_handed_attack_1: 430753436
+      battered_helmet_one_handed_attack_2: 377736886
+      battered_helmet_one_handed_attack_4: 1711999760
+      battered_helmet_one_handed_block_0: -493695692
+      battered_helmet_one_handed_block_1: 896287917
+      battered_helmet_one_handed_block_2: 1783139851
+      battered_helmet_one_handed_cast_0: 804069622
+      battered_helmet_one_handed_cast_1: -694156739
+      battered_helmet_one_handed_cast_10: 741506988
+      battered_helmet_one_handed_cast_11: 841835703
+      battered_helmet_one_handed_cast_12: 1081190321
+      battered_helmet_one_handed_cast_14: 269194467
+      battered_helmet_one_handed_cast_15: -340322888
+      battered_helmet_one_handed_cast_16: 1914421676
+      battered_helmet_one_handed_cast_18: 524505127
+      battered_helmet_one_handed_cast_19: -157544326
+      battered_helmet_one_handed_cast_2: -2137608204
+      battered_helmet_one_handed_cast_20: 1982083483
+      battered_helmet_one_handed_cast_21: 1482900021
+      battered_helmet_one_handed_cast_22: 2005810501
+      battered_helmet_one_handed_cast_23: 645073341
+      battered_helmet_one_handed_cast_25: -883710444
+      battered_helmet_one_handed_cast_26: 346365175
+      battered_helmet_one_handed_cast_4: 820840687
+      battered_helmet_one_handed_cast_5: 1424228155
+      battered_helmet_one_handed_cast_6: 265719501
+      battered_helmet_one_handed_cast_8: -770260836
+      battered_helmet_one_handed_cast_9: 923841671
+      battered_helmet_one_handed_die_0: -318760393
+      battered_helmet_one_handed_die_1: 1266344588
+      battered_helmet_one_handed_die_2: -1795746890
+      battered_helmet_one_handed_die_3: 913654263
+      battered_helmet_one_handed_double_4: -1085447215
+      battered_helmet_one_handed_double_6: -1854943545
+      battered_helmet_one_handed_double_7: -1067310266
+      battered_helmet_one_handed_heavy_0: -62268103
+      battered_helmet_one_handed_heavy_1: -658866917
+      battered_helmet_one_handed_heavy_2: 314213386
+      battered_helmet_one_handed_heavy_3: 1521583929
+      battered_helmet_one_handed_heavy_4: -995714776
+      battered_helmet_one_handed_heavy_5: -1305135086
+      battered_helmet_one_handed_idle_0: 1220616696
+      battered_helmet_one_handed_idle_1: -811322012
+      battered_helmet_one_handed_idle_2: -1741863664
+      battered_helmet_one_handed_ready_0: -1672083302
+      battered_helmet_one_handed_ready_1: -974150587
+      battered_helmet_one_handed_ready_2: -373202134
+      battered_helmet_one_handed_shout_0: 861802461
+      battered_helmet_one_handed_shout_1: 1484047053
+      battered_helmet_one_handed_shout_2: -1441059935
+      battered_helmet_one_handed_shout_3: 2092863430
+      battered_helmet_one_handed_spin_0: 1750735586
+      battered_helmet_one_handed_spin_1: 131467071
+      battered_helmet_one_handed_spin_2: -1116743492
+      battered_helmet_one_handed_spin_3: 1534658280
+      battered_helmet_one_handed_spin_4: 1958439417
+      battered_helmet_one_handed_spin_5: 2128162438
+      battered_helmet_one_handed_spin_6: 928941171
+      battered_helmet_one_handed_sweep_0: 194619042
+      battered_helmet_one_handed_sweep_1: -572435397
+      battered_helmet_one_handed_sweep_2: -122313135
+      battered_helmet_one_handed_sweep_3: 1751236385
+      battered_helmet_one_handed_sweep_4: -278972058
+      battered_helmet_one_handed_sweep_5: 1963121193
+      battered_helmet_one_handed_sweep_7: -57531308
+      battered_helmet_one_handed_walk_0: -1739655681
+      battered_helmet_one_handed_walk_1: 1778015348
+      battered_helmet_one_handed_walk_4: -1975527080
+      battered_helmet_spear_attack_0: -1418120078
+      battered_helmet_spear_attack_1: 1896441144
+      battered_helmet_spear_attack_2: 1463148364
+      battered_helmet_spear_attack_3: -882341714
+      battered_helmet_spear_shield_attack_0: -706879568
+      battered_helmet_spear_shield_attack_1: 17503741
+      battered_helmet_spear_shield_attack_2: 1588213833
+      battered_helmet_spear_shield_bash_0: 1705125687
+      battered_helmet_spear_shield_bash_1: -1856375390
+      battered_helmet_spear_shield_bash_2: 1989187747
+      battered_helmet_spear_shield_bash_3: 2093306152
+      battered_helmet_spear_shield_bash_4: -2112162410
+      battered_helmet_spear_shield_sweep_3: 1247980859
+      battered_helmet_spear_shield_thrust_1: -1292179193
+      battered_helmet_spear_shield_thrust_2: -1718945537
+      battered_helmet_spear_thrust_0: 1109082160
+      battered_helmet_spear_thrust_2: -1974338471
+      battered_helmet_spear_thrust_3: 1235652682
+      battered_helmet_spear_thrust_5: -472876854
+      battered_helmet_staff_attack_1: -1630820023
+      battered_helmet_staff_attack_4: 253014893
+      battered_helmet_two_handed_attack_0: -2024653783
+      battered_helmet_two_handed_attack_1: 1349778116
+      battered_helmet_two_handed_cast_1: 773946315
+      battered_helmet_two_handed_cast_11: 1044613465
+      battered_helmet_two_handed_cast_14: -738142969
+      battered_helmet_two_handed_cast_16: 1761729591
+      battered_helmet_two_handed_cast_18: -184183771
+      battered_helmet_two_handed_cast_19: -1630029912
+      battered_helmet_two_handed_cast_2: -62516773
+      battered_helmet_two_handed_cast_20: -369683543
+      battered_helmet_two_handed_cast_21: -601484036
+      battered_helmet_two_handed_cast_22: -1974255468
+      battered_helmet_two_handed_cast_26: 1299405018
+      battered_helmet_two_handed_cast_27: -1257878864
+      battered_helmet_two_handed_double_1: 2099957176
+      battered_helmet_two_handed_double_10: 1577819173
+      battered_helmet_two_handed_double_12: 1433248754
+      battered_helmet_two_handed_double_3: -335633924
+      battered_helmet_two_handed_double_4: -447994921
+      battered_helmet_two_handed_double_5: -1715355579
+      battered_helmet_two_handed_double_7: -964681971
+      battered_helmet_two_handed_heavy_0: -187291227
+      battered_helmet_two_handed_heavy_1: 1601551825
+      battered_helmet_two_handed_heavy_2: -82992680
+      battered_helmet_two_handed_heavy_6: -1385219787
+      battered_helmet_two_handed_shout_2: -493182272
+      battered_helmet_two_handed_shout_3: 1911245425
+      battered_helmet_two_handed_sweep_2: 1058687832
+      battered_helmet_two_handed_sweep_3: -438386804
+      battered_helmet_two_handed_sweep_5: -880179195
+      battered_helmet_two_handed_sweep_6: -1184893500
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

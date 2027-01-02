@@ -1,6 +1,8 @@
 using System.Text;
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation;
+using Pit.Presentation.Input;
 using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -304,6 +306,43 @@ namespace Pit.Tests.UI
             Assert.That(Parsed(), Is.EqualTo("Max health 5\nPhysical defense 1\nCloth set (2/4)"));
             Show(new ShownItem(_stage.LeatherCap, place: ItemPlace.Inventory, sets: worn));
             Assert.That(Tooltip.Description.gameObject.activeSelf, Is.False, "no set, no stats");
+        }
+
+        /// <summary>Gloves in several sets say the one that gives its bonuses to their wearer, the robe's for no one's.</summary>
+        [TestCase("greywatch_robe", "Greywatch robe set (2/4)")]
+        [TestCase("greywatch_armor", "Greywatch armor set (2/4)")]
+        [TestCase("", "Greywatch robe set (0/4)")]
+        public void Tooltip_SharedGloves_TheSetThatGivesItsBonuses(string armor, string line)
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            using var ui = new UiStage(sim.World);
+            var parts = new UiParts(ui, new ContentAssetIndex(new ShippedContent().LoadCatalog()), new Controls());
+            var slot = (RectTransform)new GameObject("Slot", typeof(RectTransform)).transform;
+            slot.SetParent(ui.Canvas.transform, false);
+            var worn = default(WornSets);
+            if (armor.Length > 0)
+            {
+                var layout = default(EquipmentLayout);
+                var hero = sim.Hire("a", "warrior");
+                sim.Equip(hero, armor, layout.SlotOf(EquipmentSlotKind.Armor));
+                sim.Equip(hero, "greywatch_gloves", layout.SlotOf(EquipmentSlotKind.Gloves));
+                ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+                worn = new WornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true), ref content);
+            }
+
+            parts.ItemTooltip.Show(slot, slot, new ShownItem(new ContentId("greywatch_gloves"), place: ItemPlace.Inventory, sets: worn));
+            parts.Tooltip.Description.ForceMeshUpdate();
+
+            Assert.That(parts.Tooltip.Description.GetParsedText(), Does.EndWith("\n" + line));
+        }
+
+        /// <summary>Gloves and boots of no armor type go with any armor (Yura), and the corner says so.</summary>
+        [Test]
+        public void Tooltip_GlovesAndBootsWithoutAType_AnyArmor([Values("cloth_gloves", "cloth_boots")] string key)
+        {
+            Show(new ShownItem(new ContentId(key), place: ItemPlace.Inventory));
+
+            Assert.That(Tooltip.Type.text, Is.EqualTo("Any armor"));
         }
 
         /// <summary>A stash item's set line counts the selected character's pieces, and follows them while it shows.</summary>

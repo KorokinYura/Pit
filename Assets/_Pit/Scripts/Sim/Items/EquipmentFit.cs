@@ -72,10 +72,19 @@ namespace Pit.Sim.Items
             return type == EquipmentType.OneHandedWeapon || type == EquipmentType.TwoHandedWeapon || type == EquipmentType.Shield;
         }
 
-        /// <summary>Whether items of the type carry an armor type: the helmet, the armor, the gloves and the boots.</summary>
+        /// <summary>
+        /// Whether items of the type may carry an armor type, and so belong to a set: the helmet, the armor, the gloves and the
+        /// boots. Which of them must: <see cref="NeedsArmorType"/>.
+        /// </summary>
         public bool HasArmorType(EquipmentType type)
         {
             return type == EquipmentType.Helmet || type == EquipmentType.Armor || type == EquipmentType.Gloves || type == EquipmentType.Boots;
+        }
+
+        /// <summary>Whether an item of the type is never without an armor type: the helmet and the armor. Gloves and boots without one go with any armor.</summary>
+        public bool NeedsArmorType(EquipmentType type)
+        {
+            return type == EquipmentType.Helmet || type == EquipmentType.Armor;
         }
 
         /// <summary>

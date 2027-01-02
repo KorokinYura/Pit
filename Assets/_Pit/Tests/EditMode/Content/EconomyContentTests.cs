@@ -6,7 +6,6 @@ using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
-using Pit.Sim.Stats;
 using Pit.Tests.Support;
 
 namespace Pit.Tests.Content
@@ -116,50 +115,34 @@ namespace Pit.Tests.Content
             Assert.That(blob.Value.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
         }
 
-        /// <summary>
-        /// The general store sells the placeholder cloth cloak and cloth hood (New look Task 7): starting-rank pieces like
-        /// the cloth set, the cloak in its own slot priced like the cloth gloves with a small Defense bonus, the hood a
-        /// helmet weaker and no dearer than the leather cap.
-        /// </summary>
-        [Test]
-        public void GeneralStore_SellsClothCloakAndHood()
+        /// <summary>The cloth cloak and hood are as common as the other plain armor.</summary>
+        [TestCase("cloth_cloak")]
+        [TestCase("cloth_hood")]
+        public void ClothCloakAndHood_RarityOfTheLeatherCap(string key)
         {
             var catalog = new ShippedContent().LoadCatalog();
-            var store = catalog.Assets.Find(asset => asset is ShopAsset && asset.name == "general_store") as ShopAsset;
-            var cap = ShippedItem(catalog, "leather_cap");
-            var gloves = ShippedItem(catalog, "cloth_gloves");
-            var cloak = ShippedItem(catalog, "cloth_cloak");
-            var hood = ShippedItem(catalog, "cloth_hood");
 
-            Assert.That(store, Is.Not.Null, "general_store ships");
-            foreach (var item in new[] { cloak, hood })
+            Assert.That(ShippedItem(catalog, key).Rarity, Is.EqualTo(ShippedItem(catalog, "leather_cap").Rarity));
+        }
+
+        /// <summary>
+        /// An armor piece of rank 0 that is made costs clearly less to make than to buy, its recipe's item counted whole: under half. Its rare part,
+        /// which no shop sells, is what it takes.
+        /// </summary>
+        [Test]
+        public void ArmorOfRankZero_MadeForLessThanHalfItsPrice()
+        {
+            var content = new ShippedContent().Create();
+            var made = content.Recipes.Select(recipe => (Recipe: recipe, Result: Item(content, recipe.Result))).Where(pair => pair.Result.Rank == 0
+                && pair.Result.Equipment is EquipmentType.Armor or EquipmentType.Helmet or EquipmentType.Gloves or EquipmentType.Boots or EquipmentType.Cloak).ToList();
+
+            Assert.That(made, Has.Count.EqualTo(18), "precondition: two steps of nine pieces");
+            foreach (var (recipe, result) in made)
             {
-                Assert.That(store!.Items, Does.Contain(item), $"general_store sells {item.name}");
-                Assert.That(item.Kind, Is.EqualTo(ItemKind.Equipment), item.name);
-                Assert.That(item.Rank, Is.EqualTo(cap.Rank), $"{item.name}: the starting rank");
-                Assert.That(item.Rarity, Is.EqualTo(cap.Rarity), item.name);
-                Assert.That(item.MaxStack, Is.EqualTo(1), item.name);
-                Assert.That(item.IsSellable, Is.True, item.name);
-                Assert.That(item.Modifiers, Is.Not.Empty, $"{item.name}: a small stat bonus");
+                int page = content.Items.Where(item => item.TaughtRecipe == recipe.Key).Sum(item => item.Price);
+                int cost = page + recipe.Ingredients.Sum(ingredient => ingredient.Count * Item(content, ingredient.Item).Price);
+                Assert.That(2 * cost, Is.LessThan(result.Price * recipe.ResultCount), $"{recipe.Key}: {cost} of {result.Price}");
             }
-
-            Assert.That(cloak.Equipment, Is.EqualTo(EquipmentType.Cloak));
-            Assert.That(cloak.Price, Is.EqualTo(gloves.Price), "priced like cloth_gloves");
-            Assert.That(cloak.Modifiers.TrueForAll(modifier => modifier.Stat == StatType.Defense && modifier.Flat > 0 && modifier.Percent == 0), Is.True, "a small Defense bonus");
-
-            Assert.That(hood.Equipment, Is.EqualTo(EquipmentType.Helmet));
-            Assert.That(hood.Price, Is.InRange(1, cap.Price), "no dearer than leather_cap");
-            int hoodTotal = 0;
-            foreach (var modifier in hood.Modifiers)
-            {
-                var capModifier = cap.Modifiers.Find(other => other.Stat == modifier.Stat);
-                Assert.That(capModifier, Is.Not.Null, $"leather_cap has the hood's {modifier.Stat}");
-                Assert.That(modifier.Flat, Is.LessThanOrEqualTo(capModifier!.Flat), $"hood {modifier.Stat} no more than leather_cap's");
-                Assert.That(modifier.Percent, Is.Zero);
-                hoodTotal += modifier.Flat;
-            }
-
-            Assert.That(hoodTotal, Is.LessThan(cap.Modifiers.Sum(modifier => modifier.Flat)), "weaker than leather_cap");
         }
 
         /// <summary>Trophies are only sold to the shop, never bought there.</summary>

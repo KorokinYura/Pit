@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
+  m_Name: recipe_greywatch_leathers
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: 'Recipe: Greywatch leathers'
+  Description: Used up to learn how to make the Greywatch leathers.
+  Icon: {fileID: 21300000, guid: adb2e8f7310d734941d6d3665ba14724, type: 3}
+  FormerKeys: []
+  Kind: 70
+  MaxStack: 99
+  Price: 5000
+  IsSellable: 1
+  Rarity: 0
+  Equipment: 0
+  Weapon: 0
+  BasicAttack: {fileID: 0}
+  AttackSpeed: 0
+  Armor: 0
+  Rank: 0
+  Modifiers: []
+  MaxEnhancementLevel: 0
+  EnhancementModifiers: []
+  Look:
+    Worn:
+      Sets: []
+    OffHand:
+      Sets: []
+    Over:
+      Sets: []
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    Trail: 0
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 0}
+  UseTrigger: 0
+  EffectPriority: 1
+  TaughtRecipe: {fileID: 11400000, guid: 9e908e2e27bb9b5a845d5a98f2a0541d, type: 2}

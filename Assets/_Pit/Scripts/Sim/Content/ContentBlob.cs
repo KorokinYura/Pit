@@ -734,7 +734,7 @@ namespace Pit.Sim.Content
         public ContentId BasicAttackSkillId;
         /// <summary>Percent, 100 = as the holder's own; above 0 on every weapon (its base of both attacks is in <see cref="Modifiers"/>), 0 on a shield and anything else.</summary>
         public int AttackSpeed;
-        /// <summary>One type on a helmet, an armor, gloves or boots; None on anything else.</summary>
+        /// <summary>One type on a helmet or an armor, one or None (for any armor) on gloves and boots; None on anything else.</summary>
         public ArmorType Armor;
         public int Rank;
         /// <summary>Tagged with <see cref="StatModifier.SourceItemId"/> = <see cref="Id"/>.</summary>
@@ -753,8 +753,8 @@ namespace Pit.Sim.Content
         /// <summary>The recipe an item of kind Recipe teaches; none on anything else.</summary>
         public ContentId TaughtRecipeId;
         public ItemRarity Rarity;
-        /// <summary>The armor set the item belongs to; none outside a set.</summary>
-        public ContentId SetId;
+        /// <summary>The armor sets the item is in, by their armors' types (robe, light, heavy); empty outside a set. Of those with a worn piece in common one gives its bonuses (SetPieces).</summary>
+        public BlobArray<ContentId> SetIds;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -769,9 +769,9 @@ namespace Pit.Sim.Content
     }
 
     /// <summary>
-    /// An armor set (Plan 06 M2): its armor pieces in content order and its steps in ascending piece counts. Every step
-    /// whose <see cref="SetStepBlob.Pieces"/> is at most the number of distinct set items worn adds its modifiers
-    /// (SetPieces).
+    /// An armor set (Plan 06 M2): its armor pieces in content order, one a slot at most, and its steps in ascending piece
+    /// counts. Every step whose <see cref="SetStepBlob.Pieces"/> is at most the number of its worn pieces adds its
+    /// modifiers, unless the set leaves its bonuses to another (SetPieces).
     /// </summary>
     public struct SetBlob : IContentEntry
     {
@@ -779,6 +779,8 @@ namespace Pit.Sim.Content
         /// <summary>The definition key, for display and debugging; no rule reads it.</summary>
         public FixedString64Bytes Key;
         public BlobArray<ContentId> ItemIds;
+        /// <summary>Its body armor's type, different in every set that shares an item with it; None for a set without one.</summary>
+        public ArmorType Armor;
         public BlobArray<SetStepBlob> Steps;
 
         ContentId IContentEntry.Id => Id;
@@ -786,7 +788,7 @@ namespace Pit.Sim.Content
 
     public struct SetStepBlob
     {
-        /// <summary>The set items worn from which the step counts: 1 to the set's item count.</summary>
+        /// <summary>The worn pieces from which the step is reached: 1 to as many as the set has.</summary>
         public int Pieces;
         /// <summary>Tagged with <see cref="StatModifier.SourceSetId"/> = the set's id.</summary>
         public BlobArray<StatModifier> Modifiers;

@@ -1,0 +1,2869 @@
+fileFormatVersion: 2
+guid: 5ae731ab577b7ecb30afb3db4737daff
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5780b06ddae4b8c431f2e7e59127a7e
+      internalID: -325139545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3bdb76b85976ea7a959db017ee7e4e5b
+      internalID: 1923447464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9aa95e7dc97188206c9c94f7f7737eb5
+      internalID: -778751031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e09bdfb4a8424217d73f6424042afc2e
+      internalID: 1435533348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e92ba216bdbf39734a5bca6d5afa4f84
+      internalID: 1139455832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.78571427, y: -0.62068963}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f394edf2fc8932fb24fb355948f0dd5d
+      internalID: 987037292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 2
+        width: 29
+        height: 27
+      alignment: 9
+      pivot: {x: 1.0344827, y: -0.074074075}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97e603a99cb1f6f72d4304fc112f791e
+      internalID: -998517627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 2
+        width: 28
+        height: 27
+      alignment: 9
+      pivot: {x: 1.0714285, y: 0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 267120183d57fbff015480cbf05a8ae9
+      internalID: -1859325466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32d4c201a4ee4a3239c597a1147271f0
+      internalID: 1459786220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65ee52b89b6701b121736133b856912a
+      internalID: -1571458251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35714287, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8651d635b460b1c0e221a50a69f61120
+      internalID: -1579163652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c76a1f008cc6720ec648b9c2e4ae24a
+      internalID: 912152337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 214a3f1c2493d644fcfa52c245443d9f
+      internalID: 1899809343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f3672c690965703329761bcf4093992
+      internalID: 255196717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98167612c263431d62160990f91d7013
+      internalID: 611842751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56e5d54594169f22df1f7338564e3a39
+      internalID: -493956240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10821386ab0f7c570a5a814a21e06350
+      internalID: 474733895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e69e0ef7e73cf36119b4f40c3c444ed1
+      internalID: 2110222058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6d61c74454f8807a98df97656ce7c2b
+      internalID: 758154752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb7145e1d6ab3990635ec484344c9593
+      internalID: -1785132762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0bb7adba4d302017b944497c61c330b
+      internalID: 1828442420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35714287, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0fe37b413807b7a0eae8b805a383ec9
+      internalID: 389517363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39285713, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b23cbe9cca0a954e59eb01d24739ea78
+      internalID: 1622047339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7710c80c70d07df58486f7280cf3d073
+      internalID: -506715131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e484b1dc4381546032f39e17babd328
+      internalID: 1183597272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 606334725e6f2feb70056c67b086f45e
+      internalID: -2024231760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9485bc1b0799f6071e36aca048f88fa3
+      internalID: -522631185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39285713, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ccde7e4641e8888ce46811b3830e0b1
+      internalID: -325688332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32d5bb504535921652b408a78fc8d149
+      internalID: -1902797283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 1
+        width: 28
+        height: 28
+      alignment: 9
+      pivot: {x: 0.5, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b21f47379d70b201f947cea933bf40af
+      internalID: -1000316539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f23ecc3901b4cd3c431e813a4fc7cbd
+      internalID: -821687117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 0
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45a2451728b9016634373301a4d408fc
+      internalID: -579683592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 93
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.76666665}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b1271f8307c58e87d7c0f16c637f749
+      internalID: -1124895670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 93
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5555556, y: -0.73333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c1ed80a461bd040795a3cde0242b69c
+      internalID: -1416958957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 0
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77bd9a022a91e40843d16a4a38b4da1e
+      internalID: -995312944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4db356a0214ac1bd626884988492e3bb
+      internalID: 1930303159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d2988df94464039f09319fcd6bb68c5
+      internalID: 588230380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 94
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.8965517}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a1513efeadf6cf10257c34c8161ee92
+      internalID: 1905479110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.32142857, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f42c7c535f779689bbdbe0b80ef18969
+      internalID: 352129723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dca65137dfc6be1f2f5d6172df017391
+      internalID: -1523534713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 506263dbafb37cc79be03613025d3eed
+      internalID: -1273026517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39285713, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a177b7c6cb3a9f12dd42f1d794b24b2b
+      internalID: -840823747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 020fe9e1469f620209c8178d8e119d95
+      internalID: -50033840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b1c62f0ecc3d0853d776da61aaacf013
+      internalID: -2091467137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1053205adeed8c2dfee49a6be51c0314
+      internalID: 1865297911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.8965517}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02fdfb7e06239a07878ac57ce8decbc9
+      internalID: -200347972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d0efab1905dca32f77e532404aaf282
+      internalID: 584090634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db433af290077ae0861b2e3bff076da0
+      internalID: -1477866953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0df30224b38a6eccf9f64ce4e50473e7
+      internalID: -1836785638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39285713, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d2a6e34414db771960ec3b000a4203f
+      internalID: -660710573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63042973be7b475aca0926bd0653d48e
+      internalID: -2077438449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5820ccb9fa238fb169dc9aed0c2eecff
+      internalID: -1971443398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.32142857, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b68e819f7a1e3df9965b78eb6971218
+      internalID: -762591339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35714287, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a8b11b6fdcca60084a2583566816105
+      internalID: 1411550991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5dc20d1b2aff3834b41db8ae8c10a55
+      internalID: 1579567253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 0
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce501495641a249b3be35b8b1c961745
+      internalID: 1221619490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e598c12c2a27f7b8ab40a488d27fa82a
+      internalID: 1179254648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e86e083b153b4b534c285c6baf16904
+      internalID: 424537133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80af56ce870f1b2c26d0445c98b37e02
+      internalID: -948486861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.32142857, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee0192012f13a099cbf60e4138adb593
+      internalID: -1102597567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53d9dc79c6ccc6cca22b09f199842aec
+      internalID: 311032606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39285713, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 848d62f851e3cad7f02fe4e1277a1e50
+      internalID: -760283439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3c7a9c6fb51903a314170248fb02b1b
+      internalID: -1138065343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d2d8ccd620a107739c57cd5e2be6c23
+      internalID: 331028404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3572afe7b1097b228de1ed7c1ec4d308
+      internalID: 1488700602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03284f663127b3d06872917f2dcc9a86
+      internalID: 1483754409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35714287, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e00cfe0b0a73c245a8c1e62c7b083d
+      internalID: 2138846057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92ddf4c797d63ab75609449cf2609dcb
+      internalID: -1433655170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1894a4c33bfa7f73ad9585171a0594ab
+      internalID: 1139998395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d4b5492fdc4705e68e17193ad32ed26
+      internalID: -868075609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b761c70a1291f8af2646a5323abbd281
+      internalID: 1887254903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d89bdebc416b343bf64f4d40fe13383b
+      internalID: -320639433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 62
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa35f2525bda431ffe076dc4c2846ad8
+      internalID: 1822211995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b7e64fad2950b7ee9ebdc00396e21f3
+      internalID: -1537267888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cc59fdbdffd03a27ae188c4ff2f4759
+      internalID: -78291257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78cf75d936401cabc38110ae3a09b13a
+      internalID: -2042534174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f581c7ba8fcadac4c12f3ce2c741106b
+      internalID: 1260858773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 532b97293d14beea705354f3f73cdfed
+      internalID: 599117528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bbf7816a21f359cfbb7eb50fcff3b5d
+      internalID: -34342656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.32142857, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06037f608cfeb50e634fb5897a8ffa05
+      internalID: -2121950795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 0
+        width: 27
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4814815, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0251c5422d1e095fac24988ee2f03f6
+      internalID: -1784546077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd3b94c92818c6afa61d37fee0160e86
+      internalID: -1352134130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.8965517}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0db0c184f02e5b78ce9a148136f07c35
+      internalID: -85631471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ee56f596064bc44ff69d7b278172c84
+      internalID: -1026912664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 345040688999e9395362bbe41a5bcb48
+      internalID: -1016083568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.35714287, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87d1f4ef5909dc8abd177541bdb5a341
+      internalID: 406606865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.32142857, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91ec4d6dedb8bf8feba6a0fb2697de58
+      internalID: 1402650291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.39285713, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56c78a9e7cb736e64595e3997bf48586
+      internalID: -385398032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be672e189a0ed32c74aae0a8a43a6895
+      internalID: 1174556071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e490136bfd7bed5568f81d7a332eb440
+      internalID: -76944000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a1b89427974a4a14f909d1bf54047e6
+      internalID: -153815181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.86206895}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8c2b355346bc9d9883d91e842038af1
+      internalID: 1255223781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.8965517}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c523f3553db1468b0bcb7fce27076351
+      internalID: -355228250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97e0d94c3d3f81f7b68ae13c94bf98ee
+      internalID: -1986739760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7d347cf523ae48b847efe195158b154
+      internalID: 2045207095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 660
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af503d1cfb84b5f5bbfa0604ef5a06d1
+      internalID: 1634648002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.32142857, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 517606d230a9d83f69382b3ff6c31eb2
+      internalID: -1115725106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c28adc33a0c30a8875417eb2769a45e
+      internalID: 460970277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7deebfcf421e6fc331343c4d9ace8f2e
+      internalID: 1031520471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 93
+        width: 28
+        height: 30
+      alignment: 9
+      pivot: {x: 0.64285713, y: -0.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80ba447d59409102e559410b32e760bf
+      internalID: 481141993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.25, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97b8ecb153de3ebff25518067235f901
+      internalID: -366120271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2f4b8a239bb53b3aed699eb134f65e2
+      internalID: 1920553675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99b40262d65ed3fd604e9d331d5e77c3
+      internalID: 2145199675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 861de65fcc841e381c4849d4ec5ac6d3
+      internalID: 643372610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.79310346}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 746804caa0002ef5df693c746211f783
+      internalID: 1803233127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 960
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.2857143, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ac39dfdc6094df80a196efd27c7245f
+      internalID: -498806575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72dbfd42ac4aaead1a0622b656608970
+      internalID: 32279680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.64285713, y: -0.7586207}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 559541a91948aaed0ed69611dd0f4824
+      internalID: 226373244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90891e374ce500ea7fe32ba10be3894f
+      internalID: -889609616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9968154919da35f1a4d3d8e5f4439e34
+      internalID: 848025127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b61f875d67826f2996bcac034ddf669e
+      internalID: 2139278040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08e81ba4ceee577ab8be487fc9b8363d
+      internalID: -1303205247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.60714287, y: -0.7241379}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b21d61612e88949fbae603946670c92c
+      internalID: 653303157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 005f7e4571c162a45d621dbcdc66be01
+      internalID: -621829388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f7ab27e69ff3ef7c53704b1000f9af2
+      internalID: -459911508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.5714286, y: -0.8965517}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fd6ee91b9e5f6fcbe98ae57ae92e324
+      internalID: -1890845561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 31
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.42857143, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aefb1a97f52a727e30ebd3f5a8772cbe
+      internalID: 465463161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.4642857, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60f67e0ca07038712ca926755a034413
+      internalID: -1128478393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_helmet_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 0
+        width: 28
+        height: 29
+      alignment: 9
+      pivot: {x: 0.53571427, y: -0.82758623}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30229831afa6643d0f8843d80a09f052
+      internalID: -1143992933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 165aaa630881fef13385c3c426920391
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_helmet_bow_attack_1: 848025127
+      greywatch_helmet_bow_attack_2: -1143992933
+      greywatch_helmet_bow_power_shot_1: 2139278040
+      greywatch_helmet_bow_power_shot_2: -1303205247
+      greywatch_helmet_bow_power_shot_3: 653303157
+      greywatch_helmet_dual_attack_0: -1836785638
+      greywatch_helmet_dual_attack_1: -660710573
+      greywatch_helmet_dual_attack_2: -2077438449
+      greywatch_helmet_dual_attack_3: -1971443398
+      greywatch_helmet_dual_attack_4: -762591339
+      greywatch_helmet_dual_attack_5: 1411550991
+      greywatch_helmet_dual_attack_6: 1579567253
+      greywatch_helmet_dual_block_0: -1138065343
+      greywatch_helmet_dual_block_1: 331028404
+      greywatch_helmet_dual_block_2: 1488700602
+      greywatch_helmet_dual_double_6: -760283439
+      greywatch_helmet_dual_heavy_0: 1179254648
+      greywatch_helmet_dual_heavy_1: 424537133
+      greywatch_helmet_dual_heavy_2: -948486861
+      greywatch_helmet_dual_heavy_3: -1102597567
+      greywatch_helmet_dual_heavy_4: 311032606
+      greywatch_helmet_dual_spin_2: 1221619490
+      greywatch_helmet_one_handed_attack_0: 1459786220
+      greywatch_helmet_one_handed_attack_1: -1571458251
+      greywatch_helmet_one_handed_attack_2: -1579163652
+      greywatch_helmet_one_handed_attack_4: 912152337
+      greywatch_helmet_one_handed_block_1: 584090634
+      greywatch_helmet_one_handed_block_2: -1477866953
+      greywatch_helmet_one_handed_cast_1: 1899809343
+      greywatch_helmet_one_handed_cast_14: 611842751
+      greywatch_helmet_one_handed_cast_18: -493956240
+      greywatch_helmet_one_handed_cast_19: 474733895
+      greywatch_helmet_one_handed_cast_20: 2110222058
+      greywatch_helmet_one_handed_cast_21: 758154752
+      greywatch_helmet_one_handed_cast_22: -1785132762
+      greywatch_helmet_one_handed_cast_23: 1828442420
+      greywatch_helmet_one_handed_cast_24: 389517363
+      greywatch_helmet_one_handed_cast_25: 1622047339
+      greywatch_helmet_one_handed_cast_5: 255196717
+      greywatch_helmet_one_handed_die_0: 1139455832
+      greywatch_helmet_one_handed_die_1: 987037292
+      greywatch_helmet_one_handed_die_2: -998517627
+      greywatch_helmet_one_handed_die_3: -1859325466
+      greywatch_helmet_one_handed_double_4: -1273026517
+      greywatch_helmet_one_handed_double_6: -840823747
+      greywatch_helmet_one_handed_heavy_0: 1930303159
+      greywatch_helmet_one_handed_heavy_1: 588230380
+      greywatch_helmet_one_handed_heavy_2: 1905479110
+      greywatch_helmet_one_handed_heavy_3: 352129723
+      greywatch_helmet_one_handed_heavy_4: -1523534713
+      greywatch_helmet_one_handed_idle_0: -325139545
+      greywatch_helmet_one_handed_idle_2: 1923447464
+      greywatch_helmet_one_handed_ready_1: -778751031
+      greywatch_helmet_one_handed_ready_2: 1435533348
+      greywatch_helmet_one_handed_shout_0: -50033840
+      greywatch_helmet_one_handed_shout_1: -2091467137
+      greywatch_helmet_one_handed_shout_2: 1865297911
+      greywatch_helmet_one_handed_shout_3: -200347972
+      greywatch_helmet_one_handed_spin_0: -1000316539
+      greywatch_helmet_one_handed_spin_1: -821687117
+      greywatch_helmet_one_handed_spin_2: -579683592
+      greywatch_helmet_one_handed_spin_3: -1124895670
+      greywatch_helmet_one_handed_spin_4: -1416958957
+      greywatch_helmet_one_handed_spin_5: -995312944
+      greywatch_helmet_one_handed_sweep_0: -506715131
+      greywatch_helmet_one_handed_sweep_1: 1183597272
+      greywatch_helmet_one_handed_sweep_2: -2024231760
+      greywatch_helmet_one_handed_sweep_3: -522631185
+      greywatch_helmet_one_handed_sweep_4: -325688332
+      greywatch_helmet_one_handed_sweep_7: -1902797283
+      greywatch_helmet_spear_attack_0: -1986739760
+      greywatch_helmet_spear_attack_1: 2045207095
+      greywatch_helmet_spear_attack_2: 1634648002
+      greywatch_helmet_spear_attack_3: -1115725106
+      greywatch_helmet_spear_shield_attack_0: 1920553675
+      greywatch_helmet_spear_shield_attack_1: 2145199675
+      greywatch_helmet_spear_shield_bash_0: 643372610
+      greywatch_helmet_spear_shield_bash_1: 1803233127
+      greywatch_helmet_spear_shield_bash_2: -498806575
+      greywatch_helmet_spear_shield_bash_4: 465463161
+      greywatch_helmet_spear_shield_sweep_1: -889609616
+      greywatch_helmet_spear_shield_sweep_3: -1128478393
+      greywatch_helmet_spear_shield_thrust_1: 32279680
+      greywatch_helmet_spear_shield_thrust_2: 226373244
+      greywatch_helmet_spear_shout_3: -1890845561
+      greywatch_helmet_spear_thrust_0: 460970277
+      greywatch_helmet_spear_thrust_1: 1031520471
+      greywatch_helmet_spear_thrust_2: 481141993
+      greywatch_helmet_spear_thrust_3: -366120271
+      greywatch_helmet_staff_attack_1: -621829388
+      greywatch_helmet_two_handed_attack_1: 1483754409
+      greywatch_helmet_two_handed_attack_2: 2138846057
+      greywatch_helmet_two_handed_cast_14: -1433655170
+      greywatch_helmet_two_handed_cast_15: 1139998395
+      greywatch_helmet_two_handed_cast_16: -868075609
+      greywatch_helmet_two_handed_cast_17: 1887254903
+      greywatch_helmet_two_handed_cast_18: -320639433
+      greywatch_helmet_two_handed_cast_19: 1822211995
+      greywatch_helmet_two_handed_cast_20: -1537267888
+      greywatch_helmet_two_handed_cast_21: -78291257
+      greywatch_helmet_two_handed_cast_22: -2042534174
+      greywatch_helmet_two_handed_cast_23: 1260858773
+      greywatch_helmet_two_handed_double_1: -1026912664
+      greywatch_helmet_two_handed_double_10: -153815181
+      greywatch_helmet_two_handed_double_2: -1016083568
+      greywatch_helmet_two_handed_double_3: 406606865
+      greywatch_helmet_two_handed_double_4: 1402650291
+      greywatch_helmet_two_handed_double_5: -385398032
+      greywatch_helmet_two_handed_double_7: 1174556071
+      greywatch_helmet_two_handed_double_8: -76944000
+      greywatch_helmet_two_handed_heavy_1: -1352134130
+      greywatch_helmet_two_handed_heavy_2: -85631471
+      greywatch_helmet_two_handed_shout_2: 1255223781
+      greywatch_helmet_two_handed_shout_3: -355228250
+      greywatch_helmet_two_handed_spin_2: -1784546077
+      greywatch_helmet_two_handed_sweep_0: 599117528
+      greywatch_helmet_two_handed_sweep_1: -459911508
+      greywatch_helmet_two_handed_sweep_2: -34342656
+      greywatch_helmet_two_handed_sweep_5: -2121950795
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,5652 @@
+fileFormatVersion: 2
+guid: 29ecaf84a14597df2266c7fd3eddc67e
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_boots_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59e77fd44675058ed70c26520d7aa96e
+      internalID: 540248883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcfa21ce82af9347b2c8842354682467
+      internalID: -620424040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 537
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb5624f4a05b2c7f73b53815501f1f4e
+      internalID: -488021863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db0a6d66ee16821f939490cc003795dc
+      internalID: -962044418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7e95c5f3b61c8a5a6eba42f85db63ca
+      internalID: 1801768555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b7ebdcd3c91b32c318fe25608317cf1
+      internalID: -389281515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 1
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 850251c0bf741e3224481d2c18b469a9
+      internalID: 560240382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 1
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34b2182d5a7d7f702b41670ee036a14e
+      internalID: -1460617451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 159f8b0b7cec3c36fad6cc98d72ea174
+      internalID: 689002341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 1
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdf32cf854d6d2162d8d1fee341e1732
+      internalID: -2095952259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ced83c336b6dc0d50eb8318bb2aa2b04
+      internalID: 669213822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 3
+        width: 22
+        height: 9
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9934563d965d304e6b5e95932ca245e5
+      internalID: -931124402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 74
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: -0.25, y: 0.05263158}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f5b2ad074cfb5d1160c16cb9e62ca78
+      internalID: -2083145068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 72
+        width: 13
+        height: 21
+      alignment: 9
+      pivot: {x: -1.0769231, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fe15fc4f7f37619ab8cd114ea671da2
+      internalID: -2051187496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 72
+        width: 11
+        height: 21
+      alignment: 9
+      pivot: {x: -1.3636364, y: 0.04761905}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9850c6b93754d5cb6a5031b370d0f1f
+      internalID: -1259940135
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 337
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3951d14d3808b6b4eff21637db244687
+      internalID: -1659596257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 942d9441714310ee8527273ac1665e44
+      internalID: -579658240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9694e152e41bab922fae2c8430584588
+      internalID: -814390207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f918cc5673388c3297708e41bf74f4cb
+      internalID: 1140655672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 43
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb132796141667378cb7d168401d29b7
+      internalID: 278396817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 1000
+        y: 57
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d53cf17c41ba1f0bf26d124035c9cfb
+      internalID: -1159221580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 825dc75c5ea80091752a54d09236817d
+      internalID: -808477016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffdc5cdd5b7091ee083b7a860eb04099
+      internalID: -670917643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2345701f538e8a8bedabcb1885907659
+      internalID: 586526529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 913
+        y: 43
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cc864ba64913c4ed1beedb44db1c9ca
+      internalID: -313287024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28179a8a505d5402622d3a543ca4c4cb
+      internalID: -866543527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82eb227174ccd3127361776d3b6e96cb
+      internalID: 559555447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 43
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d22c701f4486c979b954815864542a4a
+      internalID: 22898652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b8a8c074a8d0aa48c53cbb74649a1c5
+      internalID: -1332163538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16ce3c50d96022b02bea65cb6b435b1d
+      internalID: 278052115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 42
+        width: 20
+        height: 13
+      alignment: 9
+      pivot: {x: 0.55, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b4ae2aa1640666d9f35ed8cc4c0b7ef
+      internalID: 2036193448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8803f3aead048190809f172fcc51c13b
+      internalID: 412164186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 581fafb478c0e0b6ad6b3fe10cf48616
+      internalID: 1686817129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d827df5b608896833383d94dbe34a06a
+      internalID: 307122946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 80
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1ca7ab7e14e1c79a06cdf6645888ed4
+      internalID: -1547877149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 43
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 821a23151ae1d9772db63ad0dcdb020b
+      internalID: 1548567602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba3c9506b799c70e29a319f706638389
+      internalID: 1379551395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a58a7499397032b1bc4990dfb0e14986
+      internalID: 1988875500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 79
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.48, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d86c42e5e6f55a0ba08158ccddade80
+      internalID: -863459205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 78
+        width: 23
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5652174, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d6e29e3c21ed04928634fa1a542ad44
+      internalID: 1600636741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 77
+        width: 22
+        height: 16
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab92929a32079ed953142078e1b7173a
+      internalID: 1134040550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57a86f447654bb47a463db533c1933fd
+      internalID: 1432944098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90045084ed5aaa30b914e96e1094985e
+      internalID: 671576488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdd2ad5432f8c311b47e47733b1be3e3
+      internalID: -2051948877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fb0082f5bab67849307494598a9e498
+      internalID: -208297739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05a35209b5b6e41d45c399755b3b8a7b
+      internalID: -561681455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 80
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2be98dd957b4a66463f0aa37aa859149
+      internalID: 1411941920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 80
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce6098ccf0a7885910cda9da45c14556
+      internalID: -539665041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 43
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cf523315e748fd20ecb87da4a512fba
+      internalID: 379232400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e33b56bc5473b2c8989e1afcc9905331
+      internalID: 1799358779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 259f89b5c5f9529ec94566d20e313297
+      internalID: 1635973085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e950db44c9162e14cad344528fe3be1
+      internalID: -1462901244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 694
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9a2c379a4ce00867be41ca1d2f385b6
+      internalID: -1511987037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51d9a026a7ac1185632bdda6a1ebd9bb
+      internalID: -1727474689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06388c920ddef65e7c3d6190ea63d418
+      internalID: 590730879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a58d7facb41b80bd676532efaec2d39
+      internalID: 1628848111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00d5ac7f9f298844390a32b099264b92
+      internalID: 801983320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82ec8a45064583cab9ec98fe9e421e59
+      internalID: -32045164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcc278a2f704b0f471bba3c79caea0a1
+      internalID: -1772609709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d9a8ac8fd144cf773106d86489fd8f8
+      internalID: 231939723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 905
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0a1cb8b030c207aa73e1fe935c916c8
+      internalID: -1004869986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bc0889678cd0b3cfaa0b1dcafe0858d
+      internalID: 2027570347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a06473374faeee5f8da404ad65594ae7
+      internalID: -96806386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5103ade850a46df45e91ca37a3e4c6eb
+      internalID: 1657492028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97c4fe8fb3d0266a1d4f19916d506e05
+      internalID: 561427231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f434e51f216db74ab039cc0ab834b623
+      internalID: -1457830492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d79dcd0384cfd0aa9dde9e260fcf5da2
+      internalID: -542020974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 1
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3e32ecb66dfead447e93d3e728f8b3c
+      internalID: 242621117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_walk_2
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 1
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f444a99919e479103cf2e9cc8092514b
+      internalID: -730729673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_walk_3
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5a633ff232491055904ed0015ba110e
+      internalID: 881965663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 1
+        width: 23
+        height: 11
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f93354e608712e73148155cc817ae29
+      internalID: 65105595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63032e0910b2a82eace3fd994a80fa0c
+      internalID: -1046933226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4885ed4ccb30a7ca75e283486cc49393
+      internalID: 326139758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 849
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e21eb68a382954bc1a395a4db99303d0
+      internalID: 11600985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b53769463e0134146d06c394e082f39
+      internalID: 1368473427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a823fef8b96f37d3d1cfb0c79911aac
+      internalID: -719635112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 78
+        width: 25
+        height: 15
+      alignment: 9
+      pivot: {x: 0.44, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a476e005d5d540f3c102282ccc84d4cf
+      internalID: 2099679900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 78
+        width: 22
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed9daa303b11222ae03ab7048fb50133
+      internalID: -198038593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 57
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff36c50d5e621b6f73c3a1188afff863
+      internalID: -2068850072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 80
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63df41019ee8140adc1809e3edb67859
+      internalID: 1037195630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 187
+        y: 42
+        width: 19
+        height: 13
+      alignment: 9
+      pivot: {x: 0.42105263, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98fc33d4097761b55360207d9f2b719c
+      internalID: -649846287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 78
+        width: 28
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5, y: 0.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1afaac4500e45cf9a3e627e5d16138f8
+      internalID: -218552876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 78
+        width: 24
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5833333, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e9f0bbffeeb5d223d32390b2c260f30
+      internalID: 1394353335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 57
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5217391, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d00d0bee96b5402262a45c16b1de3cb
+      internalID: -420839275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad10f62c61aeed4660f3c087cc53017d
+      internalID: 384245643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 79
+        width: 29
+        height: 14
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae147936101e5ec40201ccf6b06bed6f
+      internalID: -1229745055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7a7ff6dd9eb5abd393e70ebbc013091
+      internalID: -391732016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae3a0b2c0f750e0aa9234b33ae506f4b
+      internalID: 1262880301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87dc8511bce80915efb7322836ec09f0
+      internalID: -860689491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89fcaf39b05932d209a79443334d2564
+      internalID: -1455911010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 1
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2025f531769fa6eafb76624697de564
+      internalID: -2114697231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e52aea6e0c8392e081a8952ceeceb91
+      internalID: 1914178810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1178e6b98e0d064aee91ae4806b6699e
+      internalID: -1686087147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f453a94b6773664a9065d0f2a0c6af5b
+      internalID: 665231302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d3c805008eda22505ef5b53b0bc4681
+      internalID: 671965299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1621c550f36c16a43ba32a0131f64b57
+      internalID: 954423347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 77
+        width: 22
+        height: 16
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 234af75e63bd7c8bb2ce7ff0c1b0a084
+      internalID: -1592635462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 897
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 542791281cda16ee2f00fe4fe1f62eb9
+      internalID: -745412497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 57
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4152d24641de6df2e9473728f946b274
+      internalID: -1537773950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0975e6a9405c036c0f4a24f083a88899
+      internalID: 1710561269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de108f3e439bcb26ad6bf04a558762a3
+      internalID: -2014238988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e52d2242c9ffa444fb80dac4d86dc2e4
+      internalID: 1225681016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 28
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc0c6040cf8d3a0a8a269057357d40c9
+      internalID: 653470220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7100b95bacc8a943d2ec07e4d6a53456
+      internalID: 1705470239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 42
+        width: 20
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c20b91122bc5ebc8a4d7cc871ce3ae5
+      internalID: -175878956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 925
+        y: 57
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e8a3a5c3ac8c2a71e1707a0fcf63396
+      internalID: 2132798257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b634b2d68a5f8bf819362a6bf1de4c65
+      internalID: 389069315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fada14d0139ca9439c67eeee641440de
+      internalID: 2145483749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec7eda3ca0cae2df02bc33ba97773f68
+      internalID: -272026308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d5578ba2ea635a6e18930103905d92b
+      internalID: 772128752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ed6755612e2a291d79e34ccefbb96bc
+      internalID: 679950561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0abca101c84bcf96b59eb559a938360
+      internalID: -1989970631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72bc4fa3f7aee2cb9f3b1a2f21b81017
+      internalID: -107095386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b21c58ade78c6f2b36228aac40d9016a
+      internalID: 2146525493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9651abb95773f114cf8fb01c95f2f3e4
+      internalID: -1142925858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 2
+        width: 13
+        height: 10
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b39ed002e23ef571ff03e70fbcd79bc
+      internalID: -1968842431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 698
+        y: 1
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4229977956278b5ae0de001ecc326073
+      internalID: -1817501580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b313c41ffa44c1b4de8b1d37dfb5a104
+      internalID: -842445764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b162bbebfebc656d27ec2e330888e05
+      internalID: -735883159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 79
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adbdf6c79a8015617276b73360132538
+      internalID: -2063237723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 3
+        width: 22
+        height: 9
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a61afc40b26d1d27352e67f18484ecf
+      internalID: -1524360383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41be20a782232538ffb34a620bcecf24
+      internalID: -688605757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb50fa3bd8a9c0aad5972fadf10bcdfb
+      internalID: 1169533938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 663c5b4032542acb1dc780035a6969c7
+      internalID: 2095797711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72fac249095b027b3c6d1362b1f8ebf8
+      internalID: 1644362536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3f68eae7beacbdcb8307d4af20a2bc9
+      internalID: 914328767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e98e0afc5896b3130972ef90a29fb4d
+      internalID: -939002728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a951bf3fcc6231d9b16cb9acfdba5075
+      internalID: -1166495007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea6f06ac5686169d55a78b9ba73be207
+      internalID: 382244674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b6705a4d8cdf6e55130a63f27e50cf6
+      internalID: -1909921093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7387c50f1f37e64498a00a4c7efee4c4
+      internalID: -1516382332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69fb7bdc2cb2c45f5cde2b0701c072bf
+      internalID: 954688263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d42f01c9bdf06ee1ddfbdfac533cc987
+      internalID: 1326277952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 931
+        y: 80
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d2129816bdd70c54ad6bc72193f047e
+      internalID: -1888487556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d5646fe536169514dc990f21dac6170
+      internalID: 1220046381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 43
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b141a4e32efdf495dff490480bab48a
+      internalID: -1249843052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 1
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4991fcc8aa9caa542bfb1163c78b3f01
+      internalID: 2133134535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0108a243251c671849d273a7f527995
+      internalID: 1490124954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53c68a985e20f976759a050fe01ebdd8
+      internalID: -588889752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f7654be3319ba28669431e8088b158e
+      internalID: -1244659295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 43
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.48, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74acb9766f5f80860e2355e2713b51a8
+      internalID: 643833534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1bc0a3696fc72c3c1706ed21de8051a
+      internalID: 534103502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 80
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 449761fa87c841dfe95f85a73c2c5b95
+      internalID: 897358132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6e3ed45a897f445d17a14235feb9f9d
+      internalID: 515522661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 696d4befeafdbfc4f5775bc2d55b3f21
+      internalID: 1891218940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9afe2f7ba89885254786e2fe177dfa1c
+      internalID: -868300036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3888889, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7632c85430f4efb4f4602febf8ec447e
+      internalID: -2034022203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 79
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.48, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3a2cee655a5e01abeb093fe7870790b
+      internalID: 880001484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 77
+        width: 22
+        height: 16
+      alignment: 9
+      pivot: {x: 0.54545456, y: 0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1291f2879f0f3270602131d3961cbfe1
+      internalID: 1644111751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b59b403ae6113b37ff7d70dcdf9fda6
+      internalID: -85268502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0444720b37c8e771cce93b3027e9c24
+      internalID: 63054895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d140ae6574238936b428e93a3211de7a
+      internalID: 1419690199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2e52ee0db3d9e3801ab1a476d3c5339
+      internalID: 1023583922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7e2fa7f176b0bcff3de849e23b76a57
+      internalID: 971696383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 80
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c3a6cf1170bb0ddf5fee79dc4e3fd8f
+      internalID: -778005292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 80
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0452d7f278aa7421ea54fee1dafc7e6
+      internalID: -642104109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 911dcd2691fcc15119c0b81d168db897
+      internalID: -42240673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f024d798b3ec462fa774c41a15453e9
+      internalID: 1062372722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 57
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 738a1f1caf45c2b9728591ec98b79217
+      internalID: -1100714961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 43
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebad43ca12d19a389d39656ba070aca1
+      internalID: -1520520457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 43
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d0d8c97ee249acf033cfd19809a5ca1
+      internalID: 282900650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 43
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d25596f9766b964388143f5d3cb52d10
+      internalID: 207493254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 79
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.44, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c352b731e609aa6f256ab36173cc25a0
+      internalID: 175590464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 79
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdb8836e99cc8a2e1f4b30344aef82fa
+      internalID: -54180613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 79
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25b069046453b5c07f4609f598c94503
+      internalID: -116594376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 79
+        width: 28
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3670f8b0fe71f9cb6be13e9af88f6927
+      internalID: -1803942277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 43
+        width: 31
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92c3e8071bade12d3d3ab070d3990b38
+      internalID: 1939306402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 57
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4109e38c613cccdb9baa97254f743135
+      internalID: -1055369695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60662edbae950c2fc2430e0c40337bbf
+      internalID: -1852070196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 694bd5ca1a015f0ab3a441e368a411d7
+      internalID: 187039440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67874f6061c44a0fe9ee7c601ad7009f
+      internalID: 1270189756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 14
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 501af90b52a8ebc94fe3f0f2f5d01364
+      internalID: -1230238181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1416267de32ab8fca71011e1282eb394
+      internalID: 1211114006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24c696dd568ea131614b217dac408bf2
+      internalID: 2021108362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7fea9386e925cf286af997fb6efbf5a
+      internalID: -2030454267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 805d49355161a4252b7aef0c9cfef934
+      internalID: -1850991094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 089ea4935653c21f793eb3e67b1e31db
+      internalID: -2104050833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 2
+        width: 13
+        height: 10
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bd2d45a7d9d18320de4893250578198
+      internalID: -1039971258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 1
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b6d10ecaa4e504507896a131cf8d67b
+      internalID: 466810965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13bf255aa0b355013650b879481d091f
+      internalID: 983726418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e40a8af56f03bf4aade59c632c2536f7
+      internalID: -301648259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_walk_5
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 79
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ca5a328eafc143bcec443e1c68891e0
+      internalID: 382819171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 3
+        width: 22
+        height: 9
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de75f6e4835a84cc36a23899d055eeed
+      internalID: -99783512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18e67604f76af1a32db73446118ac179
+      internalID: -78881359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8b979af8ccda4a1ec1c76ff278785ba
+      internalID: 1535662734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 78
+        width: 29
+        height: 15
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 053c084b5c76a382ce5ec8a6017e8c37
+      internalID: 564010381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad441ee273d7431d4c9def6ad8ab6fae
+      internalID: -110297556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 79
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee50329a4f68b13cf176390180d3fc6a
+      internalID: -621895902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f5fab8a5d5ab7b43860ab6983db41bd
+      internalID: 889746148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 753
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 454bb1b4258cc5207204cdc452408aba
+      internalID: -1242857162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 80
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4516129, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 900ba4c9b8020a50e24b8c5938cc568f
+      internalID: -32687743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 57
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fbf15c86d71946a06ca67967c17fa1a
+      internalID: 1795780967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9af81cd0ad37418fd450d566d7f4368b
+      internalID: 1094135705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e07176eab647af1a4c3e7db07a545bc3
+      internalID: -1446514970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fdf5c0fe23b3c25946aab6415b629012
+      internalID: 1762165192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_idle_0
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 0
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0863c96d35cae6b59642e18a483cfebb
+      internalID: 524762115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 0
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e50473a9cbd342bbb62cdd3017ff6b90
+      internalID: -1116361204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_die_0
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 3
+        width: 22
+        height: 9
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fe0022f7d4bfe071d5ecf4d1a1fee1d9
+      internalID: -1099689051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7af7aef2cef37c5ce618915ce49917a
+      internalID: 956435336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de6915b68c79474caf8f02ab7f8da664
+      internalID: 699677394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 741
+        y: 80
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d773319afc04b14dc4989b15be4f3956
+      internalID: -1659468219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f00ea01a17fb54db1835e78cee84af4e
+      internalID: -666007275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27d9c516b9d465cc260daa53cdf64011
+      internalID: -685124380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73c4e8fbe61e4d952456ba92c5d69b80
+      internalID: 1952496704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 950
+        y: 57
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 533f5139d9e5d6773ca522417b4a367f
+      internalID: -1798723074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 42
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1f421bf68ec6a3435ae4b38f17cf006
+      internalID: -811650543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 666066bdea7d796efaeb10417581e90a
+      internalID: 2096043388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd596c8300d1a20382a577377fca3700
+      internalID: -808538663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 072eb42871aa237a691b44a534571ecf
+      internalID: 1234379445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 57
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f81557543101b5d63f28f39ec0b0db1
+      internalID: -1326524732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 80
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d67f4542bd36908a2c92ab526456b222
+      internalID: 693865814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36cdf6e3d0bc4ee83058957e4ece8587
+      internalID: -962787240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47619048, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d12c1266f8056dd31911f4b46f7dd2d8
+      internalID: -2534946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 14
+        width: 21
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2fde556921a3d3ad7d76fba2d3bcd85
+      internalID: -370556927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 42
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52380955, y: 0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5c475162a0c7c633b20438e33a78456
+      internalID: -1620876019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 57
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9301a8b93cb0c5b7101562fcb9711f7
+      internalID: -530605391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f8efbcbf5196cac8d4be587508480d1
+      internalID: 1854252891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 993
+        y: 80
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fec37444005e694763b24ff01812b63c
+      internalID: 2070422551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 57
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff560fd2a4ba49fa3f3d58f4d1323a09
+      internalID: -184754361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec25bb8ec17694cfd9897a576ae5e2eb
+      internalID: -1352482623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 745ac41fd7f6438e837161e4b68ac841
+      internalID: -1851725957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 333be8915a1db008f41b4c036d533204
+      internalID: 238262565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee56603a1ecb9f0299ae3e6e0ee80a86
+      internalID: -1795455064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 57
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0f8a285aa7603d39bfb916227576487
+      internalID: -876247654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddd758b564c4f8382b2f82bb8c9eb454
+      internalID: 533525146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 14
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43f3d41ff4dad4a716d2cbb017ef2757
+      internalID: -31676175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 960814e53ac9f9dc854fc84de4d868c4
+      internalID: -685224345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 57
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44827586, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 278edebf8966fd5be5d8246654a10898
+      internalID: 425734053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 80
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab77ea3b0ef0cbcc7e66ea8b041fddb3
+      internalID: -1878914687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 80
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d959f50c8e92a1fd554f81149b5321f4
+      internalID: -1101671997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 57
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4642857, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 861ef52f5b2a38ff067447f0ee0d7c67
+      internalID: -644145257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 260
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 675eb35483e4e4eebd7c1b4327cbffc5
+      internalID: -2021548524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 1
+        width: 22
+        height: 11
+      alignment: 9
+      pivot: {x: 0.45454547, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62a9cd0e3c316285ac3038a9075f5179
+      internalID: 802917122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.18181819}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30c14faa0972bc7b327918e11731f3c8
+      internalID: -368722745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 1
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5be6e9f8135e921d2377cca9d14c5ece
+      internalID: -2117615158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_staff_walk_2
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 1
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: 0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15a5ce413584e901e7801c84c7e299a2
+      internalID: 1552254412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_staff_walk_3
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 1
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: 0.27272728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37f93c2b5613ea4a0c73144b2cd54cbf
+      internalID: 1856830000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 28
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f00f6516f9821dac1819769981217c40
+      internalID: 624041179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_staff_walk_5
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 79
+        width: 23
+        height: 14
+      alignment: 9
+      pivot: {x: 0.47826087, y: 0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8657c8b95102a923d6efdea2fe40b28
+      internalID: 490288424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_boots_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 28
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a47eb7ea6da79f9dd04ff8473f8b584
+      internalID: 1338342687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 811da71dfc39896f4b9651621a45a114
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_boots_bow_attack_0: 238262565
+      militia_boots_bow_attack_1: -1795455064
+      militia_boots_bow_attack_2: -876247654
+      militia_boots_bow_attack_3: 533525146
+      militia_boots_bow_attack_4: -31676175
+      militia_boots_bow_power_shot_0: -685224345
+      militia_boots_bow_power_shot_1: 425734053
+      militia_boots_bow_power_shot_2: -1878914687
+      militia_boots_bow_power_shot_3: -1101671997
+      militia_boots_bow_power_shot_4: -644145257
+      militia_boots_bow_power_shot_5: -2021548524
+      militia_boots_bow_ready_0: -1352482623
+      militia_boots_bow_ready_1: -1851725957
+      militia_boots_dual_attack_0: 11600985
+      militia_boots_dual_attack_1: 1368473427
+      militia_boots_dual_attack_2: -719635112
+      militia_boots_dual_attack_3: 2099679900
+      militia_boots_dual_attack_4: -198038593
+      militia_boots_dual_attack_6: -2068850072
+      militia_boots_dual_block_0: 1705470239
+      militia_boots_dual_block_1: -175878956
+      militia_boots_dual_block_2: 2132798257
+      militia_boots_dual_block_3: 389069315
+      militia_boots_dual_block_4: 2145483749
+      militia_boots_dual_die_0: 326139758
+      militia_boots_dual_double_0: 1914178810
+      militia_boots_dual_double_1: -1686087147
+      militia_boots_dual_double_2: 665231302
+      militia_boots_dual_double_3: 671965299
+      militia_boots_dual_double_4: 954423347
+      militia_boots_dual_double_5: -1592635462
+      militia_boots_dual_double_6: -745412497
+      militia_boots_dual_double_7: -1537773950
+      militia_boots_dual_heavy_0: -391732016
+      militia_boots_dual_heavy_1: 1262880301
+      militia_boots_dual_heavy_3: -860689491
+      militia_boots_dual_heavy_4: -1455911010
+      militia_boots_dual_heavy_5: -2114697231
+      militia_boots_dual_idle_0: -1004869986
+      militia_boots_dual_idle_1: 2027570347
+      militia_boots_dual_idle_2: -96806386
+      militia_boots_dual_ready_0: 1657492028
+      militia_boots_dual_ready_1: 561427231
+      militia_boots_dual_ready_2: -1457830492
+      militia_boots_dual_shout_0: 1710561269
+      militia_boots_dual_shout_1: -2014238988
+      militia_boots_dual_shout_2: 1225681016
+      militia_boots_dual_shout_3: 653470220
+      militia_boots_dual_spin_0: 1037195630
+      militia_boots_dual_spin_1: -649846287
+      militia_boots_dual_spin_2: -218552876
+      militia_boots_dual_spin_3: 1394353335
+      militia_boots_dual_spin_4: -420839275
+      militia_boots_dual_spin_5: 384245643
+      militia_boots_dual_spin_6: -1229745055
+      militia_boots_dual_walk_0: -542020974
+      militia_boots_dual_walk_1: 242621117
+      militia_boots_dual_walk_2: -730729673
+      militia_boots_dual_walk_3: 881965663
+      militia_boots_dual_walk_4: 65105595
+      militia_boots_dual_walk_5: -1046933226
+      militia_boots_one_handed_attack_0: -1659596257
+      militia_boots_one_handed_attack_1: -579658240
+      militia_boots_one_handed_attack_2: -814390207
+      militia_boots_one_handed_attack_3: 1140655672
+      militia_boots_one_handed_attack_4: 278396817
+      militia_boots_one_handed_block_0: -32045164
+      militia_boots_one_handed_block_1: -1772609709
+      militia_boots_one_handed_block_2: 231939723
+      militia_boots_one_handed_cast_0: -1159221580
+      militia_boots_one_handed_cast_1: -808477016
+      militia_boots_one_handed_cast_10: -670917643
+      militia_boots_one_handed_cast_19: 586526529
+      militia_boots_one_handed_cast_23: -313287024
+      militia_boots_one_handed_cast_24: -866543527
+      militia_boots_one_handed_cast_25: 559555447
+      militia_boots_one_handed_cast_26: 22898652
+      militia_boots_one_handed_die_0: -931124402
+      militia_boots_one_handed_die_1: -2083145068
+      militia_boots_one_handed_die_2: -2051187496
+      militia_boots_one_handed_die_3: -1259940135
+      militia_boots_one_handed_double_4: 1799358779
+      militia_boots_one_handed_double_5: 1635973085
+      militia_boots_one_handed_double_6: -1462901244
+      militia_boots_one_handed_double_7: -1511987037
+      militia_boots_one_handed_heavy_0: -2051948877
+      militia_boots_one_handed_heavy_1: -208297739
+      militia_boots_one_handed_heavy_2: -561681455
+      militia_boots_one_handed_heavy_3: 1411941920
+      militia_boots_one_handed_heavy_4: -539665041
+      militia_boots_one_handed_heavy_5: 379232400
+      militia_boots_one_handed_idle_0: 540248883
+      militia_boots_one_handed_idle_2: -620424040
+      militia_boots_one_handed_ready_0: -488021863
+      militia_boots_one_handed_ready_1: -962044418
+      militia_boots_one_handed_ready_2: 1801768555
+      militia_boots_one_handed_shout_0: -1727474689
+      militia_boots_one_handed_shout_1: 590730879
+      militia_boots_one_handed_shout_2: 1628848111
+      militia_boots_one_handed_shout_3: 801983320
+      militia_boots_one_handed_spin_0: 1379551395
+      militia_boots_one_handed_spin_1: 1988875500
+      militia_boots_one_handed_spin_2: -863459205
+      militia_boots_one_handed_spin_3: 1600636741
+      militia_boots_one_handed_spin_4: 1134040550
+      militia_boots_one_handed_spin_5: 1432944098
+      militia_boots_one_handed_spin_6: 671576488
+      militia_boots_one_handed_sweep_0: -1332163538
+      militia_boots_one_handed_sweep_1: 278052115
+      militia_boots_one_handed_sweep_2: 2036193448
+      militia_boots_one_handed_sweep_3: 412164186
+      militia_boots_one_handed_sweep_4: 1686817129
+      militia_boots_one_handed_sweep_5: 307122946
+      militia_boots_one_handed_sweep_6: -1547877149
+      militia_boots_one_handed_sweep_7: 1548567602
+      militia_boots_one_handed_walk_0: -389281515
+      militia_boots_one_handed_walk_1: 560240382
+      militia_boots_one_handed_walk_2: -1460617451
+      militia_boots_one_handed_walk_3: 689002341
+      militia_boots_one_handed_walk_4: -2095952259
+      militia_boots_one_handed_walk_5: 669213822
+      militia_boots_spear_attack_0: -78881359
+      militia_boots_spear_attack_1: 1535662734
+      militia_boots_spear_attack_2: 564010381
+      militia_boots_spear_attack_4: -110297556
+      militia_boots_spear_die_0: -99783512
+      militia_boots_spear_idle_0: 1270189756
+      militia_boots_spear_idle_1: -1230238181
+      militia_boots_spear_idle_2: 1211114006
+      militia_boots_spear_ready_0: 2021108362
+      militia_boots_spear_ready_1: -2030454267
+      militia_boots_spear_ready_2: -1850991094
+      militia_boots_spear_shield_attack_0: 956435336
+      militia_boots_spear_shield_attack_1: 699677394
+      militia_boots_spear_shield_attack_2: -1659468219
+      militia_boots_spear_shield_attack_4: -666007275
+      militia_boots_spear_shield_bash_0: -685124380
+      militia_boots_spear_shield_bash_1: 1952496704
+      militia_boots_spear_shield_bash_2: -1798723074
+      militia_boots_spear_shield_bash_3: -811650543
+      militia_boots_spear_shield_bash_4: 2096043388
+      militia_boots_spear_shield_die_0: -1099689051
+      militia_boots_spear_shield_idle_0: 524762115
+      militia_boots_spear_shield_idle_2: -1116361204
+      militia_boots_spear_shield_sweep_0: -2534946
+      militia_boots_spear_shield_sweep_1: -370556927
+      militia_boots_spear_shield_sweep_2: -1620876019
+      militia_boots_spear_shield_sweep_3: -530605391
+      militia_boots_spear_shield_sweep_4: 1854252891
+      militia_boots_spear_shield_sweep_5: 2070422551
+      militia_boots_spear_shield_sweep_6: -184754361
+      militia_boots_spear_shield_thrust_0: -808538663
+      militia_boots_spear_shield_thrust_1: 1234379445
+      militia_boots_spear_shield_thrust_2: -1326524732
+      militia_boots_spear_shield_thrust_3: 693865814
+      militia_boots_spear_shield_thrust_5: -962787240
+      militia_boots_spear_shout_0: 1094135705
+      militia_boots_spear_shout_1: -1446514970
+      militia_boots_spear_shout_4: 1762165192
+      militia_boots_spear_thrust_0: -621895902
+      militia_boots_spear_thrust_1: 889746148
+      militia_boots_spear_thrust_2: -1242857162
+      militia_boots_spear_thrust_3: -32687743
+      militia_boots_spear_thrust_5: 1795780967
+      militia_boots_spear_walk_0: -2104050833
+      militia_boots_spear_walk_1: -1039971258
+      militia_boots_spear_walk_2: 466810965
+      militia_boots_spear_walk_3: 983726418
+      militia_boots_spear_walk_4: -301648259
+      militia_boots_spear_walk_5: 382819171
+      militia_boots_staff_attack_4: 1338342687
+      militia_boots_staff_ready_2: 802917122
+      militia_boots_staff_walk_0: -368722745
+      militia_boots_staff_walk_1: -2117615158
+      militia_boots_staff_walk_2: 1552254412
+      militia_boots_staff_walk_3: 1856830000
+      militia_boots_staff_walk_4: 624041179
+      militia_boots_staff_walk_5: 490288424
+      militia_boots_two_handed_attack_0: -688605757
+      militia_boots_two_handed_attack_1: 1169533938
+      militia_boots_two_handed_attack_2: 2095797711
+      militia_boots_two_handed_attack_3: 1644362536
+      militia_boots_two_handed_attack_4: 914328767
+      militia_boots_two_handed_cast_0: -939002728
+      militia_boots_two_handed_cast_1: -1166495007
+      militia_boots_two_handed_cast_2: 382244674
+      militia_boots_two_handed_cast_23: 1326277952
+      militia_boots_two_handed_cast_24: -1888487556
+      militia_boots_two_handed_cast_25: 1220046381
+      militia_boots_two_handed_cast_26: -1249843052
+      militia_boots_two_handed_cast_27: 2133134535
+      militia_boots_two_handed_cast_3: -1909921093
+      militia_boots_two_handed_cast_4: -1516382332
+      militia_boots_two_handed_cast_5: 954688263
+      militia_boots_two_handed_die_0: -1524360383
+      militia_boots_two_handed_double_1: 1062372722
+      militia_boots_two_handed_double_10: 1939306402
+      militia_boots_two_handed_double_12: -1055369695
+      militia_boots_two_handed_double_13: -1852070196
+      militia_boots_two_handed_double_2: -1100714961
+      militia_boots_two_handed_double_3: -1520520457
+      militia_boots_two_handed_double_4: 282900650
+      militia_boots_two_handed_double_5: 207493254
+      militia_boots_two_handed_double_6: 175590464
+      militia_boots_two_handed_double_7: -54180613
+      militia_boots_two_handed_double_8: -116594376
+      militia_boots_two_handed_double_9: -1803942277
+      militia_boots_two_handed_heavy_0: 1419690199
+      militia_boots_two_handed_heavy_1: 1023583922
+      militia_boots_two_handed_heavy_3: 971696383
+      militia_boots_two_handed_heavy_4: -778005292
+      militia_boots_two_handed_heavy_5: -642104109
+      militia_boots_two_handed_heavy_6: -42240673
+      militia_boots_two_handed_idle_0: -272026308
+      militia_boots_two_handed_idle_1: 772128752
+      militia_boots_two_handed_idle_2: 679950561
+      militia_boots_two_handed_ready_0: -1989970631
+      militia_boots_two_handed_ready_1: -107095386
+      militia_boots_two_handed_ready_2: 2146525493
+      militia_boots_two_handed_shout_0: 187039440
+      militia_boots_two_handed_spin_0: -868300036
+      militia_boots_two_handed_spin_1: -2034022203
+      militia_boots_two_handed_spin_2: 880001484
+      militia_boots_two_handed_spin_4: 1644111751
+      militia_boots_two_handed_spin_5: -85268502
+      militia_boots_two_handed_spin_6: 63054895
+      militia_boots_two_handed_sweep_0: 1490124954
+      militia_boots_two_handed_sweep_1: -588889752
+      militia_boots_two_handed_sweep_2: -1244659295
+      militia_boots_two_handed_sweep_3: 643833534
+      militia_boots_two_handed_sweep_4: 534103502
+      militia_boots_two_handed_sweep_5: 897358132
+      militia_boots_two_handed_sweep_6: 515522661
+      militia_boots_two_handed_sweep_7: 1891218940
+      militia_boots_two_handed_walk_0: -1142925858
+      militia_boots_two_handed_walk_1: -1968842431
+      militia_boots_two_handed_walk_2: -1817501580
+      militia_boots_two_handed_walk_3: -842445764
+      militia_boots_two_handed_walk_4: -735883159
+      militia_boots_two_handed_walk_5: -2063237723
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

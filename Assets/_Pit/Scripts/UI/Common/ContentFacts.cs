@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Pit.Presentation;
+using Pit.Presentation.Items;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -59,9 +60,9 @@ namespace Pit.UI.Common
         private readonly Dictionary<ContentId, EffectValues> _effectValues = new Dictionary<ContentId, EffectValues>();
         // An effect's text as a unit has it, other than its own: written when first asked for, then kept.
         private readonly Dictionary<(ContentId Effect, int PowerPercent, int HitDamage), string> _heldEffects = new Dictionary<(ContentId Effect, int PowerPercent, int HitDamage), string>();
-        private readonly Dictionary<ContentId, string[]> _setSteps = new Dictionary<ContentId, string[]>();
-        // The sets' membership, from the blob as their counts and steps are: each set item's set, each set's items.
-        private readonly Dictionary<ContentId, ContentId> _setOfItems = new Dictionary<ContentId, ContentId>();
+        private readonly Dictionary<ContentId, (int Pieces, string Text)[]> _setSteps = new Dictionary<ContentId, (int Pieces, string Text)[]>();
+        // The sets' membership, from the blob as their steps are: each set item's first set, each set's items.
+        private readonly Dictionary<ContentId, ContentId> _firstSets = new Dictionary<ContentId, ContentId>();
         private readonly Dictionary<ContentId, ContentId[]> _setPieces = new Dictionary<ContentId, ContentId[]>();
         // Only the skills that need a type.
         private readonly Dictionary<ContentId, Needs> _needs = new Dictionary<ContentId, Needs>();
@@ -233,17 +234,34 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// A set's steps, "2 pieces: Physical defense +1", one each in the baked order, so a step's index is its index in
-        /// the set's <see cref="SetBlob.Steps"/> (which WornSets' reached steps use); empty for an unknown set. For the card,
-        /// which reads markup: each modifier is kept whole on a line (&lt;nobr&gt;), so a step wraps between them.
+        /// A set's steps, "2 pieces: Physical defense +1", each with its piece count (<see cref="WornSets.IsReached"/> takes it), in
+        /// the baked order; empty for an unknown set. For the card, which reads markup: each modifier is kept whole on a line
+        /// (&lt;nobr&gt;), so a step wraps between them.
         /// </summary>
-        public IReadOnlyList<string> SetSteps(ContentId set)
+        public IReadOnlyList<(int Pieces, string Text)> SetSteps(ContentId set)
         {
-            return _setSteps.TryGetValue(set, out var steps) ? steps : System.Array.Empty<string>();
+            return _setSteps.TryGetValue(set, out var steps) ? steps : System.Array.Empty<(int Pieces, string Text)>();
         }
 
-        /// <summary>The set an item belongs to (<see cref="ItemBlob.SetId"/>); false for an item of no set.</summary>
-        public bool TryGetSetOf(ContentId item, out ContentId set) => _setOfItems.TryGetValue(item, out set);
+        /// <summary>Whether the item is in a set (<see cref="ItemBlob.SetIds"/>).</summary>
+        public bool IsSetPiece(ContentId item) => _firstSets.ContainsKey(item);
+
+        /// <summary>
+        /// The set an item's text shows beside this gear (<see cref="WornSets.SetOf"/>), its first while the content is missing; false for
+        /// an item of no set.
+        /// </summary>
+        public bool TryGetSetOf(ContentId item, in WornSets worn, out ContentId set)
+        {
+            if (!_firstSets.TryGetValue(item, out set))
+            {
+                return false;
+            }
+
+            var content = _content.TryGetSingleton<ContentDatabase>(out var database) ? database.Blob : default;
+            int index = content.IsCreated ? content.Value.FindItem(item) : -1;
+            set = index >= 0 ? worn.SetOf(ref content.Value.Items[index], ref content.Value) : set;
+            return !set.IsNone;
+        }
 
         /// <summary>A set's pieces in the set's order (<see cref="SetBlob.ItemIds"/>); empty for an unknown set.</summary>
         public IReadOnlyList<ContentId> SetPieces(ContentId set)
@@ -336,7 +354,7 @@ namespace Pit.UI.Common
             _basicAttacks.Clear();
             _effects.Clear();
             _setSteps.Clear();
-            _setOfItems.Clear();
+            _firstSets.Clear();
             _setPieces.Clear();
             _needs.Clear();
             // First: the skills' effect lines read them.
@@ -363,9 +381,9 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Items.Length; i++)
             {
                 ref var item = ref blob.Items[i];
-                if (!item.SetId.IsNone)
+                if (item.SetIds.Length > 0)
                 {
-                    _setOfItems[item.Id] = item.SetId;
+                    _firstSets[item.Id] = item.SetIds[0];
                 }
 
                 int skill = item.UseSkillId.IsNone ? -1 : blob.FindSkill(item.UseSkillId);
@@ -390,9 +408,9 @@ namespace Pit.UI.Common
         }
 
         /// <summary>"2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10", each modifier in &lt;nobr&gt;.</summary>
-        private string[] StepsOf(ref SetBlob set)
+        private (int Pieces, string Text)[] StepsOf(ref SetBlob set)
         {
-            var steps = new string[set.Steps.Length];
+            var steps = new (int Pieces, string Text)[set.Steps.Length];
             for (int s = 0; s < steps.Length; s++)
             {
                 ref var step = ref set.Steps[s];
@@ -404,7 +422,7 @@ namespace Pit.UI.Common
                     AppendModifier(step.Modifiers[m], ", ", start, isWhole: true);
                 }
 
-                steps[s] = _text.ToString();
+                steps[s] = (step.Pieces, _text.ToString());
             }
 
             return steps;

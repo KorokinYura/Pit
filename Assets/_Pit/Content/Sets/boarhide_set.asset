@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a41fd33409c84480945846d1e93e704d, type: 3}
+  m_Name: boarhide_set
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SetAsset
+  DisplayName: Boarhide set
+  Items:
+  - {fileID: 11400000, guid: 2eebaf1cb611f21aaded78341f31e2ae, type: 2}
+  - {fileID: 11400000, guid: 26777a345947be9049c9a7eb4e1d0195, type: 2}
+  - {fileID: 11400000, guid: ea429f215add084091605aa023815077, type: 2}
+  - {fileID: 11400000, guid: a046a779adf4738575485cbcba850787, type: 2}
+  Steps:
+  - Pieces: 2
+    Modifiers:
+    - Stat: 20
+      Flat: 11
+      Percent: 0
+  - Pieces: 4
+    Modifiers:
+    - Stat: 20
+      Flat: 9
+      Percent: 0
+    - Stat: 0
+      Flat: 12
+      Percent: 0
+    - Stat: 40
+      Flat: 0
+      Percent: 5
+    - Stat: 60
+      Flat: 20
+      Percent: 0

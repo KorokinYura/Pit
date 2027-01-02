@@ -332,8 +332,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The item card (Plan 06 M2 Task 6): the hero wears the first two pieces of the content's first set of three or more,
-        /// and the card of the second shows the set's block with those pieces and the steps they reach lit; then the hero
+        /// The item card (Plan 06 M2 Task 6): the hero wears the first and the last piece of a set that shares its
+        /// last with others, and the card of that one shows this set's block, its four pieces with those two and the steps they reach lit; then the hero
         /// holds the content's first enhanceable one-handed weapon at +3, and its card shows its name with +3 and the
         /// enhanced stat with its parts. The world is put back after.
         /// </summary>
@@ -358,7 +358,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(card.IsOpen, Is.True, "the set piece's card is open");
             card.Box.Description.ForceMeshUpdate();
-            Assert.That(card.Box.Description.GetParsedText(), Does.Contain(" (2/").And.Contain(" pieces: "), "the set's block, two pieces worn");
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain(" (2/4)").And.Contain(" pieces: "), "the set's block, two pieces worn of its four");
             Shoot("16-item-card-set");
 
             Click(view.Equipment[weapon].Slot);
@@ -748,6 +748,117 @@ namespace Pit.Tests.PlayMode
             yield return Frames(3);
             Assert.That((forge.Chosen, forge.Make.interactable), Is.EqualTo((recipe, true)), "the learned recipe is listed and can be made");
             yield return ShootWindow(WindowId.Forge, Entity.Null, "169-forge-learned-recipe");
+        }
+
+        /// <summary>The shop's Armor tab alone.</summary>
+        [UnityTest]
+        public IEnumerator ShopArmor()
+        {
+            yield return StartInVillage();
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Shop);
+            yield return Frames(3);
+            var shop = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Shop.ShopView>();
+            var categories = _game.Container.Resolve<ItemCategories>();
+            Click(shop.Filters[categories.Row.ToList().IndexOf(ItemCategory.Armor)]);
+            yield return Frames(3);
+            var goods = shop.Goods.Views.Where(slot => slot.gameObject.activeSelf && !slot.Item.IsNone).ToList();
+            Assert.That(goods, Is.Not.Empty);
+            Assert.That(goods.Select(slot => categories.Of(slot.Item.Id)), Has.All.EqualTo(ItemCategory.Armor));
+            yield return ShootWindow(WindowId.Shop, Entity.Null, "202-shop-armor");
+        }
+
+        /// <summary>
+        /// The forge at the heavy body armor of the lowest rank's last step, its recipe learned and what it takes in the stash. The stash and the
+        /// learned recipes are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ForgeArmor()
+        {
+            yield return StartInVillage();
+            var armor = PiecesOf(EquipmentType.Armor, ArmorType.Heavy)[^1];
+            var recipe = RecipeOf(armor);
+            StoreIngredients(recipe);
+            LearnForThePicture(recipe);
+            yield return _game.NextTick();
+            _game.Container.Resolve<BuildingOpeners>().Open(BuildingKind.Forge);
+            yield return Frames(3);
+            var forge = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Forge.ForgeView>();
+            forge.Search.Field.text = _game.Container.Resolve<ContentAssetIndex>().ItemName(armor);
+            yield return Frames(3);
+            Assert.That((forge.Chosen, forge.Make.interactable), Is.EqualTo((recipe, true)), "the armor's recipe is listed and can be made");
+            yield return ShootWindow(WindowId.Forge, Entity.Null, "203-forge-armor");
+        }
+
+        /// <summary>
+        /// Every step of the lowest rank's armor on a character of its own in the village, without the canvas: a row a step, the last one the
+        /// farthest and in its cloaks, and the types side by side. The village's other people aren't drawn; all is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ArmorSteps()
+        {
+            // In tiles of the screen: between the types, and between the steps.
+            const float Aside = 1.1f;
+            const float Up = 2.6f;
+            yield return StartInVillage();
+            HideCanvas();
+            var types = new[] { ArmorType.Robe, ArmorType.Light, ArmorType.Heavy };
+            var bodies = types.Select(type => PiecesOf(EquipmentType.Armor, type)).ToList();
+            var helmets = types.Select(type => PiecesOf(EquipmentType.Helmet, type)).ToList();
+            var gloves = PiecesOf(EquipmentType.Gloves, ArmorType.None);
+            var boots = PiecesOf(EquipmentType.Boots, ArmorType.None);
+            var cloaks = PiecesOf(EquipmentType.Cloak, ArmorType.None);
+            int steps = gloves.Count;
+            Assert.That(bodies.Concat(helmets).Append(boots).Append(cloaks).Select(pieces => pieces.Count), Has.All.EqualTo(steps), "a piece of each kind in every step");
+
+            var hero = _game.World.EntityManager.GetBuffer<GroupMemberEntry>(_group, true)[0].Character;
+            var worn = new List<Entity>();
+            var places = new List<float2>();
+            for (int step = 0; step < steps; step++)
+            {
+                for (int type = 0; type < types.Length; type++)
+                {
+                    var companion = HireCompanion(hero);
+                    // Both bodies in every step, the same in every run.
+                    FixLook(companion, (step + type) % 2 == 0 ? BodyType.Male : BodyType.Female);
+                    var outfit = new List<ContentId> { bodies[type][step], helmets[type][step], gloves[step], boots[step] };
+                    if (step == steps - 1)
+                    {
+                        outfit.Add(cloaks[step]);
+                    }
+
+                    WearOnly(companion, outfit);
+                    worn.Add(companion);
+                    places.Add(OnScreen((type - 1) * Aside, (step - 1) * Up));
+                }
+            }
+
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var middle = OpenSpotFor(places);
+            // The figures' middle rather than their feet's.
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().MinZoom, middle + OnScreen(0f, 0.5f * Up));
+            Time.timeScale = 0f;
+            var hub = _game.Container.Resolve<HubWalkers>();
+            HideWalkers(hub.Walkers.Where(walker => !worn.Contains(walker.Character)).ToList());
+            var walkers = worn.Select(character => hub.Walkers.Single(walker => walker.Character == character)).ToList();
+            // First each comes to its spot, so that it stands; then, on its way again while no time passes, it is drawn where it is put.
+            foreach (var walker in walkers)
+            {
+                walker.Position = hub.Spots.CenterOf(walker.Spot);
+                walker.Target = walker.Spot;
+            }
+
+            yield return Frames(2);
+            for (int i = 0; i < walkers.Count; i++)
+            {
+                Assert.That(walkers[i].Target, Is.LessThan(0), "it stands");
+                walkers[i].Position = middle + places[i];
+                walkers[i].Target = walkers[i].Spot;
+            }
+
+            yield return Frames(3);
+            Assert.That(places.All(place => View().Shows(middle + place)), Is.True, "all of them are on the screen");
+            Shoot("204-village-armor-steps");
         }
 
         /// <summary>The Hire tab as it opens, then with the list's last class chosen: its stats and its starting gear, worn.</summary>
@@ -4148,9 +4259,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// A setup shortcut, as <see cref="GameScenes.Dress"/>: the hero's set slots are emptied and the first two pieces of
-        /// the content's first set of three or more go on, and the main hand gets the first enhanceable one-handed weapon as
-        /// an instance at +3 (the off hand emptied). Returns the second piece's and the weapon's equipment slots; the
+        /// A setup shortcut, as <see cref="GameScenes.Dress"/>: the hero's set slots are emptied and the first and the last piece of
+        /// the content's first set whose last one is in several go on, and the main hand gets the first enhanceable one-handed weapon as
+        /// an instance at +3 (the off hand emptied). Returns the last piece's and the weapon's equipment slots; the
         /// tear-down puts the gear back and destroys the instance.
         /// </summary>
         private (int Piece, int Weapon) DressForCards(Entity hero)
@@ -4161,10 +4272,11 @@ namespace Pit.Tests.PlayMode
             int set = -1;
             for (int i = 0; i < content.Sets.Length && set < 0; i++)
             {
-                set = content.Sets[i].ItemIds.Length >= 3 ? i : -1;
+                ref var items = ref content.Sets[i].ItemIds;
+                set = content.Items[content.FindItem(items[items.Length - 1])].SetIds.Length > 1 ? i : -1;
             }
 
-            Assert.That(set, Is.GreaterThanOrEqualTo(0), "a set of three pieces or more");
+            Assert.That(set, Is.GreaterThanOrEqualTo(0), "a set that shares a piece");
             int weapon = -1;
             for (int i = 0; i < content.Items.Length && weapon < 0; i++)
             {
@@ -4174,26 +4286,15 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(weapon, Is.GreaterThanOrEqualTo(0), "an enhanceable one-handed weapon");
             var layout = default(EquipmentLayout);
-            var fit = default(EquipmentFit);
             var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
             var previousGear = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             ref var pieces = ref content.Sets[set].ItemIds;
-            for (int slot = 0; slot < equipment.Length; slot++)
-            {
-                for (int i = 0; i < pieces.Length; i++)
-                {
-                    if (fit.Fits(content.Items[content.FindItem(pieces[i])].Equipment, equipment[slot].Kind))
-                    {
-                        equipment[slot] = new EquipmentSlot { Kind = equipment[slot].Kind };
-                    }
-                }
-            }
-
             int pieceSlot = -1;
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < pieces.Length; i++)
             {
                 pieceSlot = layout.SlotOf(KindOf(content.Items[content.FindItem(pieces[i])].Equipment));
-                equipment[pieceSlot] = new EquipmentSlot { Kind = layout.KindAt(pieceSlot), ItemId = pieces[i] };
+                bool isWorn = i == 0 || i == pieces.Length - 1;
+                equipment[pieceSlot] = new EquipmentSlot { Kind = layout.KindAt(pieceSlot), ItemId = isWorn ? pieces[i] : default };
             }
 
             var instance = entityManager.CreateEntity();
@@ -4857,7 +4958,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>A setup shortcut: a new character of the hero's class in the village, in no group. The tear-down takes it away.</summary>
-        private void HireCompanion(Entity hero)
+        private Entity HireCompanion(Entity hero)
         {
             var entityManager = _game.World.EntityManager;
             using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
@@ -4871,6 +4972,136 @@ namespace Pit.Tests.PlayMode
                     entityManager.DestroyEntity(companion);
                 }
             };
+            return companion;
+        }
+
+        /// <summary>The content's pieces of armor of a kind in the lowest rank that has any, one a step, the cheapest first.</summary>
+        private List<ContentId> PiecesOf(EquipmentType equipment, ArmorType type)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var found = new List<(int Rank, int Price, ContentId Id)>();
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                if (item.Equipment == equipment && item.Armor == type)
+                {
+                    found.Add((item.Rank, item.Price, item.Id));
+                }
+            }
+
+            Assert.That(found, Is.Not.Empty, $"{type} {equipment}");
+            int lowest = found.Min(piece => piece.Rank);
+            return found.Where(piece => piece.Rank == lowest).OrderBy(piece => piece.Price).Select(piece => piece.Id).ToList();
+        }
+
+        /// <summary>The recipe that makes the item.</summary>
+        private ContentId RecipeOf(ContentId item)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Recipes.Length; i++)
+            {
+                if (content.Recipes[i].ResultItemId == item)
+                {
+                    return content.Recipes[i].Id;
+                }
+            }
+
+            Assert.Fail($"a recipe of {item}");
+            return default;
+        }
+
+        /// <summary>A setup shortcut: the character wears these pieces and nothing else.</summary>
+        private void WearOnly(Entity character, IReadOnlyList<ContentId> pieces)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var layout = default(EquipmentLayout);
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(character);
+            for (int slot = 0; slot < equipment.Length; slot++)
+            {
+                equipment[slot] = new EquipmentSlot { Kind = equipment[slot].Kind };
+            }
+
+            foreach (var piece in pieces)
+            {
+                int slot = layout.SlotOf(KindOf(content.Items[content.FindItem(piece)].Equipment));
+                equipment[slot] = new EquipmentSlot { Kind = layout.KindAt(slot), ItemId = piece };
+            }
+
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
+        }
+
+        /// <summary>A setup shortcut: the character has the body with the content's first hairstyle and skin tone, no beard, instead of its rolled look.</summary>
+        private void FixLook(Entity character, BodyType body)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var options = ref query.GetSingleton<ContentDatabase>().Blob.Value.Appearance;
+            var look = options.Default;
+            look.Body = body;
+            look.Hair = options.FirstHairstyle(body);
+            entityManager.SetComponentData(character, look);
+        }
+
+        /// <summary>A point of the village by a walk spot, the first round which all these places are on open ground that nothing tall below them covers.</summary>
+        private float2 OpenSpotFor(List<float2> places)
+        {
+            // How far up the screen from its foot a tree reaches.
+            const float TreeHeight = 4f;
+            // To each side of its foot, with half a figure.
+            const float TreeReach = 1f;
+            // In tiles, each way from a walk spot.
+            const int Reach = 2;
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var hub = ref query.GetSingleton<ContentDatabase>().Blob.Value.Locations[_game.Container.Resolve<WatchedLocation>().ContentIndex];
+            var spots = _game.Container.Resolve<HubWalkers>().Spots;
+            float2 best = default;
+            int most = -1;
+            for (int spot = 0; spot < spots.Count; spot++)
+            {
+                for (int x = -Reach; x <= Reach; x++)
+                {
+                    for (int y = -Reach; y <= Reach; y++)
+                    {
+                        var middle = spots.CenterOf(spot) + new float2(x, y);
+                        int open = 0;
+                        foreach (var place in places)
+                        {
+                            bool isOpen = true;
+                            for (float below = 0f; below <= TreeHeight; below += 0.5f)
+                            {
+                                for (float aside = -TreeReach; aside <= TreeReach; aside += 0.5f)
+                                {
+                                    var cell = (int2)math.floor(middle + place + OnScreen(aside, -below));
+                                    isOpen &= math.all(cell >= 0) && math.all(cell < hub.Size) && hub.Walkable[(cell.y * hub.Size.x) + cell.x];
+                                }
+                            }
+
+                            open += isOpen ? 1 : 0;
+                        }
+
+                        if (open > most)
+                        {
+                            best = middle;
+                            most = open;
+                        }
+                    }
+                }
+            }
+
+            Assert.That(most, Is.EqualTo(places.Count), $"the best point by the village's {spots.Count} walk spots has {most} of the places open");
+            return best;
+        }
+
+        /// <summary>These walkers of the village aren't drawn until the tear-down.</summary>
+        private void HideWalkers(List<Walker> walkers)
+        {
+            var hub = _game.Container.Resolve<HubWalkers>();
+            walkers.ForEach(walker => walker.View.Root.SetActive(false));
+            _restore += () => walkers.ForEach(walker => walker.View.Root.SetActive(hub.IsShown));
         }
 
         /// <summary>Records a new character of the hero's class and base stats, in no group.</summary>

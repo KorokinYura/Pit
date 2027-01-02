@@ -5,6 +5,8 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Input;
+using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Stats;
@@ -629,6 +631,10 @@ namespace Pit.Tests.UI
                 ("cloth_armor", EquipmentType.Armor, WeaponType.None, ArmorType.Robe, "Robe armor · Rank 0"),
                 ("cloth_armor", EquipmentType.Armor, WeaponType.None, ArmorType.Heavy, "Heavy armor · Rank 0"),
                 ("cloth_gloves", EquipmentType.Gloves, WeaponType.None, ArmorType.Robe, "Robe gloves · Rank 0"),
+                ("cloth_gloves", EquipmentType.Gloves, WeaponType.None, ArmorType.None, "Gloves for any armor · Rank 0"),
+                ("cloth_boots", EquipmentType.Boots, WeaponType.None, ArmorType.None, "Boots for any armor · Rank 0"),
+                ("leather_cap", EquipmentType.Helmet, WeaponType.None, ArmorType.None, "Helmet · Rank 0"),
+                ("cloth_armor", EquipmentType.Cloak, WeaponType.None, ArmorType.None, "Cloak · Rank 0"),
                 ("plain_ring", EquipmentType.Ring, WeaponType.None, ArmorType.None, "Ring"),
                 ("potion", EquipmentType.None, WeaponType.None, ArmorType.None, "Consumable"),
             };
@@ -690,6 +696,109 @@ namespace Pit.Tests.UI
             AssertLineColor("4 pieces: Magic defense +1, Max health +10", config.SetLitColor);
         }
 
+        /// <summary>
+        /// Gloves in several sets show one, the set that gives its bonuses: its four pieces a line each, the worn ones bright, as
+        /// many as the count says.
+        /// </summary>
+        [TestCase("greywatch_hood", "greywatch_robe", "Greywatch robe set (4/4)", "  Greywatch hood", "  Greywatch robe", true)]
+        [TestCase("greywatch_helmet", "greywatch_armor", "Greywatch armor set (4/4)", "  Greywatch helmet", "  Greywatch armor", true)]
+        [TestCase("greywatch_cap", "greywatch_robe", "Greywatch robe set (3/4)", "  Greywatch hood", "  Greywatch robe", false)]
+        public void SetBlock_SharedGloves_TheSetThatGivesItsBonuses(string wornHelmet, string wornArmor, string header, string helmet, string armor, bool isWhole)
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+
+            DrawSetBlock(sim, "greywatch_gloves", WearGreywatch(sim, wornHelmet, wornArmor));
+
+            var lit = _stage.Ui.Config.SetLitColor;
+            Assert.That(Parsed().Split('\n').Take(5), Is.EqualTo(new[] { header, helmet, armor, "  Greywatch gloves", "  Greywatch boots" }));
+            AssertLineColor(helmet, isWhole ? lit : _stage.Ui.Config.SetDimColor);
+            AssertLineColor(armor, lit);
+            AssertLineColor("  Greywatch gloves", lit);
+            AssertLineColor("  Greywatch boots", lit);
+            AssertLineColor("2 pieces: Physical defense +12", lit);
+        }
+
+        /// <summary>A set that shares its worn pieces with the one that gives the bonus lights the step its count reaches too: the bonus works, whichever gives it.</summary>
+        [Test]
+        public void SetBlock_AnotherSetGivesTheBonus_ReachedStepLit()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+
+            DrawSetBlock(sim, "greywatch_cap", WearGreywatch(sim, "greywatch_cap", "greywatch_robe"));
+
+            var config = _stage.Ui.Config;
+            Assert.That(Parsed(), Does.StartWith("Greywatch leathers set (3/4)\n"));
+            AssertLineColor("  Greywatch cap", config.SetLitColor);
+            AssertLineColor("  Greywatch leathers", config.SetDimColor);
+            AssertLineColor("  Greywatch gloves", config.SetLitColor);
+            AssertLineColor("  Greywatch boots", config.SetLitColor);
+            AssertLineColor("2 pieces: Physical defense +12", config.SetLitColor);
+            AssertLineColor(Parsed().Split('\n').Single(line => line.StartsWith("4 pieces: ", StringComparison.Ordinal)), config.SetDimColor);
+        }
+
+        /// <summary>On no one, gloves in several sets show the first, the robe's.</summary>
+        [Test]
+        public void SetBlock_SharedGloves_NoWearer_TheRobesSet()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+
+            DrawSetBlock(sim, "greywatch_gloves", default);
+
+            Assert.That(Parsed(), Does.StartWith("Greywatch robe set (0/4)\n  Greywatch hood\n"));
+            AssertLineColor("  Greywatch gloves", _stage.Ui.Config.SetDimColor);
+        }
+
+        /// <summary>Another body armor on the selected character changes the set a stash's gloves show, though no set's piece is worn.</summary>
+        [Test]
+        public void Card_SharedStashGloves_FollowTheSelectedCharactersBodyArmor()
+        {
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            using var ui = new UiStage(sim.World);
+            var parts = new UiParts(ui, new ContentAssetIndex(new ShippedContent().LoadCatalog()), new Controls());
+            var slot = new GameObject("Slot", typeof(RectTransform));
+            slot.transform.SetParent(ui.Canvas.transform, false);
+            int armor = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Armor);
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "battered_cuirass", armor);
+            sim.Tick();
+            Assert.That(parts.Selection.TrySelect(hero), Is.True, "precondition");
+            parts.SelectedSets.Read();
+
+            parts.Card.Open(new TestCardSlot((RectTransform)slot.transform) { Item = new ShownItem(new ContentId("greywatch_gloves"), place: ItemPlace.Stash) });
+            Assert.That(parts.Card.Box.Description.text, Does.Contain("Greywatch armor set"));
+
+            sim.Equip(hero, "leather_armor", armor);
+            parts.SelectedSets.Read();
+            parts.Card.Sync();
+            Assert.That(parts.Card.Box.Description.text, Does.Contain("Greywatch leathers set"));
+        }
+
+        /// <summary>The card of every shipped set's piece is no taller than the canvas of a full HD screen.</summary>
+        [Test]
+        public void Card_EveryShippedSetPiece_FitsTheCanvas()
+        {
+            var screen = new Vector2(960f, 540f);
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
+            using var ui = new UiStage(sim.World);
+            var canvas = (RectTransform)ui.Canvas.transform;
+            canvas.sizeDelta = screen;
+            var card = new UiParts(ui, new ContentAssetIndex(new ShippedContent().LoadCatalog()), new Controls()).Card;
+            var slot = new GameObject("Slot", typeof(RectTransform));
+            slot.transform.SetParent(canvas, false);
+
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Sets.Length; i++)
+            {
+                for (int piece = 0; piece < content.Sets[i].ItemIds.Length; piece++)
+                {
+                    var item = content.Sets[i].ItemIds[piece];
+                    card.Open(new TestCardSlot((RectTransform)slot.transform) { Item = new ShownItem(item, place: ItemPlace.Inventory) });
+                    Assert.That(card.IsOpen, Is.True, item.ToString());
+                    Assert.That(((RectTransform)card.transform).rect.height, Is.LessThanOrEqualTo(screen.y), item.ToString());
+                }
+            }
+        }
+
         /// <summary>A set step's line wraps between its modifiers, never inside one (Task 8 review: "Max" / "health +10").</summary>
         [Test]
         public void Card_SetStep_WrapsBetweenModifiers()
@@ -746,6 +855,31 @@ namespace Pit.Tests.UI
 
             Assert.That((config.SetLitColor.a, config.SetDimColor.a), Is.EqualTo((1f, 1f)));
             Assert.That(config.SetLitColor, Is.Not.EqualTo(config.SetDimColor));
+        }
+
+        /// <summary>The sets of a hired warrior in this helmet and armor and the Greywatch gloves and boots.</summary>
+        private WornSets WearGreywatch(SimTestWorld sim, string helmet, string armor)
+        {
+            var layout = default(EquipmentLayout);
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, helmet, layout.SlotOf(EquipmentSlotKind.Helmet));
+            sim.Equip(hero, armor, layout.SlotOf(EquipmentSlotKind.Armor));
+            sim.Equip(hero, "greywatch_gloves", layout.SlotOf(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "greywatch_boots", layout.SlotOf(EquipmentSlotKind.Boots));
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            return new WornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true), ref content);
+        }
+
+        /// <summary>Draws a shipped piece's set block by the card's own text, which the color checks read.</summary>
+        private void DrawSetBlock(SimTestWorld sim, string item, in WornSets worn)
+        {
+            var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+            var facts = new ContentFacts(sim.World, _stage.Ui.Config, assets);
+            facts.Read();
+            var block = new StringBuilder();
+            new ItemSetText(assets, _stage.Ui.Config, facts).AppendBlock(block, new ContentId(item), worn);
+            Card.Open(_slot);
+            Card.Box.Description.text = block.ToString();
         }
 
         private void Open(in ShownItem item)

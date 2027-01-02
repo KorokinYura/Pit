@@ -68,6 +68,42 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.StatsInPoints(sim.FindCharacter("a")).Attack, Is.EqualTo(18 + 2));
         }
 
+        /// <summary>The shipped cloth set with its gloves and boots for any armor: a load leaves every piece worn, and the set counts all four.</summary>
+        [Test]
+        public void Load_WornClothSet_StaysWornAndCountsFour()
+        {
+            var shipped = new ShippedContent();
+            var content = shipped.Create();
+            shipped.UseTestMaps(content);
+            var layout = default(EquipmentLayout);
+            var pieces = new[]
+            {
+                (Slot: layout.SlotOf(EquipmentSlotKind.Helmet), Item: "cloth_hood"), (Slot: layout.SlotOf(EquipmentSlotKind.Armor), Item: "cloth_armor"),
+                (Slot: layout.SlotOf(EquipmentSlotKind.Gloves), Item: "cloth_gloves"), (Slot: layout.SlotOf(EquipmentSlotKind.Boots), Item: "cloth_boots"),
+            };
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                foreach (var (slot, item) in pieces)
+                {
+                    world.Equip(hero, item, slot);
+                }
+            }, content);
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var database = sim.GetSingleton<ContentDatabase>();
+            ref var baked = ref database.Blob.Value;
+            var worn = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"), true).AsNativeArray();
+            foreach (var (slot, item) in pieces)
+            {
+                Assert.That(worn[slot].ItemId, Is.EqualTo(new ContentId(item)), item);
+            }
+
+            Assert.That(default(SetPieces).Read(worn, ref baked).CountOf(new ContentId("cloth_set")), Is.EqualTo(4));
+        }
+
         /// <summary>Before its first tick a loaded character shows its own level's stats with bare hands, the level's percent of both attacks and both defenses too.</summary>
         [Test]
         public void Load_BeforeTheFirstTick_StatsOfItsLevel()

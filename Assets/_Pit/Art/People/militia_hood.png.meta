@@ -1,0 +1,7193 @@
+fileFormatVersion: 2
+guid: 29feddc169c613645984b3188a1e20d8
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_hood_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 286
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ca5a260a5e09b88e924ad94cfc632ee
+      internalID: -1137371904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 52833735f94a80752ba1b60fa9b18f93
+      internalID: -257507201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 286
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02d90eabcead807ad392b40826af9cb0
+      internalID: -322445858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 874e108abd0b0210fd07ac877d30c86a
+      internalID: -214586251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2f933b215aeb769adfebdb46a8514d2
+      internalID: 1487495403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dc559358074154ea25bd0a48887a46a
+      internalID: 506482663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e3bc026e64c0971b2892562fc47d0a1
+      internalID: -1070428969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e7f3abc94ef0d30b16b92c5a98922e8
+      internalID: 745261104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4a8886ccf12809a28a293f9a8dba6af
+      internalID: 1857426420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8573c32e99204e691df99d413809a5ea
+      internalID: -300661516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 70
+        width: 32
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6875, y: -0.3939394}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdb4744135bc7b3fd2cf00b57ba41d44
+      internalID: 724441011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 6
+        width: 33
+        height: 27
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.037037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f7580fb2d448a06674de34b3825a78e
+      internalID: -1446201628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 7
+        width: 32
+        height: 26
+      alignment: 9
+      pivot: {x: 0.84375, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13f5235810dcd1fa7e373c77613eb2b0
+      internalID: -1519091637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3346ad254f932363508b48b73ce2663f
+      internalID: 994668147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4520fd845106bff007e7a88a671533a
+      internalID: -1380525376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f472d0f365b3cd644d3d5f5c3e00767
+      internalID: -1030192045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87a40dbb67c91c6705347bf2ef95ac57
+      internalID: -170678339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e9fcb4a4c4a07747e8de8a7101c9731c
+      internalID: -687348914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce87a315790b140f57a708b6c8f029f7
+      internalID: -841175453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c7e62ae05b50912cecbdfe3a86596cd
+      internalID: 1672530783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fbc4862df333d025d5c928b8326fc01
+      internalID: -246558557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.52, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b697fc5e8d1bf356026b3caee0c5c059
+      internalID: 1252449644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 479
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.52, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55e3a6b4632f665d3d52067766ad13b4
+      internalID: -734781439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56f3b113d8d2fad90d5713adde4b5cf8
+      internalID: 939323967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8210667cb3627ce353a09bd6f0916f7
+      internalID: -659411552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c472ece9c3681dd90afebcfae0375613
+      internalID: -1880950776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 922376a091d6e313f76dced381716d58
+      internalID: 1875546595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a772f7694efb19e3d53f034d915c82c
+      internalID: -428518062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf5eda85211310b1de2c27b2617ea651
+      internalID: 818464253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aed7c34ecb666a8f980eb2540423f10f
+      internalID: 451006634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2bda936447214851fc48d4eadec049e
+      internalID: 227791552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc53070932e056b9166986aec9b40ee3
+      internalID: -1705440121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7fe1f339177d481af9b7416e4dccfce4
+      internalID: -668147567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0a3528235d8e504deec11a529c604ed
+      internalID: 1001824582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c657ee0c48d65035ff88d1af5ad67f4
+      internalID: 804658922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 877b577d74e43392c0660c53b03a8f2a
+      internalID: -825884673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a023396d46028caf3fb08880b5b67ab
+      internalID: 1352864631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9121f0a0dc1b6dd415a28d4bd08bb5eb
+      internalID: -570323198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf628e7f25fe8ab3a9fbf94245cfc679
+      internalID: -82075994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 745f031ea9e85e71e73e2fe973774b1e
+      internalID: -1516016574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8262ae66d97bde39f9365dc432642805
+      internalID: 1455887982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.48, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b072158c23000438ccdea68cc5edd8d
+      internalID: 199432329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e56d68cc6cde87d42a4c4afa12f87e74
+      internalID: 1310074473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 955fdaeaa79aaf5d9b3a9a37c136619c
+      internalID: 251828129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf55749d723465978f85bbe577334f33
+      internalID: -508310720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.52, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bf2db6d3b5d0407c2cb12d952d5549a
+      internalID: -1439833735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd845ec399ca05f85064506a778272b6
+      internalID: 1639275439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 352e9b942cfdca5788cc38350d327cdb
+      internalID: 1171159936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62082ce842ea55e8c4f435b77d3fbc92
+      internalID: 1372867728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8f9fbdf5ebc6c85244dde215edb4efa
+      internalID: -1087921269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5ab4fcea0b9c55092143ebd57638dce
+      internalID: -1594118939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 407c2c56be5edc8fd5906293dff2eeea
+      internalID: -1238636048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a52698b2138eea152397bc951c52845
+      internalID: 1396372635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df24ed7fd86bbd7733ed347da3eac673
+      internalID: -895911905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 754660ac4b729eeba90c3b08f4f00247
+      internalID: -1024872563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f37c9aa5f4184933ebd343ce97283ea
+      internalID: -58063584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb731536dd2f3fb1f07a296308621590
+      internalID: -703123859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 655da1093702eb19569d04f66f5aa765
+      internalID: -1929768104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c1c0de0306fc6036870e1ea11bfe07f
+      internalID: 1659797840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 415556fbb7a65a1fd2abd9013255865c
+      internalID: 1897233636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97c4572f562999b5f7592afa563eb01c
+      internalID: 146087233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ec5d70bee5967cc22f60512fb7ed2f2
+      internalID: -1640437279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.64, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c62a63c5f98df3ef251f5f6442a2b45
+      internalID: -728204456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86bc80f4b39e163544f092a934341904
+      internalID: 1198343741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.28, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c7c3b59f1daac4cbc86e714386e262e
+      internalID: -1532740256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 249
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d95953b47ec31655f958eb9a0cf866db
+      internalID: 2133803344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8de6f70293aa93bfc79a9b5c6bf03cf
+      internalID: -1510460540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2a2bf902dad90d81a4cff4ae39198a1
+      internalID: -1032475404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2bbda20862d4268f958beee5f670e65d
+      internalID: -2059998427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6daeaba3a57281c22e56225a2d0c637
+      internalID: 20320522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c9d3e86accae98723360230de020cbe
+      internalID: 1502372936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 791556e866b8134d7ecf5ccb7a0a6bfa
+      internalID: -1031970398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb6c9eff1a06f59882424be622c47a5d
+      internalID: -1683443630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4adae867d6f31e6e154fa90c497d245a
+      internalID: -768665859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed9af4ed6392d406a087639b529617fa
+      internalID: -1205659840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cea97e2bf14587b81ee6f39dd811946
+      internalID: 1513398049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d78ac5a13d6c0fbef0a2b1932157fab5
+      internalID: -851115854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e36069ed5f6b6c2974143325abc74ec
+      internalID: 1082487186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18455c3578e6b62141ec811ab0284b3c
+      internalID: 1595417521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45e0f4f821f512ebe730a24153545556
+      internalID: 254787083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fd7047c881221b1a815e6bde7b64087
+      internalID: -1276558846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42a608f46133340fc1359203430f0c5a
+      internalID: -89569674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a71d2852c3273ed732922ad8365626a7
+      internalID: -725676337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 915f6ad13a455dd8999496d9beaf9221
+      internalID: -939705302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd1fa22ac643e96430f0806225fc3d02
+      internalID: -1112228174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8e1ee5516a773d23edb09e9875b4728
+      internalID: -315048172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f719cab30865885a3fc5ee336ba13e7
+      internalID: 1945920415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5f25de8c23d0009e1e60de330de4fe3
+      internalID: 609840767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13ad93de470208ea5a6e85e76339b83b
+      internalID: -1387592808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3b1270347f07a2d2e17016dc86c1c20
+      internalID: 1398818292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e3521694c27615eb254a26bab7688b4
+      internalID: 1894634486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49b954f4c17f69138de8a9b0b1cf708a
+      internalID: -1143481786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 965
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 267620e06398e82d1dbb709f8d33d2cf
+      internalID: -370621277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 422f1bf1020f532c4c64841b929623dd
+      internalID: -1352688797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaea6758024f80d268d6460114fad116
+      internalID: 475996009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 643ca32c15c3b3a090cf5a8ff8858d85
+      internalID: 2077620177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f69c697d12fadcff3914afb622ad51f2
+      internalID: -2070525121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1caca6300f567ed1f3188ff605bc3621
+      internalID: 2021533842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07fda9fea6d78ea238149e2ed6135e73
+      internalID: -1150671901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 670195ccf5c58eddf88b1f12bf914d81
+      internalID: -2144502190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b75ce1ef2a550299cc00138f551870be
+      internalID: -1033336457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 302a76b419c71781dc12563148656450
+      internalID: 65576972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 670e2d2fbc3160fdb0e205bd4a30ba58
+      internalID: -334129524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 570fc90a3e9c4e66c1d91ab189b726dc
+      internalID: 543571498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 70
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 139d8609e783a47e27f417ae7f8dec50
+      internalID: 490544033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cff910734da2e08d30697617821197c
+      internalID: -703171719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: deb89e44e85420cfa5640fa94c504e22
+      internalID: -874562460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebb114817bc8a620b2baae8bb60cdd14
+      internalID: -1880116795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e432f625fa4965fecfcc1d96e522d4dc
+      internalID: -1363971894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89b145b76b7794018feffc2471e2f9fb
+      internalID: 1109687741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f97178db1550644ef6909f5f8c2ae7a
+      internalID: 221795837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9115350004767284688883bf84bfbd2b
+      internalID: 1897820736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea36e2ddea7e093eb4c64cacbc1eb555
+      internalID: -1694707554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18ebb2c9a18be45da21288f4b0aa8e45
+      internalID: -1781731858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15a30f21f14ee9a25da1dcc4bd8cf728
+      internalID: 1230142426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96a7c1a1e9a30720f9e60bb48cc94096
+      internalID: -193779680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 323b79224b5dce9cd8b200affe64db6f
+      internalID: 1422571107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f445b798a7b90fee988015e3b72f50f5
+      internalID: -1104734913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d549ecc48b3ef5b7b1e670950073c4ee
+      internalID: 426854710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16cd75c1ff94236116a72a32670bea18
+      internalID: -472601857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7538697cb823886a3f5238e223d7ddd2
+      internalID: 1423276983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8afeab98a5ed882ca77591c3b88b0bc0
+      internalID: 322420042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1cc3b56836a3e3c13ea0bbe886364b9
+      internalID: -1115029471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 877847a9d839fc52794775e6feb0d58c
+      internalID: -1493741370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16a36496ab4a1db25e42d639d55b9c86
+      internalID: -287405707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24182ec5c0726abd2e1e598d4228c2fa
+      internalID: 567710434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65ad7dc867e121d9e2db59f3632b69dc
+      internalID: -534508509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b76bc50f3666afd9d10801605f8bbc99
+      internalID: -1660049810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 213
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 238287a626b8d7ce6c957c0bc5262366
+      internalID: 1442950884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de772e978e4b46c95a404c8d869b7903
+      internalID: -16456514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 790026c8cecb7510fd33f344a2a90e87
+      internalID: -243512077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b29107472f44c2932c73bd716f4e1784
+      internalID: -1620791833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ea0dee7756de1c9941682b426211cbe
+      internalID: -533806774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02c782e3c663afc92620b6dd9a9bd45b
+      internalID: -1661919332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62782afa5d9cad90f99bf52423073768
+      internalID: 1682365685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c352a0e8f5679f71eeea4e8cf03c1afa
+      internalID: 2137080094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfc071385c77e5c525eb858993f736c4
+      internalID: 1290948402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a0213da0494e174697b32b1e6b48d1b
+      internalID: -1329484210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cb9f14fac00ab55f8212204292542913
+      internalID: 274582463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.44, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4c1ca044b2854a2a5b56ccce0e5e886
+      internalID: 631471476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbfaede1d3c5f6b997fdeeaffe89cb17
+      internalID: -1760208750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 570e551aab6fb12f3aeb2aba9f7a6882
+      internalID: 950375010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44ecc4ad643eba5b409f53541380e7a7
+      internalID: -422791666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 422d907caa1d1ffaa88072db838083df
+      internalID: 474202298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ac0d8a44a1cb48a0fe5cf5f51a5a42a
+      internalID: -311318927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e808ab706b42f8b7d388ff28d38ab128
+      internalID: -1562698476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 885de855340c0a5ad2516114662faf95
+      internalID: 288710048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.52, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05f37a1768770630e92a71a91113733a
+      internalID: 1709295122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1800534912e16b84f7d6619347c2276c
+      internalID: -939528441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4c760d2abd12650d2dd9fdb46392b26
+      internalID: 1709942377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 292ce3e39d70375eda629160163f75bd
+      internalID: -952606161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbad0e04a9233f3a54ae7946dc2817b6
+      internalID: 1569826178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78bf77a884b77046b28aed9307d500f4
+      internalID: -1523739619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30cf6aa6267e09653edefd3c4e832c4c
+      internalID: 246928375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d62b19c6a408384f481d2842d9ef453
+      internalID: -1713370485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c212d714be41b0ed8fab8b889b959258
+      internalID: -1053657110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.56, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6da930eeec7fbc8a0ed730f7f3ba6708
+      internalID: -1301245788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0f0b2a69a688de4388546fd4d01de51
+      internalID: 513591046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65e32c248fd9a404942a5d072ad9decc
+      internalID: -1373341699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c65c56ae8d95bfe880e88d0d0e99902
+      internalID: -1176754972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7877dc7b95bc6d671dfc194ad9734ce2
+      internalID: -1000937186
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aad69607b9f65fbb58bb742cf47d96da
+      internalID: -159942119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb39d26fe661cebe305eb3afb328a819
+      internalID: -2070602094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d51680fd60dc6f41214a804cb9916d5
+      internalID: -533232325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f202f02a81d780e821c90fcb3bb141c
+      internalID: -1247916437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f443b4abdc541dbe385c6efba20f78c6
+      internalID: -1320278619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41569d420d3363ea2d31dff9a5b85808
+      internalID: 1886813290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a26c10fe817c3421f6915f1bb4dfa90
+      internalID: 1451347285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.52, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 356b04cce180151892412abbdbbed75a
+      internalID: -1703963156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ca4f1dbf370fb9685f30321aad9ba39
+      internalID: -1891676544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.64, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 613de6fc376ef2371d97d3dcecc91353
+      internalID: -1762862229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91c143ef6ae518c1ece616995f247f39
+      internalID: 1862865518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fd67bbe4d2fd23761af6a1a5f0a016c
+      internalID: 1434837254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53e00c45743cbd6304d535686c7d6ef9
+      internalID: 1731529821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14f2e28a903f38e3f1b24875c7f5c6e1
+      internalID: 425408325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a11901517279bab8f76f3f8e1075d40
+      internalID: -1047929379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.5, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a7d25db03d3e2c478eea1c59d1b166a
+      internalID: -1204086019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 704e200cbe0ffbe85c552062f20eb87a
+      internalID: -398889659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75f8c2c35b892f534d445178de766a94
+      internalID: 483290911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82128de45f591df702390a30dc7e5d7f
+      internalID: 1281327975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 212e0aa059c39e249ee463348b7f0cb1
+      internalID: -455026676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f53c47dd23884cdaadcca3fc84bf1f4
+      internalID: 842763369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4cfd4ebb1ffcaaee326f39d4140d738
+      internalID: 867838954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c665c8dc640e94ad4de6b7cbae615ea
+      internalID: -1929217176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69547f640a578e3318ed3879f94e1c79
+      internalID: -630095516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 640b3c931ea357b512f788b07b2eb355
+      internalID: 1668771520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03246e9a9e919fa30185807671ce6900
+      internalID: -1458446918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc5788421477c811ddc84f9c59cda6c9
+      internalID: 312676987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12324817e35ab500d244803cacfb0047
+      internalID: -787065756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9aa244af9490cbbedd1d51625d85873b
+      internalID: -1686422875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8abc0a924d58791ec1a002cc60c8a33a
+      internalID: -1541972538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 873c8edcc95ce9d4bb89728bfc91ddae
+      internalID: -1375397671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 177
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab979eed57940856e419a6759598b8da
+      internalID: -714271406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 084efa155f9a5f66828cb88f2ac7b20f
+      internalID: -1458725416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.32, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a94c70ff98f30f240f76db1a8fe1070
+      internalID: -499532372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 341ad7fe366ad4f2a759643905465eb6
+      internalID: -667097899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3dfca11416a0dc3bfabc42ea6592023
+      internalID: 1282629065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.64, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c5fe9f2225286afba46bc2e2a283a00
+      internalID: -655151838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.64, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97c3d966cbf15712f7617798de905ae3
+      internalID: -106600294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5124f33b84340c5590eda2a98b210a5b
+      internalID: 1816120645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11f197bf51e3e04e91574cc686a3978b
+      internalID: 1114521081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84a9a2fe00bc79ed3bcd940043a11ee7
+      internalID: -550790374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.4, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b2cd83ef7d8446dfa2116d34901d3a1
+      internalID: 399984272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2c72d3e5c427d1b77c7e0cad1a57e3a
+      internalID: 1601831305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bcaa4465696e4d646206d9a7e554db8
+      internalID: -2027943396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 876543f4140b75fd53bff328aae81584
+      internalID: 780694497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e01a81ee2c08f495c3ce6d11987ceae3
+      internalID: 951221307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bb3f0453cd6dadd2bedb796e0445b03
+      internalID: -2030383104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cf106f41c35587aa41f5186fadbe2d3
+      internalID: -297352586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7114a6c51f18f36a9d76697acdecde97
+      internalID: 99344553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e02b86a8e660c4e0586dc0f103600c5
+      internalID: -1221073683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5f52299fc01deebe1288bfd95353871
+      internalID: -2039263209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d24d123c701952f16024303630551888
+      internalID: 1326256060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7fef701d228f76445b539bb87d2108b
+      internalID: -945717716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89ec9af806951ef833fd443e0ec54999
+      internalID: 2106610657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb755de94fb041bccd35b97b9275641b
+      internalID: -1152653940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0744f2b79df5141d569d99a0f898b22
+      internalID: -1581788320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80947632e8ddd50f8d5536dbe9397502
+      internalID: 289537537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46024288fc143f8da26bcbb9277fb1d9
+      internalID: -162061622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb7f910f5051befa6f44389c67000aca
+      internalID: -1078536028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f74dba29bb3d58c015e4207ef0b74dc
+      internalID: 889986036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2b75d9dd8313924fb238a564ffdbef6
+      internalID: 749115523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 1
+        width: 26
+        height: 32
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc813c552251925d1f8793da58853209
+      internalID: 1141037113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c0b24b55d4b14437f5d9416090dadcc
+      internalID: 17681454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a410b469623d710d8e23d32eaba25c14
+      internalID: -384719976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b6410008f8755f6a095958aff546a35
+      internalID: 1876539790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 285
+        width: 26
+        height: 35
+      alignment: 9
+      pivot: {x: 0.65384614, y: -0.37142858}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 700b3ee6f59d08524eef2046a822b080
+      internalID: -25255869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81cec82f9d47cd93014759e388c822f3
+      internalID: -1703207033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 286
+        width: 26
+        height: 34
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b78759dd56c2687ee28ea33b01fdb8e
+      internalID: -342092847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0342f346f9a95c7add7331f3034a0b65
+      internalID: 453230000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd2363f711f9bc873afdb5b841b53ee9
+      internalID: 1607274481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e95d80e1011d59d9b8c1091b01f1d725
+      internalID: 1635853153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shout_2
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0967fd2a0b745d361bcb0c3a95a56cf9
+      internalID: -1007129152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b98c41789fd020f32f02936399789856
+      internalID: -1137492178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 681ba74cb8887a0024ec2f48247b8fa6
+      internalID: 321645045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_idle_0
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 410659b0d73eecccfc8300d4cd7f0f7d
+      internalID: 990074936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_idle_1
+      rect:
+        serializedVersion: 2
+        x: 514
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c1336ab1f4616bcde501a71c6fc5727
+      internalID: -2105079139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd058284fbabb927a480c9eaec7949a1
+      internalID: -1147217165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 197638e4ce5504a1a6c79d2d2c2f07af
+      internalID: 372586394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d626c9942825cb82d0a34f4de31eea8
+      internalID: -1342869489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f15124038660de79b520d92dc544a1a
+      internalID: 1067350797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6a8826331af8fd14c7bc7fcb31e88ed
+      internalID: -3119775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2923896c2776a6933ec64d35c7dd522c
+      internalID: 1598211740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_die_0
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b12988615a19b6c07d0c86b4e4cb88ad
+      internalID: -77440955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d41cf5a838c5b2e9767c0ba0624f09c3
+      internalID: -1829936887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: add204168bc02e2d40b50f37e27f4e13
+      internalID: 1033709679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2cb600770327120b39c86857c2e6f88
+      internalID: -804830333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a8302dba617c6004ff3e97bc7da1c42
+      internalID: 1092750300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 141
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a69a4b0bed5f1b6c46bef6020fa16b7
+      internalID: 939073999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6163285a9aa99147c9053e0a2bba8bce
+      internalID: -156788043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87bb2daf12f672c3269644a32288cf6a
+      internalID: -1816284808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e57d68d21bd72905b571094e74ffb246
+      internalID: -268771154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 70
+        width: 26
+        height: 33
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fc030f146d97c9fa20c0107006f51d1
+      internalID: -239297136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81e49ce9d99dad7e8535ada5f35755b7
+      internalID: -1907067341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a6097674a7ffc2db9143db8e6ac22fd
+      internalID: 69793208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.64, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2dde41d8b7ae5eddb99029ef3d7f94f0
+      internalID: -1698420804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.68, y: -0.45454547}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 054c0714d95458cca7b49c170d15ecff
+      internalID: 1926165867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.24, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc6426413c6dd160d4bc42b0699c0fd9
+      internalID: 1769507558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.24, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bea954a7f580748a270be648de6c114
+      internalID: -1914994614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e05e2101d210814791c30559041f337d
+      internalID: 1305366355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.52, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eafce156a2efa04d9ae2b3e951550a9
+      internalID: 1938708298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86e7053231ea4cfaa6981153e484de9c
+      internalID: 1177316948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.64, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d34ac252d1e5fa4a88c28b3b89c97112
+      internalID: -2027508129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9764dd5b4cba2b8684c726cf77bab75f
+      internalID: -1926688671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18b4bf8a0649b601c6def6125b640010
+      internalID: 544204168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.32, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fc57aebeda96574be984975de9a4136
+      internalID: -419006894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c408408f737965ca6b96717174630756
+      internalID: 896506151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b147abdf087d9d532c931510fe107036
+      internalID: 1203000737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e8ab28ffd9c650c799cda1213c85469
+      internalID: 1035137618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4848485}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a6f03dc2cbeabb3b34e9b6513660734
+      internalID: 2035930349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69f51ab296c6fa3e12336ff7463f6b80
+      internalID: -1906131074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e50750954fc594359238973780b6998f
+      internalID: 174212221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31e5956377e063282734c65f145871aa
+      internalID: -1650438386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c3930a4049fea6b44c3fe5c1ac3b144
+      internalID: -2079589290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b460f4ed5074e16918fffeddb97ff759
+      internalID: 2089912711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5997a980cec32b3da349e89a3e620f1a
+      internalID: -677050303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5760426bd69553d3edf0f9ca79ec81e
+      internalID: -2113244137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 405
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b59eea5b5b3845809f8688b43611b86
+      internalID: 212394629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e62e12e1f69838a46447b1e1dfe7f3a
+      internalID: -180074669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.52, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd3a064a506b4990ef1fa07386121ea5
+      internalID: -104695272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4b74d4ec3c7ea43a46c11f18588d12c
+      internalID: -1794134607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08fa4f4f5533d38dd481662c2a04c039
+      internalID: 317583977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24c8e7d409af5f57e3dbdfcc7d399b3f
+      internalID: 1104130749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95b19f5ed33b78993ce64f3d2fe0b159
+      internalID: -1357720312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 35
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.56, y: -0.42424244}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16e478282a7bcc0b859c71d3364d7f73
+      internalID: 1996393466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fea0755e9a0aa408f3927df01d33743d
+      internalID: -1804980639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.38235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55ad74148a47c74d2d118f635d85a128
+      internalID: -893921638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.64, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33f6860e63e11ec518e962db4a3ab9c2
+      internalID: -967257979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e819b38a0766161ac8efccbe6fbf03d
+      internalID: -1059716115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_idle_1
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.48, y: -0.45714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94ca0a01bc73754ffb4a66ac538e7e64
+      internalID: -1209275908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_idle_2
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d67748b89b8a02ad4047f38a9ca0608a
+      internalID: 1878406856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_ready_0
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3d23e75b40d7950621ed51806b7fcdf
+      internalID: 1073649565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_ready_1
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08423d9c6ebd850467e06e95bc6bb1ca
+      internalID: -1960491831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 058ec8ebb1bf6fdfe2a9381edb01f7c7
+      internalID: 802584636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcaea520584e16d7e469ea3a114206fc
+      internalID: -104555316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f801aa11fa46d84b2604b9e4d817ecde
+      internalID: -1107886226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9112a24a1dbfc05b4138bc09970d70d
+      internalID: -2102165167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_attack_0
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e29aec2ea9c0b1c616ddfaad40f29d85
+      internalID: -645294865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 864
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.6, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c5f484f556bb4ec4b68d4d39f599703
+      internalID: -945390063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_attack_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1ff15085fdbf567e4ffcbbb8f2e45cc
+      internalID: -1195031457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_attack_3
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 0
+        width: 25
+        height: 33
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5151515}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 848146c323014cd187ad9acbd11960cc
+      internalID: 328675194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.44, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d2e4b39a7294831afba013810b7009c
+      internalID: 595421749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_shout_0
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.44117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 874f0e29713e433668ce99ba4d220216
+      internalID: 1512523729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_shout_1
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.52, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 489b82e2eae8e476f42dc7df09e5d924
+      internalID: 453362262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_shout_2
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.56, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ced99e1d770e8c9f6ca42e3f23f0e9d
+      internalID: -1121386982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_shout_3
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 285
+        width: 25
+        height: 35
+      alignment: 9
+      pivot: {x: 0.6, y: -0.4857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d94b1ed0fa42e5cc787857997dae54a4
+      internalID: -937752575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_hood_staff_shout_4
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 105
+        width: 25
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99d6f780b752f23b3f1e45ceb92cda40
+      internalID: 1752340560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 74d6114cc51084c57262196be1ea70c6
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_hood_bow_attack_0: -180074669
+      militia_hood_bow_attack_1: -104695272
+      militia_hood_bow_attack_2: -1794134607
+      militia_hood_bow_attack_3: 317583977
+      militia_hood_bow_attack_4: 1104130749
+      militia_hood_bow_die_0: 212394629
+      militia_hood_bow_idle_0: 174212221
+      militia_hood_bow_idle_1: -1650438386
+      militia_hood_bow_idle_2: -2079589290
+      militia_hood_bow_power_shot_0: -1357720312
+      militia_hood_bow_power_shot_1: 1996393466
+      militia_hood_bow_power_shot_2: -1804980639
+      militia_hood_bow_power_shot_3: -893921638
+      militia_hood_bow_power_shot_4: -967257979
+      militia_hood_bow_power_shot_5: -1059716115
+      militia_hood_bow_ready_0: 2089912711
+      militia_hood_bow_ready_1: -677050303
+      militia_hood_bow_ready_2: -2113244137
+      militia_hood_dual_attack_0: 609840767
+      militia_hood_dual_attack_1: -1387592808
+      militia_hood_dual_attack_2: 1398818292
+      militia_hood_dual_attack_3: 1894634486
+      militia_hood_dual_attack_4: -1143481786
+      militia_hood_dual_attack_5: -370621277
+      militia_hood_dual_attack_6: -1352688797
+      militia_hood_dual_block_0: 1423276983
+      militia_hood_dual_block_1: 322420042
+      militia_hood_dual_block_2: -1115029471
+      militia_hood_dual_block_3: -1493741370
+      militia_hood_dual_block_4: -287405707
+      militia_hood_dual_die_0: 1945920415
+      militia_hood_dual_double_0: -1880116795
+      militia_hood_dual_double_1: -1363971894
+      militia_hood_dual_double_2: 1109687741
+      militia_hood_dual_double_3: 221795837
+      militia_hood_dual_double_4: 1897820736
+      militia_hood_dual_double_5: -1694707554
+      militia_hood_dual_double_6: -1781731858
+      militia_hood_dual_double_7: 1230142426
+      militia_hood_dual_heavy_0: 65576972
+      militia_hood_dual_heavy_1: -334129524
+      militia_hood_dual_heavy_2: 543571498
+      militia_hood_dual_heavy_3: 490544033
+      militia_hood_dual_heavy_4: -703171719
+      militia_hood_dual_heavy_5: -874562460
+      militia_hood_dual_idle_1: 1595417521
+      militia_hood_dual_idle_2: 254787083
+      militia_hood_dual_ready_0: -1276558846
+      militia_hood_dual_ready_1: -89569674
+      militia_hood_dual_ready_2: -725676337
+      militia_hood_dual_shout_0: -193779680
+      militia_hood_dual_shout_1: 1422571107
+      militia_hood_dual_shout_2: -1104734913
+      militia_hood_dual_shout_3: 426854710
+      militia_hood_dual_shout_4: -472601857
+      militia_hood_dual_spin_0: 475996009
+      militia_hood_dual_spin_1: 2077620177
+      militia_hood_dual_spin_2: -2070525121
+      militia_hood_dual_spin_3: 2021533842
+      militia_hood_dual_spin_4: -1150671901
+      militia_hood_dual_spin_5: -2144502190
+      militia_hood_dual_spin_6: -1033336457
+      militia_hood_dual_walk_0: -939705302
+      militia_hood_dual_walk_1: -1112228174
+      militia_hood_dual_walk_4: -315048172
+      militia_hood_one_handed_attack_0: 994668147
+      militia_hood_one_handed_attack_1: -1380525376
+      militia_hood_one_handed_attack_2: -1030192045
+      militia_hood_one_handed_attack_3: -170678339
+      militia_hood_one_handed_attack_4: -687348914
+      militia_hood_one_handed_block_0: 1513398049
+      militia_hood_one_handed_block_1: -851115854
+      militia_hood_one_handed_block_2: 1082487186
+      militia_hood_one_handed_cast_0: -841175453
+      militia_hood_one_handed_cast_1: 1672530783
+      militia_hood_one_handed_cast_10: 818464253
+      militia_hood_one_handed_cast_11: 451006634
+      militia_hood_one_handed_cast_12: 227791552
+      militia_hood_one_handed_cast_13: -1705440121
+      militia_hood_one_handed_cast_14: -668147567
+      militia_hood_one_handed_cast_15: 1001824582
+      militia_hood_one_handed_cast_16: 804658922
+      militia_hood_one_handed_cast_17: -825884673
+      militia_hood_one_handed_cast_18: 1352864631
+      militia_hood_one_handed_cast_19: -570323198
+      militia_hood_one_handed_cast_2: -246558557
+      militia_hood_one_handed_cast_20: -82075994
+      militia_hood_one_handed_cast_21: -1516016574
+      militia_hood_one_handed_cast_22: 1455887982
+      militia_hood_one_handed_cast_23: 199432329
+      militia_hood_one_handed_cast_24: 1310074473
+      militia_hood_one_handed_cast_25: 251828129
+      militia_hood_one_handed_cast_26: -508310720
+      militia_hood_one_handed_cast_3: 1252449644
+      militia_hood_one_handed_cast_4: -734781439
+      militia_hood_one_handed_cast_5: 939323967
+      militia_hood_one_handed_cast_6: -659411552
+      militia_hood_one_handed_cast_7: -1880950776
+      militia_hood_one_handed_cast_8: 1875546595
+      militia_hood_one_handed_cast_9: -428518062
+      militia_hood_one_handed_die_0: -300661516
+      militia_hood_one_handed_die_1: 724441011
+      militia_hood_one_handed_die_2: -1446201628
+      militia_hood_one_handed_die_3: -1519091637
+      militia_hood_one_handed_double_4: -1510460540
+      militia_hood_one_handed_double_5: -1032475404
+      militia_hood_one_handed_double_6: -2059998427
+      militia_hood_one_handed_double_7: 20320522
+      militia_hood_one_handed_heavy_0: 146087233
+      militia_hood_one_handed_heavy_1: -1640437279
+      militia_hood_one_handed_heavy_2: -728204456
+      militia_hood_one_handed_heavy_3: 1198343741
+      militia_hood_one_handed_heavy_4: -1532740256
+      militia_hood_one_handed_heavy_5: 2133803344
+      militia_hood_one_handed_idle_0: -1137371904
+      militia_hood_one_handed_idle_1: -257507201
+      militia_hood_one_handed_idle_2: -322445858
+      militia_hood_one_handed_ready_0: -214586251
+      militia_hood_one_handed_ready_1: 1487495403
+      militia_hood_one_handed_ready_2: 506482663
+      militia_hood_one_handed_shout_0: 1502372936
+      militia_hood_one_handed_shout_1: -1031970398
+      militia_hood_one_handed_shout_2: -1683443630
+      militia_hood_one_handed_shout_3: -768665859
+      militia_hood_one_handed_shout_4: -1205659840
+      militia_hood_one_handed_spin_0: -895911905
+      militia_hood_one_handed_spin_1: -1024872563
+      militia_hood_one_handed_spin_2: -58063584
+      militia_hood_one_handed_spin_3: -703123859
+      militia_hood_one_handed_spin_4: -1929768104
+      militia_hood_one_handed_spin_5: 1659797840
+      militia_hood_one_handed_spin_6: 1897233636
+      militia_hood_one_handed_sweep_0: -1439833735
+      militia_hood_one_handed_sweep_1: 1639275439
+      militia_hood_one_handed_sweep_2: 1171159936
+      militia_hood_one_handed_sweep_3: 1372867728
+      militia_hood_one_handed_sweep_4: -1087921269
+      militia_hood_one_handed_sweep_5: -1594118939
+      militia_hood_one_handed_sweep_6: -1238636048
+      militia_hood_one_handed_sweep_7: 1396372635
+      militia_hood_one_handed_walk_0: -1070428969
+      militia_hood_one_handed_walk_1: 745261104
+      militia_hood_one_handed_walk_4: 1857426420
+      militia_hood_spear_attack_0: -1078536028
+      militia_hood_spear_attack_1: 889986036
+      militia_hood_spear_attack_2: 749115523
+      militia_hood_spear_attack_3: 1141037113
+      militia_hood_spear_attack_4: 17681454
+      militia_hood_spear_die_0: -162061622
+      militia_hood_spear_idle_0: 99344553
+      militia_hood_spear_idle_1: -1221073683
+      militia_hood_spear_idle_2: -2039263209
+      militia_hood_spear_ready_0: 1326256060
+      militia_hood_spear_ready_1: -945717716
+      militia_hood_spear_ready_2: 2106610657
+      militia_hood_spear_shield_attack_0: -1829936887
+      militia_hood_spear_shield_attack_1: 1033709679
+      militia_hood_spear_shield_attack_2: -804830333
+      militia_hood_spear_shield_attack_3: 1092750300
+      militia_hood_spear_shield_attack_4: 939073999
+      militia_hood_spear_shield_bash_0: -156788043
+      militia_hood_spear_shield_bash_1: -1816284808
+      militia_hood_spear_shield_bash_2: -268771154
+      militia_hood_spear_shield_bash_3: -239297136
+      militia_hood_spear_shield_bash_4: -1907067341
+      militia_hood_spear_shield_block_0: 1035137618
+      militia_hood_spear_shield_block_1: 2035930349
+      militia_hood_spear_shield_block_2: -1906131074
+      militia_hood_spear_shield_die_0: -77440955
+      militia_hood_spear_shield_idle_0: 990074936
+      militia_hood_spear_shield_idle_1: -2105079139
+      militia_hood_spear_shield_idle_2: -1147217165
+      militia_hood_spear_shield_ready_1: 372586394
+      militia_hood_spear_shield_ready_2: -1342869489
+      militia_hood_spear_shield_sweep_0: 1938708298
+      militia_hood_spear_shield_sweep_1: 1177316948
+      militia_hood_spear_shield_sweep_2: -2027508129
+      militia_hood_spear_shield_sweep_3: -1926688671
+      militia_hood_spear_shield_sweep_4: 544204168
+      militia_hood_spear_shield_sweep_5: -419006894
+      militia_hood_spear_shield_sweep_6: 896506151
+      militia_hood_spear_shield_sweep_7: 1203000737
+      militia_hood_spear_shield_thrust_0: 69793208
+      militia_hood_spear_shield_thrust_1: -1698420804
+      militia_hood_spear_shield_thrust_2: 1926165867
+      militia_hood_spear_shield_thrust_3: 1769507558
+      militia_hood_spear_shield_thrust_4: -1914994614
+      militia_hood_spear_shield_thrust_5: 1305366355
+      militia_hood_spear_shield_walk_0: 1067350797
+      militia_hood_spear_shield_walk_1: -3119775
+      militia_hood_spear_shield_walk_4: 1598211740
+      militia_hood_spear_shout_0: 1607274481
+      militia_hood_spear_shout_1: 1635853153
+      militia_hood_spear_shout_2: -1007129152
+      militia_hood_spear_shout_3: -1137492178
+      militia_hood_spear_shout_4: 321645045
+      militia_hood_spear_thrust_0: -384719976
+      militia_hood_spear_thrust_1: 1876539790
+      militia_hood_spear_thrust_2: -25255869
+      militia_hood_spear_thrust_3: -1703207033
+      militia_hood_spear_thrust_4: -342092847
+      militia_hood_spear_thrust_5: 453230000
+      militia_hood_spear_walk_0: -1152653940
+      militia_hood_spear_walk_1: -1581788320
+      militia_hood_spear_walk_4: 289537537
+      militia_hood_staff_attack_0: -645294865
+      militia_hood_staff_attack_1: -945390063
+      militia_hood_staff_attack_2: -1195031457
+      militia_hood_staff_attack_3: 328675194
+      militia_hood_staff_attack_4: 595421749
+      militia_hood_staff_idle_1: -1209275908
+      militia_hood_staff_idle_2: 1878406856
+      militia_hood_staff_ready_0: 1073649565
+      militia_hood_staff_ready_1: -1960491831
+      militia_hood_staff_ready_2: 802584636
+      militia_hood_staff_shout_0: 1512523729
+      militia_hood_staff_shout_1: 453362262
+      militia_hood_staff_shout_2: -1121386982
+      militia_hood_staff_shout_3: -937752575
+      militia_hood_staff_shout_4: 1752340560
+      militia_hood_staff_walk_0: -104555316
+      militia_hood_staff_walk_1: -1107886226
+      militia_hood_staff_walk_4: -2102165167
+      militia_hood_two_handed_attack_0: 2137080094
+      militia_hood_two_handed_attack_1: 1290948402
+      militia_hood_two_handed_attack_2: -1329484210
+      militia_hood_two_handed_attack_3: 274582463
+      militia_hood_two_handed_attack_4: 631471476
+      militia_hood_two_handed_cast_0: -1760208750
+      militia_hood_two_handed_cast_1: 950375010
+      militia_hood_two_handed_cast_10: -952606161
+      militia_hood_two_handed_cast_11: 1569826178
+      militia_hood_two_handed_cast_12: -1523739619
+      militia_hood_two_handed_cast_13: 246928375
+      militia_hood_two_handed_cast_14: -1713370485
+      militia_hood_two_handed_cast_15: -1053657110
+      militia_hood_two_handed_cast_16: -1301245788
+      militia_hood_two_handed_cast_17: 513591046
+      militia_hood_two_handed_cast_18: -1373341699
+      militia_hood_two_handed_cast_19: -1176754972
+      militia_hood_two_handed_cast_2: -422791666
+      militia_hood_two_handed_cast_20: -1000937186
+      militia_hood_two_handed_cast_21: -159942119
+      militia_hood_two_handed_cast_22: -2070602094
+      militia_hood_two_handed_cast_23: -533232325
+      militia_hood_two_handed_cast_24: -1247916437
+      militia_hood_two_handed_cast_25: -1320278619
+      militia_hood_two_handed_cast_26: 1886813290
+      militia_hood_two_handed_cast_27: 1451347285
+      militia_hood_two_handed_cast_3: 474202298
+      militia_hood_two_handed_cast_4: -311318927
+      militia_hood_two_handed_cast_5: -1562698476
+      militia_hood_two_handed_cast_6: 288710048
+      militia_hood_two_handed_cast_7: 1709295122
+      militia_hood_two_handed_cast_8: -939528441
+      militia_hood_two_handed_cast_9: 1709942377
+      militia_hood_two_handed_die_0: 1682365685
+      militia_hood_two_handed_double_0: -1541972538
+      militia_hood_two_handed_double_1: -1375397671
+      militia_hood_two_handed_double_10: 1114521081
+      militia_hood_two_handed_double_11: -550790374
+      militia_hood_two_handed_double_12: 399984272
+      militia_hood_two_handed_double_13: 1601831305
+      militia_hood_two_handed_double_2: -714271406
+      militia_hood_two_handed_double_3: -1458725416
+      militia_hood_two_handed_double_4: -499532372
+      militia_hood_two_handed_double_5: -667097899
+      militia_hood_two_handed_double_6: 1282629065
+      militia_hood_two_handed_double_7: -655151838
+      militia_hood_two_handed_double_8: -106600294
+      militia_hood_two_handed_double_9: 1816120645
+      militia_hood_two_handed_heavy_0: -1929217176
+      militia_hood_two_handed_heavy_1: -630095516
+      militia_hood_two_handed_heavy_2: 1668771520
+      militia_hood_two_handed_heavy_3: -1458446918
+      militia_hood_two_handed_heavy_4: 312676987
+      militia_hood_two_handed_heavy_5: -787065756
+      militia_hood_two_handed_heavy_6: -1686422875
+      militia_hood_two_handed_idle_0: 567710434
+      militia_hood_two_handed_idle_1: -534508509
+      militia_hood_two_handed_idle_2: -1660049810
+      militia_hood_two_handed_ready_0: 1442950884
+      militia_hood_two_handed_ready_1: -16456514
+      militia_hood_two_handed_ready_2: -243512077
+      militia_hood_two_handed_shout_0: -2027943396
+      militia_hood_two_handed_shout_1: 780694497
+      militia_hood_two_handed_shout_2: 951221307
+      militia_hood_two_handed_shout_3: -2030383104
+      militia_hood_two_handed_shout_4: -297352586
+      militia_hood_two_handed_spin_0: -1204086019
+      militia_hood_two_handed_spin_1: -398889659
+      militia_hood_two_handed_spin_2: 483290911
+      militia_hood_two_handed_spin_3: 1281327975
+      militia_hood_two_handed_spin_4: -455026676
+      militia_hood_two_handed_spin_5: 842763369
+      militia_hood_two_handed_spin_6: 867838954
+      militia_hood_two_handed_sweep_0: -1703963156
+      militia_hood_two_handed_sweep_1: -1891676544
+      militia_hood_two_handed_sweep_2: -1762862229
+      militia_hood_two_handed_sweep_3: 1862865518
+      militia_hood_two_handed_sweep_4: 1434837254
+      militia_hood_two_handed_sweep_5: 1731529821
+      militia_hood_two_handed_sweep_6: 425408325
+      militia_hood_two_handed_sweep_7: -1047929379
+      militia_hood_two_handed_walk_0: -1620791833
+      militia_hood_two_handed_walk_1: -533806774
+      militia_hood_two_handed_walk_4: -1661919332
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,2708 @@
+fileFormatVersion: 2
+guid: 109f5eee840e297e0cd286dbaafa05a2
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9ebba5ad9b1d0fbe4bd8a20c76fbf5a
+      internalID: 1100748784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4da52a13d0d67b4c20e6be242f08a035
+      internalID: -2091351196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ccdb10d02040e1ee19b30df91b71b0f6
+      internalID: -560094035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9913818cae4c90639dd4e885caede56e
+      internalID: 715625754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dca6b622ddc136f34bcd44b7ee5af7c
+      internalID: 663752892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 81
+        width: 26
+        height: 27
+      alignment: 9
+      pivot: {x: 0.8076923, y: -0.7037037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdde804211ad1343b6681db91271cf3c
+      internalID: 143016568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 82
+        width: 24
+        height: 26
+      alignment: 9
+      pivot: {x: 1.125, y: -0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3948d1244457fe3fbcc90015d493a1f9
+      internalID: -591163384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 82
+        width: 23
+        height: 26
+      alignment: 9
+      pivot: {x: 1.173913, y: 0.03846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f117a7db9897c30a9a612a9f791049f
+      internalID: 1447075054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad0b56e57626962fdd5adbcd4b8c7187
+      internalID: -1573631068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7d188bcbae06a0f18f76d4b5a7abe92
+      internalID: 423101974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a1e6672ae0f31ba09e12242925ca9ed
+      internalID: -1285266584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2b4c866a3747f1a9dfd9920d15adf0d
+      internalID: -1929359560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 415
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7843c67b68f88e27cc9e277434701d13
+      internalID: -1191919797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff90beb7c430ac352d92298728e8b96f
+      internalID: -1876636151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 322a171a0d18c297f80b32b89ff4c367
+      internalID: -1607091439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d7f4b57b55fad37f2c69370eedebba0
+      internalID: 2118126483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfde050f22d4f14cf51e799703196feb
+      internalID: -1045560305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fa08bfe53e7b9f8f2d2f72437e1ad14
+      internalID: 1938837638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80ca3a4dc9817922953254cebd058991
+      internalID: 442609270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff78ff374dc26c51d8f07e8d8f8800d5
+      internalID: 181406006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17411adbde331e5acaec812bb9a5273b
+      internalID: -362019578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bc1a2a1f2e318cf23cd0c0ccafa8724
+      internalID: -2112529649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9c2a2975ea558b317df784eb6173a2a
+      internalID: -2066424918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d1cbd7b41e53760bdb9a2ecf757e24f
+      internalID: -533192379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 741272445a1a2467ff15ee68b881d636
+      internalID: 1056213159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6068882e02231d52d3df454b61c76b22
+      internalID: -2040291738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce2b772badbfc5fce2ba5962cf7bc9f0
+      internalID: 1195197667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 1
+        width: 26
+        height: 24
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d377bbfe645bf0354ba02eea0037c9b5
+      internalID: 135013190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f031562947826c9c9cb4b489aa7a2827
+      internalID: -1199192232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 27
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4692850a56ab9ef57793aaab8b06dcf
+      internalID: -304643866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 27
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.56, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c80f6118bd75e94eea6867a608a5b174
+      internalID: -38366711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 82
+        width: 26
+        height: 26
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.88461536}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1050263ce9ef8ad2333e35ef22c51120
+      internalID: 242826875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8178c27be9fe2522fdd706b6eed904a
+      internalID: -114021962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76f6cf87c1b67fc20b94745cb35f7d89
+      internalID: -21583259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddb85469a6e773bf1aed7fb1ae7aa2ba
+      internalID: -1045839963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 804426fa09c3c64f5417aa8317cb140f
+      internalID: -1015643582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b59bd039a15b4b6503510d46b7f6586c
+      internalID: 639542419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c34445d8e8626e4579201e72510e529
+      internalID: -1237283581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 415e1046e4a81f847074c020ccea1929
+      internalID: -2006829157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b6c476911019c0b5788675c1805d122
+      internalID: -1208296598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cfb93ca399bca1a670168cbec8efc4f
+      internalID: 1634010710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 212d9c9db5745082055d13cd4fad2a15
+      internalID: 1750353733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8f86a0c5be48e9ad682df10aaaf6f76
+      internalID: -1877219755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.30769232, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66cd9f099cf218585b5a9e1720b95f98
+      internalID: 886299413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8dd46af30e5ad587261167b5246a4f4
+      internalID: 127794248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 0
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60ffda15a2d54c93810a9840760e4339
+      internalID: -18945539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a55f80fceefbfa39a4abe83d8f46a319
+      internalID: 1948316214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d7a69eee0221a9ee13c8ab1f1be0350
+      internalID: 1956427388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c702574c6f662fd4fde57c81210bce12
+      internalID: 1721121987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 212c6e1da4b54e3889e417133a4d3006
+      internalID: -1413063015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5ebf964e1c75dfcbd98be8a475e2632
+      internalID: 1469587581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4165e9ade8d0b4810263c254995b8713
+      internalID: 264801475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e2989898c6c020cc4a7a620b558dfb6
+      internalID: 767990146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b253f96231bb1ad0dd510ebff491d64
+      internalID: 581815874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88e6de11ba5ee5f8bf86cd38a20cf074
+      internalID: -2132476480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f500630a70c11981a3687b8e6ba1b28b
+      internalID: 461647563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93d5de7cdc03dc3e668d661c284d712c
+      internalID: -1776367427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e9bc2e89015282c84d1135eb289fce8
+      internalID: 1028660455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d12e7cf5351b176cc75ded77f9882b1
+      internalID: 1529483937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 486fadf1009fc0e757561ab3338567bf
+      internalID: -1174224267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7f4642d88215dc904a8669def1cb187
+      internalID: 1271203192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37b6307a29b5300094803c0be96610e2
+      internalID: -1622912936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1118cb4a646ac41ca8d234f9584748cf
+      internalID: 1147906980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd827c5be5feefa12c098a683a196ddb
+      internalID: -18793494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d525c55df075438bc8895118e9d788ac
+      internalID: 813656636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.30769232, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a3eaee5b02a8354523ede6dec439a34
+      internalID: -1848963031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.34615386, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7915eb103c7d2d0f6fd62e6ed2b15b43
+      internalID: -1754295217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 0
+        width: 25
+        height: 25
+      alignment: 9
+      pivot: {x: 0.48, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb9aed77a015fed1d2764218ab9211d3
+      internalID: -1193225331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3b6c5ab352c65ce9b8786c49a8195db
+      internalID: -1164500450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0901448630bb6ae1d1cabab1dd9e8df
+      internalID: -1468287004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92af95343d145389b061104cd7161422
+      internalID: 1183524278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.34615386, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5e6884597a595f0557d1cd514b86b58
+      internalID: 1761217056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.30769232, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 055bc0efa7e76dc37dbb663f5cd38942
+      internalID: -1510963110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f5056903d992d2870e7d8fced4a6d6b
+      internalID: 508821687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 99cbfacacf1c4d1abc72a88326e76e0e
+      internalID: -739449249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce5cd66d186441d2edcf86d5797276db
+      internalID: -193262052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 309c6be944d732e41fc0ec197a8150c7
+      internalID: 1447129567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cce7e26730f56a7da52073544683d98
+      internalID: -1572576986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf4710b99051e8de269c2811a75795ff
+      internalID: 994096971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fbb021b01d94772f7954a10ff620487
+      internalID: -1146858114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.26923078, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb262eaae897627f7ee0df625205f39c
+      internalID: -354984823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a0782835bb1373437dbef29f542f5dd
+      internalID: 140796199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65384614, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f0f90ab9f034813d206abd8ce3f0913
+      internalID: 1120351141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.23076923, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b202789daa84c96f6289278bc34060d
+      internalID: 518526787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 369b793deda9291bb1e06a33b6b7e1b9
+      internalID: 912686759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9470feeb6a5196b8398b47b9daef618
+      internalID: 1604804480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 758b4ab8bd83d9f3cdcc422cb75f36df
+      internalID: 2071377165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.26923078, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00dccad5596dcaabe1a09b486a8866d6
+      internalID: 213421396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 934f1c582f1b9bc9d043e045ba36f85d
+      internalID: -1073753711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcbfc83b8d256c503abf558924eb135b
+      internalID: 1096366430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.65384614, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ddc5243ee91d565d835b8d281c6295c
+      internalID: -1251577046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c82077e1efbe27d2734d40ac0d64480b
+      internalID: -704337317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d321ef2ce822339fb91e2f081bd6e5c2
+      internalID: -1361819866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45a21068341c5cc394e7de10e189f1ee
+      internalID: 1675902219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 327f4825339c8a775dbe334356d3dc7e
+      internalID: 1508255654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.88}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b4a2c4362aae0b4ec4f7c45895d08fb
+      internalID: 1251441563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.61538464, y: -0.92}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 274a79f2c0d14500545f1f710e1d992f
+      internalID: 1215950173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e82c11731af711ac56e1e57953d84892
+      internalID: -2118139469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 628fe588d0cd809cd0cd15943041094d
+      internalID: -1189493979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8004c3e12492224437577c8a089519d
+      internalID: -47026694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 387
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37b0fc98360eac34296f91320521e283
+      internalID: -1153209686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 515d4b876847fe66f61a39af6ddaf91d
+      internalID: -1237006102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44758550d335b0cc46808afa2af01903
+      internalID: -854317583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f18f5a9db7496aecb656087eae23b745
+      internalID: -1095248092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0e61b9d0db7dc4ece04e1f6531e5585
+      internalID: 198697550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 83
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74ad503655794dc90626c7ad2a2c27c5
+      internalID: -1005826508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8e88254b79b1aebccce1c46e88e8eca
+      internalID: -1018962184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4ce64e13d960f1289a22f0e1a7579c4
+      internalID: -1568565063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.5, y: -0.96}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 761ebe6386b077dcac07750677b52722
+      internalID: 1534578950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea8d00356697272a242b1f003f42172c
+      internalID: -990206762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 54
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.04}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c47759ae60354bf28a546b3969c32ebd
+      internalID: 651460031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_cap_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 27
+        width: 26
+        height: 25
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11ed2d4bd5bf5b1155109fba8ed7ba7d
+      internalID: 1329850912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: e5825edbb778114f8a0be9d990fb140d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_cap_bow_attack_2: -704337317
+      greywatch_cap_bow_attack_3: -1361819866
+      greywatch_cap_bow_power_shot_1: 1675902219
+      greywatch_cap_bow_power_shot_2: 1508255654
+      greywatch_cap_bow_power_shot_3: 1251441563
+      greywatch_cap_bow_power_shot_4: 1215950173
+      greywatch_cap_bow_power_shot_5: -2118139469
+      greywatch_cap_dual_attack_2: 1750353733
+      greywatch_cap_dual_attack_3: -1877219755
+      greywatch_cap_dual_attack_4: 886299413
+      greywatch_cap_dual_attack_5: 127794248
+      greywatch_cap_dual_attack_6: -1568565063
+      greywatch_cap_dual_block_0: 581815874
+      greywatch_cap_dual_block_1: -2132476480
+      greywatch_cap_dual_block_2: 461647563
+      greywatch_cap_dual_double_3: 264801475
+      greywatch_cap_dual_double_6: 767990146
+      greywatch_cap_dual_heavy_0: 1948316214
+      greywatch_cap_dual_heavy_1: 1956427388
+      greywatch_cap_dual_heavy_2: 1721121987
+      greywatch_cap_dual_heavy_3: -1413063015
+      greywatch_cap_dual_heavy_4: 1469587581
+      greywatch_cap_dual_spin_2: -18945539
+      greywatch_cap_one_handed_attack_0: -1573631068
+      greywatch_cap_one_handed_attack_1: 423101974
+      greywatch_cap_one_handed_attack_2: -1285266584
+      greywatch_cap_one_handed_attack_4: -1929359560
+      greywatch_cap_one_handed_block_1: 1634010710
+      greywatch_cap_one_handed_cast_0: -1153209686
+      greywatch_cap_one_handed_cast_1: -1191919797
+      greywatch_cap_one_handed_cast_11: -854317583
+      greywatch_cap_one_handed_cast_14: 2118126483
+      greywatch_cap_one_handed_cast_15: -1045560305
+      greywatch_cap_one_handed_cast_16: 1938837638
+      greywatch_cap_one_handed_cast_18: -1095248092
+      greywatch_cap_one_handed_cast_19: 442609270
+      greywatch_cap_one_handed_cast_20: 181406006
+      greywatch_cap_one_handed_cast_21: -362019578
+      greywatch_cap_one_handed_cast_22: -2112529649
+      greywatch_cap_one_handed_cast_23: 198697550
+      greywatch_cap_one_handed_cast_25: -2066424918
+      greywatch_cap_one_handed_cast_26: -533192379
+      greywatch_cap_one_handed_cast_5: -1876636151
+      greywatch_cap_one_handed_cast_6: -1607091439
+      greywatch_cap_one_handed_cast_7: -1237006102
+      greywatch_cap_one_handed_die_0: 663752892
+      greywatch_cap_one_handed_die_1: 143016568
+      greywatch_cap_one_handed_die_2: -591163384
+      greywatch_cap_one_handed_die_3: 1447075054
+      greywatch_cap_one_handed_heavy_0: -1005826508
+      greywatch_cap_one_handed_heavy_1: -21583259
+      greywatch_cap_one_handed_heavy_2: -1045839963
+      greywatch_cap_one_handed_heavy_3: -1015643582
+      greywatch_cap_one_handed_heavy_4: 639542419
+      greywatch_cap_one_handed_heavy_5: -1237283581
+      greywatch_cap_one_handed_idle_0: 1100748784
+      greywatch_cap_one_handed_idle_1: -2091351196
+      greywatch_cap_one_handed_idle_2: -560094035
+      greywatch_cap_one_handed_ready_1: -47026694
+      greywatch_cap_one_handed_ready_2: 715625754
+      greywatch_cap_one_handed_shout_1: -1018962184
+      greywatch_cap_one_handed_shout_2: -2006829157
+      greywatch_cap_one_handed_shout_3: -1208296598
+      greywatch_cap_one_handed_spin_0: 135013190
+      greywatch_cap_one_handed_spin_1: -1199192232
+      greywatch_cap_one_handed_spin_2: -304643866
+      greywatch_cap_one_handed_spin_3: -38366711
+      greywatch_cap_one_handed_spin_4: 242826875
+      greywatch_cap_one_handed_spin_5: -114021962
+      greywatch_cap_one_handed_sweep_0: 1056213159
+      greywatch_cap_one_handed_sweep_1: -2040291738
+      greywatch_cap_one_handed_sweep_3: 1195197667
+      greywatch_cap_spear_attack_1: -1146858114
+      greywatch_cap_spear_attack_2: -354984823
+      greywatch_cap_spear_shield_attack_1: 912686759
+      greywatch_cap_spear_shield_bash_0: 1604804480
+      greywatch_cap_spear_shield_bash_1: 2071377165
+      greywatch_cap_spear_shield_bash_2: 213421396
+      greywatch_cap_spear_shield_thrust_0: -1073753711
+      greywatch_cap_spear_shield_thrust_1: 1096366430
+      greywatch_cap_spear_shield_thrust_2: -1251577046
+      greywatch_cap_spear_thrust_0: 140796199
+      greywatch_cap_spear_thrust_2: 1120351141
+      greywatch_cap_spear_thrust_3: 518526787
+      greywatch_cap_staff_attack_1: -1189493979
+      greywatch_cap_two_handed_attack_1: -1776367427
+      greywatch_cap_two_handed_cast_1: 1534578950
+      greywatch_cap_two_handed_cast_11: -990206762
+      greywatch_cap_two_handed_cast_16: 1028660455
+      greywatch_cap_two_handed_cast_17: 1529483937
+      greywatch_cap_two_handed_cast_18: -1174224267
+      greywatch_cap_two_handed_cast_19: 1271203192
+      greywatch_cap_two_handed_cast_20: -1622912936
+      greywatch_cap_two_handed_cast_21: 1147906980
+      greywatch_cap_two_handed_cast_22: -18793494
+      greywatch_cap_two_handed_cast_23: 651460031
+      greywatch_cap_two_handed_double_1: 1183524278
+      greywatch_cap_two_handed_double_10: 1447129567
+      greywatch_cap_two_handed_double_2: 1329850912
+      greywatch_cap_two_handed_double_3: 1761217056
+      greywatch_cap_two_handed_double_4: -1510963110
+      greywatch_cap_two_handed_double_5: 508821687
+      greywatch_cap_two_handed_double_7: -739449249
+      greywatch_cap_two_handed_double_9: -193262052
+      greywatch_cap_two_handed_heavy_1: -1164500450
+      greywatch_cap_two_handed_heavy_2: -1468287004
+      greywatch_cap_two_handed_shout_2: -1572576986
+      greywatch_cap_two_handed_shout_3: 994096971
+      greywatch_cap_two_handed_spin_2: -1193225331
+      greywatch_cap_two_handed_sweep_2: 813656636
+      greywatch_cap_two_handed_sweep_5: -1848963031
+      greywatch_cap_two_handed_sweep_6: -1754295217
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

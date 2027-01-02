@@ -18,14 +18,14 @@ MonoBehaviour:
   FormerKeys: []
   Kind: 10
   MaxStack: 1
-  Price: 200
+  Price: 400
   IsSellable: 1
   Rarity: 0
   Equipment: 70
   Weapon: 0
   BasicAttack: {fileID: 0}
   AttackSpeed: 0
-  Armor: 1
+  Armor: 0
   Rank: 0
   Modifiers:
   - Stat: 20

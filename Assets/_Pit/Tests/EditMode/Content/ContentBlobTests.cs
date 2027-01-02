@@ -3336,9 +3336,9 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The helmet, the armor, the gloves and the boots each need an armor type (Yura, 2026-12-20).</summary>
+        /// <summary>The helmet and the armor each need an armor type (Yura, 2026-12-20).</summary>
         [Test]
-        public void Build_ArmorPieceWithoutArmorType_Throws()
+        public void Build_HelmetOrArmorWithoutArmorType_Throws()
         {
             foreach (var key in new[] { "leather_cap", "cloth_armor", "iron_helmet" })
             {
@@ -3346,13 +3346,19 @@ namespace Pit.Tests.Content
                 Item(definitions, key).Armor = ArmorType.None;
                 AssertItemThrows(definitions, key);
             }
+        }
 
-            foreach (var type in new[] { EquipmentType.Gloves, EquipmentType.Boots })
-            {
-                var definitions = new TestContent().Create();
-                definitions.Items.Add(new ItemDefinition { Key = "bare_piece", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = type, Price = 100 });
-                AssertItemThrows(definitions, "bare_piece");
-            }
+        /// <summary>Gloves and boots may go with any armor (Yura): without a type, or with one as any armor piece.</summary>
+        [Test]
+        public void Build_GlovesAndBoots_WithATypeOrWithout([Values(EquipmentType.Gloves, EquipmentType.Boots)] EquipmentType equipment, [Values] ArmorType armor)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Add(new ItemDefinition { Key = "piece", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = equipment, Armor = armor, Price = 100 });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var content = ref blob.Value;
+            Assert.That(content.Items[content.FindItem(new ContentId("piece"))].Armor, Is.EqualTo(armor));
         }
 
         /// <summary>An item holds one type; several bits (a skill's "any of these") or an unknown bit are refused.</summary>
@@ -4358,8 +4364,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// A set (Plan 06 M2 Task 5) bakes its key, its items in content order and its steps with their modifiers tagged with
-        /// the set only; its items name it, every other item none.
+        /// A set (Plan 06 M2 Task 5) bakes its key, its items in content order, its body armor's type and its steps with their
+        /// modifiers tagged with the set only; its items name it, every other item none.
         /// </summary>
         [Test]
         public void Build_Set_Baked()
@@ -4376,6 +4382,7 @@ namespace Pit.Tests.Content
             ref var baked = ref content.Sets[index];
             Assert.That((baked.Id, baked.Key.ToString()), Is.EqualTo((id, "robe_set")));
             Assert.That((baked.ItemIds.Length, baked.ItemIds[0], baked.ItemIds[1]), Is.EqualTo((2, new ContentId("cloth_hood"), new ContentId("cloth_armor"))));
+            Assert.That(baked.Armor, Is.EqualTo(ArmorType.Robe), "its armor's");
             Assert.That(baked.Steps.Length, Is.EqualTo(1));
             Assert.That((baked.Steps[0].Pieces, baked.Steps[0].Modifiers.Length), Is.EqualTo((2, 1)));
             var modifier = baked.Steps[0].Modifiers[0];
@@ -4387,32 +4394,102 @@ namespace Pit.Tests.Content
             {
                 ref var item = ref content.Items[i];
                 bool isPiece = item.Id == new ContentId("cloth_hood") || item.Id == new ContentId("cloth_armor");
-                Assert.That(item.SetId, Is.EqualTo(isPiece ? id : default), item.Key.ToString());
+                Assert.That(item.SetIds.ToArray(), Is.EqualTo(isPiece ? new[] { id } : Array.Empty<ContentId>()), item.Key.ToString());
             }
         }
 
-        /// <summary>An item belongs to at most one set.</summary>
+        /// <summary>An item in several sets names them by their body armors' types, robe, light, heavy, whatever order the content lists them in.</summary>
         [Test]
-        public void Build_ItemInTwoSets_Throws()
+        public void Build_ItemInSeveralSets_NamesThemByArmorType()
         {
-            var definitions = new TestContent().Create();
-            AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor");
-            AddSet(definitions, "mixed_set", "leather_cap", "cloth_armor");
+            var definitions = WithSharedGloves();
+            AddSet(definitions, "heavy_set", "iron_helmet", "plate", "gloves");
+            AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor", "gloves");
+            AddSet(definitions, "light_set", "leather_cap", "jerkin", "gloves");
 
-            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'cloth_armor'").And.Message.Contains("'mixed_set'"));
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+
+            Assert.That(content.Items[content.FindItem(new ContentId("gloves"))].SetIds.ToArray(), Is.EqualTo(new[] { new ContentId("robe_set"), new ContentId("light_set"), new ContentId("heavy_set") }));
+            Assert.That(content.Items[content.FindItem(new ContentId("plate"))].SetIds.ToArray(), Is.EqualTo(new[] { new ContentId("heavy_set") }));
         }
 
-        /// <summary>Each step needs 1 to the set's item count pieces, in ascending order (no two steps for one count).</summary>
+        /// <summary>Sets that share an item each have a body armor, of different types, which break the ties between them; an armor itself is never shared.</summary>
         [Test]
-        public void Build_SetStepPiecesOutOfRange_Throws()
+        public void Build_SharedItem_WithoutArmorsOfDifferentTypes_Throws()
+        {
+            var cases = new (string[] First, string[] Second, string Item)[]
+            {
+                (new[] { "cloth_hood", "cloth_armor", "gloves" }, new[] { "leather_cap", "gloves" }, "gloves"),
+                (new[] { "leather_cap", "gloves" }, new[] { "cloth_hood", "cloth_armor", "gloves" }, "gloves"),
+                (new[] { "iron_helmet", "plate", "gloves" }, new[] { "other_plate", "gloves" }, "gloves"),
+                (new[] { "cloth_hood", "cloth_armor" }, new[] { "leather_cap", "cloth_armor" }, "cloth_armor"),
+            };
+
+            foreach (var (first, second, item) in cases)
+            {
+                var definitions = WithSharedGloves();
+                AddSet(definitions, "first_set", first);
+                AddSet(definitions, "second_set", second);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
+                    .With.Message.Contains("'second_set'").And.Message.Contains("'first_set'").And.Message.Contains($"'{item}'"), string.Join(", ", second));
+            }
+        }
+
+        /// <summary>Sets that share an item have the same first step, pieces and modifiers, so that the shared pieces give the same whichever set counts them.</summary>
+        [Test]
+        public void Build_SharedItem_FirstStepsDiffer_Throws()
+        {
+            var changes = new (string Name, Action<SetStepDefinition> Apply)[]
+            {
+                ("pieces", step => step.Pieces = 2),
+                ("stat", step => step.Modifiers[0] = new StatModifier { Stat = StatType.MaxHp, Flat = 1 }),
+                ("flat", step => step.Modifiers[0] = new StatModifier { Stat = StatType.Defense, Flat = 2 }),
+                ("percent", step => step.Modifiers[0] = new StatModifier { Stat = StatType.Defense, Flat = 1, Percent = 1 }),
+                ("one more", step => step.Modifiers.Add(new StatModifier { Stat = StatType.MaxHp, Flat = 1 })),
+            };
+
+            foreach (var (name, apply) in changes)
+            {
+                var definitions = WithSharedGloves();
+                AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor", "gloves");
+                apply(AddSet(definitions, "light_set", "leather_cap", "jerkin", "gloves").Steps[0]);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
+                    .With.Message.Contains("'robe_set'").And.Message.Contains("'light_set'").And.Message.Contains("first step"), name);
+            }
+        }
+
+        /// <summary>
+        /// Two sets that share an item may not both reach a step after the first, whose bonuses differ: each such step needs all its
+        /// set's pieces, a body armor of its own among them. A set that shares no item may have any.
+        /// </summary>
+        [TestCase("robe_set")]
+        [TestCase("light_set")]
+        public void Build_SharedItem_LaterStepForAPartOfTheSet_Throws(string stepped)
+        {
+            var definitions = WithSharedGloves();
+            AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor", "gloves").Steps[0].Pieces = 1;
+            AddSet(definitions, "light_set", "leather_cap", "jerkin", "gloves").Steps[0].Pieces = 1;
+            var later = new SetStepDefinition { Pieces = 2, Modifiers = { new StatModifier { Stat = StatType.MaxHp, Flat = 5 } } };
+            definitions.Sets.Find(set => set.Key == stepped).Steps.Add(later);
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
+                .With.Message.Contains($"'{stepped}'").And.Message.Contains("'gloves'").And.Message.Contains("step of 2"));
+
+            later.Pieces = 3;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.Nothing, "all its pieces");
+
+            later.Pieces = 2;
+            definitions.Sets.RemoveAll(set => set.Key != stepped);
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.Nothing, "shares no item");
+        }
+
+        /// <summary>A step needs at least a piece, and steps come in ascending order (no two for one count).</summary>
+        [Test]
+        public void Build_SetStepPiecesNotAscending_Throws()
         {
             var zero = new TestContent().Create();
             AddSet(zero, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 0;
             AssertSetThrows(zero, "robe_set");
-
-            var tooMany = new TestContent().Create();
-            AddSet(tooMany, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 3;
-            AssertSetThrows(tooMany, "robe_set");
 
             foreach (var pieces in new[] { 1, 2 })
             {
@@ -4423,21 +4500,24 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>
-        /// A step can't need more pieces than can be worn at once: one a slot, so a set of two helmets and an armor reaches at
-        /// most 2 pieces, and its step of 3 is refused.
-        /// </summary>
+        /// <summary>A step can't need more pieces than the set has.</summary>
         [Test]
         public void Build_SetStepUnreachable_Throws()
         {
             var definitions = new TestContent().Create();
-            AddSet(definitions, "head_set", "cloth_hood", "leather_cap", "cloth_armor");
-            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'head_set'").And.Message.Contains("at most 2"));
+            AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 3;
 
-            var reachable = new TestContent().Create();
-            AddSet(reachable, "head_set", "cloth_hood", "leather_cap", "cloth_armor").Steps[0].Pieces = 2;
-            using var blob = new ContentBlobBuilder().Build(reachable);
-            Assert.That(blob.Value.Sets[0].Steps[0].Pieces, Is.EqualTo(2), "2 pieces: a helmet and the armor");
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'robe_set'").And.Message.Contains("1 to 2 pieces"));
+        }
+
+        /// <summary>A set has one piece for a slot at most, so that all of it can be worn at once.</summary>
+        [Test]
+        public void Build_SetWithTwoPiecesForASlot_Throws()
+        {
+            var definitions = new TestContent().Create();
+            AddSet(definitions, "head_set", "cloth_hood", "leather_cap", "cloth_armor");
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'head_set'").And.Message.Contains("'leather_cap'").And.Message.Contains("slot"));
         }
 
         /// <summary>Set bonuses exist only on armor pieces (Yura, 2026-12-21): a weapon, a shield, a cloak or a ring in a set is refused.</summary>
@@ -4465,7 +4545,7 @@ namespace Pit.Tests.Content
 
             var twice = new TestContent().Create();
             AddSet(twice, "robe_set", "cloth_hood", "cloth_hood");
-            AssertSetThrows(twice, "robe_set");
+            Assert.That(() => new ContentBlobBuilder().Build(twice), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'robe_set'").And.Message.Contains("twice"));
 
             var noSteps = new TestContent().Create();
             AddSet(noSteps, "robe_set", "cloth_hood", "cloth_armor").Steps.Clear();
@@ -4483,6 +4563,22 @@ namespace Pit.Tests.Content
             AddSet(duplicate, "robe_set", "cloth_hood", "cloth_armor");
             AddSet(duplicate, "robe_set", "leather_cap", "iron_helmet");
             Assert.That(() => new ContentBlobBuilder().Build(duplicate), Throws.ArgumentException.With.Message.Contains("'robe_set'"));
+        }
+
+        /// <summary>The test content with gloves for any armor, a light body armor and two heavy ones.</summary>
+        private ContentDefinitions WithSharedGloves()
+        {
+            var definitions = new TestContent().Create();
+            foreach (var (key, equipment, armor) in new[]
+            {
+                ("gloves", EquipmentType.Gloves, ArmorType.None), ("jerkin", EquipmentType.Armor, ArmorType.Light),
+                ("plate", EquipmentType.Armor, ArmorType.Heavy), ("other_plate", EquipmentType.Armor, ArmorType.Heavy),
+            })
+            {
+                definitions.Items.Add(new ItemDefinition { Key = key, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = equipment, Armor = armor, Price = 100 });
+            }
+
+            return definitions;
         }
 
         /// <summary>A set of the items with one step: as many pieces as items, Defense +1.</summary>

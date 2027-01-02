@@ -64,7 +64,7 @@ namespace Pit.Tests.UI
         [Test]
         public void SetSteps_InContentOrder_PiecesAndModifiers()
         {
-            Assert.That(_facts.SetSteps(Id(ClothSetContent.Set)), Is.EqualTo(new[] { "2 pieces: <nobr>Physical defense +1</nobr>", "4 pieces: <nobr>Magic defense +1</nobr>, <nobr>Max health +10</nobr>" }));
+            Assert.That(_facts.SetSteps(Id(ClothSetContent.Set)), Is.EqualTo(new[] { (2, "2 pieces: <nobr>Physical defense +1</nobr>"), (4, "4 pieces: <nobr>Magic defense +1</nobr>, <nobr>Max health +10</nobr>") }));
             Assert.That(_facts.SetSteps(Id("no_such_set")), Is.Empty);
         }
 
@@ -834,18 +834,19 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// A set's membership comes from the baked content, as its counts and steps do: each piece finds its set (ItemBlob.SetId),
-        /// a set lists its pieces in the content's order (SetBlob.ItemIds); an item of no set and an unknown set find nothing.
+        /// A set's membership comes from the baked content, as its steps do: each piece finds its set, a set lists its pieces in
+        /// the content's order (SetBlob.ItemIds); an item of no set and an unknown set find nothing.
         /// </summary>
         [Test]
         public void SetPieces_FromTheBlob_ItemFindsItsSet()
         {
             var set = Id(ClothSetContent.Set);
-            Assert.That(_facts.TryGetSetOf(Id("cloth_gloves"), out var found), Is.True);
+            Assert.That(_facts.TryGetSetOf(Id("cloth_gloves"), default, out var found), Is.True);
             Assert.That(found, Is.EqualTo(set));
-            Assert.That(_facts.TryGetSetOf(Id("cloth_hood"), out found), Is.True);
+            Assert.That(_facts.TryGetSetOf(Id("cloth_hood"), default, out found), Is.True);
             Assert.That(found, Is.EqualTo(set));
-            Assert.That(_facts.TryGetSetOf(Id("rusty_sword"), out _), Is.False, "of no set");
+            Assert.That(_facts.TryGetSetOf(Id("rusty_sword"), default, out _), Is.False, "of no set");
+            Assert.That((_facts.IsSetPiece(Id("cloth_hood")), _facts.IsSetPiece(Id("rusty_sword"))), Is.EqualTo((true, false)));
             Assert.That(_facts.SetPieces(set), Is.EqualTo(new[] { Id("cloth_hood"), Id("cloth_armor"), Id("cloth_gloves"), Id("cloth_boots") }), "in the set's order");
             Assert.That(_facts.SetPieces(Id("no_such_set")), Is.Empty);
         }
@@ -878,7 +879,7 @@ namespace Pit.Tests.UI
             _facts.Effect(skillEffect, 150, 0);
             _facts.Effect(effect, 100, 6);
             _facts.Requirements(whirlwind, default);
-            _facts.TryGetSetOf(gloves, out var warmSet);
+            _facts.TryGetSetOf(gloves, default, out var warmSet);
             _ = _facts.SetPieces(warmSet).Count;
 
             Assert.That(() =>
@@ -896,7 +897,7 @@ namespace Pit.Tests.UI
                 _facts.Effect(effect, 100, 6);
                 _facts.Requirements(whirlwind, default);
                 _facts.Requirements(whirlwind, Holding(WeaponType.OneHandedAxe));
-                _facts.TryGetSetOf(gloves, out var set);
+                _facts.TryGetSetOf(gloves, default, out var set);
                 _ = _facts.SetPieces(set).Count;
             }, Is.Not.AllocatingGCMemory());
         }

@@ -257,7 +257,7 @@ namespace Pit.Tests.Presentation
         {
             var content = _stage.Sim.GetSingleton<ContentDatabase>();
             ref var blob = ref content.Blob.Value;
-            return default(SetPieces).CountWorn(ref blob.Sets[blob.FindSet(set)], _stage.Sim.EntityManager.GetBuffer<EquipmentSlot>(_stage.Hero, true).AsNativeArray());
+            return default(SetPieces).Read(_stage.Sim.EntityManager.GetBuffer<EquipmentSlot>(_stage.Hero, true).AsNativeArray(), ref blob).CountOf(set);
         }
     }
 }

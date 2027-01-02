@@ -28,4 +28,21 @@ MonoBehaviour:
   Rolls:
   - ChancePerMillion: 1000
     Items:
+    - {fileID: 11400000, guid: 71d61fafdaada1f4a91f6d64cc3ee873, type: 2}
+    - {fileID: 11400000, guid: fdf88dd0bdd82764a9972ddc89942963, type: 2}
+    - {fileID: 11400000, guid: 11fd53e655da435d83ef7d2d3d54aac7, type: 2}
     - {fileID: 11400000, guid: 8ccdee1b6a8c0814188793e25ffd7dbb, type: 2}
+    - {fileID: 11400000, guid: 07b4105c8f3a80043b03b3df7cb0fde7, type: 2}
+    - {fileID: 11400000, guid: 7a43237f46927dd77ab227fd6910c4b5, type: 2}
+    - {fileID: 11400000, guid: 435dfff73e5208c4484b7774e84f7bfc, type: 2}
+    - {fileID: 11400000, guid: 8d59e259e0558f64684f366bf62b1db9, type: 2}
+    - {fileID: 11400000, guid: 5eb56276f1fbcbf46ba54df19ad526e4, type: 2}
+    - {fileID: 11400000, guid: 3492d88df80587fc19fc2145060bce90, type: 2}
+    - {fileID: 11400000, guid: 2ef9bae230375372db60e6e84a3dad1e, type: 2}
+    - {fileID: 11400000, guid: 26777a345947be9049c9a7eb4e1d0195, type: 2}
+    - {fileID: 11400000, guid: 2eebaf1cb611f21aaded78341f31e2ae, type: 2}
+    - {fileID: 11400000, guid: 86d7957ca34791e1e2387f3e0e8f4bf6, type: 2}
+    - {fileID: 11400000, guid: a397ad85e39fc6e3a89da1e9d6f9231b, type: 2}
+    - {fileID: 11400000, guid: ea429f215add084091605aa023815077, type: 2}
+    - {fileID: 11400000, guid: a046a779adf4738575485cbcba850787, type: 2}
+    - {fileID: 11400000, guid: c6153d4cf355481db920227d2c5e96a5, type: 2}

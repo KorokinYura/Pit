@@ -1,0 +1,7584 @@
+fileFormatVersion: 2
+guid: e15b9956f52cbfc95ff8825a95ad4114
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a09e075362daad5bbfb6a5fe0f22d88
+      internalID: 1320557427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 285
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 772b65a856e68737360cde85305e9f84
+      internalID: 185348812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51fade4913c44ecb73e9dea020f0ba94
+      internalID: 126315706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 57
+        width: 32
+        height: 15
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdf15671b305c5066a60cdb5d0a7a859
+      internalID: 1231710271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 41
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d6ab451f4d07a2efd52578d33d10e44
+      internalID: -1443212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 57
+        width: 32
+        height: 15
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 971938c17e90146f2f3bd59bfc89e760
+      internalID: -584725591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 41
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b509378863ae8c2008a49f968caf5af
+      internalID: 1109885214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 41
+        width: 34
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eac373ff44fee64aef8f06ca1776c4e2
+      internalID: -2086664907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 41
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0dfb01771cefc1fa0856cce4cd6c5e9
+      internalID: -741784178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 57
+        width: 30
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9690b9a2edfdd92f4346d24a38a0415
+      internalID: 1020010747
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 57
+        width: 30
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23a794defadca5d4d79eaa25a5f300a5
+      internalID: -1167520283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 26
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46666667, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47b93073e4d92bb02f1758fdd461078f
+      internalID: -1541569974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 142
+        width: 29
+        height: 26
+      alignment: 9
+      pivot: {x: 0.27586207, y: -0.115384616}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95309f0706dd90330ddf28d9a79327f0
+      internalID: 508295664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 136
+        width: 15
+        height: 32
+      alignment: 9
+      pivot: {x: -0.13333334, y: 0.15625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 989a16bb88a19279dde680109e36199c
+      internalID: 84399534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 135
+        width: 13
+        height: 33
+      alignment: 9
+      pivot: {x: -0.23076923, y: 0.21212122}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b34b239a101f34e5feb8375459329ff0
+      internalID: -28415319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 141
+        width: 34
+        height: 27
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.25925925}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ed63b1e9a7b1c7dba51c9628a05e8fe
+      internalID: -1556069502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 137
+        width: 33
+        height: 31
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.22580644}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22d57b6c7c64c490917aebdacbde76a2
+      internalID: 1880330129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 114
+        width: 39
+        height: 18
+      alignment: 9
+      pivot: {x: 0.25641027, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4240a67dbc3e5844754ad3784de749b6
+      internalID: -1465975837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 27
+        width: 37
+        height: 12
+      alignment: 9
+      pivot: {x: 0.27027026, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dbf505141f86f1a57b43c8c636dc213e
+      internalID: -1717579502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bf7d3439f5f895c0e2906d806204f80
+      internalID: 2000394955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 26
+        width: 19
+        height: 13
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 925151812723a7c829a6e77453f23dd8
+      internalID: 43402631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 671
+        y: 41
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 455802e9a335e23163eeea453e34a240
+      internalID: 927408682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 26
+        width: 19
+        height: 13
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 469a90bdd305bd165f18c9533c04d877
+      internalID: -1332576804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 41
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3feda446ddb60d7366c51c7d9cb1f58
+      internalID: 721246872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 57
+        width: 19
+        height: 15
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b617e1b89b5f89c4ca719030698e9c05
+      internalID: 986075855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 57
+        width: 19
+        height: 15
+      alignment: 9
+      pivot: {x: 0.10526316, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c8f33449baaf1116c88cfa1cbd22c6e
+      internalID: -1850259958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 57
+        width: 20
+        height: 15
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a378ef1580299f32124dd7607915980
+      internalID: 769225995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 75
+        width: 20
+        height: 16
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: feeb68ea20d601f4304fd3bbbd800708
+      internalID: 1587895085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 75
+        width: 20
+        height: 16
+      alignment: 9
+      pivot: {x: 0.1, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9245a5e7dc7336d61c24e31fac7eb1e
+      internalID: 1737070812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 93
+        width: 20
+        height: 17
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18767816921349c242bb640c5fd13a22
+      internalID: 575308157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 114
+        width: 20
+        height: 18
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53301281e082fe764b95108c0136f70c
+      internalID: 278052010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 114
+        width: 20
+        height: 18
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9979d05703112b1c23790d29f492df25
+      internalID: 154634418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 113
+        width: 20
+        height: 19
+      alignment: 9
+      pivot: {x: 0.1, y: -0.57894737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c1baae42920879843a6de05dc486be7
+      internalID: 1270991075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 112
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: 0.1, y: -0.55}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d9c5290eb5bc304320931fb64512515
+      internalID: 757823037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 112
+        width: 20
+        height: 20
+      alignment: 9
+      pivot: {x: 0.1, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5e080f6f8422443a45fb39051dcfa91
+      internalID: -1753666141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 147
+        width: 20
+        height: 21
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0987cd1cfaa9b7406ca221f4ffea705
+      internalID: -424900260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 146
+        width: 20
+        height: 22
+      alignment: 9
+      pivot: {x: 0.1, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7214a64b6d9a715a9e57afb142ac7be
+      internalID: -106143946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 146
+        width: 20
+        height: 22
+      alignment: 9
+      pivot: {x: 0.1, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b543e98e0e9c45ad32c21d5869e2f70d
+      internalID: 1742720532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 145
+        width: 20
+        height: 23
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5652174}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0f7289d69845efb158814ec160702a2
+      internalID: -989328466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 144
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5416667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a194b7cd01150d48b886214477100916
+      internalID: 1382983046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 144
+        width: 20
+        height: 24
+      alignment: 9
+      pivot: {x: 0.1, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84719939640e35aeeb522c4b9161a609
+      internalID: 1548542538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 143
+        width: 20
+        height: 25
+      alignment: 9
+      pivot: {x: 0.1, y: -0.56}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b667d100827cd60bd3016511c7da64f3
+      internalID: 395823734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 142
+        width: 20
+        height: 26
+      alignment: 9
+      pivot: {x: 0.1, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c6f1df19a548065320b8f94f2e77d39
+      internalID: -1501563338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 146
+        width: 28
+        height: 22
+      alignment: 9
+      pivot: {x: 0.21428572, y: -0.59090906}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31e4e78d907e05668d869e21040fd887
+      internalID: 771999786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 75
+        width: 40
+        height: 16
+      alignment: 9
+      pivot: {x: 0.3, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0fe881c9fbe4624188d35f492cf042a1
+      internalID: 876237261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 76
+        width: 37
+        height: 15
+      alignment: 9
+      pivot: {x: 0.3243243, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 937bd75586c35e55d0a7b24422ffbca2
+      internalID: 2137538236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 76
+        width: 35
+        height: 15
+      alignment: 9
+      pivot: {x: 0.37142858, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cae4c1c4a3b679857201e1537f48583
+      internalID: -2016734923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 26
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.53333336, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c6d4291ccc613d5758d379c0b5c09e6
+      internalID: 1572615059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 57
+        width: 28
+        height: 15
+      alignment: 9
+      pivot: {x: 0.64285713, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce991529ff408b63ecbe92b3da077a18
+      internalID: -23389761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 57
+        width: 27
+        height: 15
+      alignment: 9
+      pivot: {x: 0.7037037, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e3798c28c5b6b1caceabec95eab653a
+      internalID: 959955042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c63030745a013052fe573b64f8361609
+      internalID: -146866525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 26
+        width: 35
+        height: 13
+      alignment: 9
+      pivot: {x: 0.37142858, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eb6c4617e787b972ad25e066f8036d7
+      internalID: 1201118269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 76
+        width: 38
+        height: 15
+      alignment: 9
+      pivot: {x: 0.2631579, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c231481be6576b19bb617a87058274e2
+      internalID: -752165395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 113
+        width: 41
+        height: 19
+      alignment: 9
+      pivot: {x: 0.24390244, y: -0.36842105}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed668c25224c605628bd513278b16a41
+      internalID: 978656492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 57
+        width: 32
+        height: 15
+      alignment: 9
+      pivot: {x: 0.375, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b344b66fd7adb1b205b93b796a858f4c
+      internalID: -1486624374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 42
+        width: 38
+        height: 13
+      alignment: 9
+      pivot: {x: 0.39473686, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 457e014bf30bf49a9efba85c7299f202
+      internalID: -828520133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 145
+        width: 28
+        height: 23
+      alignment: 9
+      pivot: {x: 0.21428572, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22f165fd54f4c7b25f2db7f0634adead
+      internalID: 2061509728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 147
+        width: 32
+        height: 21
+      alignment: 9
+      pivot: {x: 0.5, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7bd2826724207f1ff037c5dd2be5985e
+      internalID: -1692066064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 35
+        height: 10
+      alignment: 9
+      pivot: {x: 0.74285716, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5100b2946d60b1830a87bb7aa7c2bb4
+      internalID: -97135773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 26
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.625, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b5d61aeab3c8f952448ea6c4838acb8
+      internalID: -963647070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 76
+        width: 40
+        height: 15
+      alignment: 9
+      pivot: {x: 0.35, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8ad19ecdb86d73a42ca0fb86d73e270
+      internalID: -1299454645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 114
+        width: 40
+        height: 18
+      alignment: 9
+      pivot: {x: 0.325, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1527a8b42aa008ad24874e73012fe115
+      internalID: -1848845380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 147
+        width: 34
+        height: 21
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a19a1927aa167d5f5aaa7e9ed656e542
+      internalID: 1617923300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 134
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea43a04fba64bb5c08a774564534a298
+      internalID: -943400054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 134
+        width: 31
+        height: 34
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.2647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b60b17d5cee546b1e699fa16cb9d2e25
+      internalID: -1495075547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 115
+        width: 39
+        height: 17
+      alignment: 9
+      pivot: {x: 0.23076923, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 453abbbc4bd4658fa2886289659bed53
+      internalID: 193696943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 27
+        width: 37
+        height: 12
+      alignment: 9
+      pivot: {x: 0.24324325, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a22d907fd3295cb338af8d47b4436961
+      internalID: 388478988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 115
+        y: 26
+        width: 33
+        height: 13
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a7f74acd0c9a8a5844c4810c60e95eb
+      internalID: 1596920453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 12
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.37931034, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dc4fb0616f579afa22be4a06c8616de
+      internalID: -1026495349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 112
+        width: 40
+        height: 20
+      alignment: 9
+      pivot: {x: 0.25, y: -0.35}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba1d3dc1285c24aa9ac94547bf728d48
+      internalID: 899264765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 144
+        width: 37
+        height: 24
+      alignment: 9
+      pivot: {x: 0.2972973, y: -0.29166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8efe7a35219d51f05575d07f6c2c2e49
+      internalID: 1251229447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 57
+        width: 32
+        height: 15
+      alignment: 9
+      pivot: {x: 0.375, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0e633b567be7850dc144e064e542b0c
+      internalID: -1145471838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 41
+        width: 32
+        height: 14
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b7c98dc500e97ff46faa5b959213eed
+      internalID: -212696947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 142
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eed517ad7f748a893967c657c1fb1e1c
+      internalID: 864563092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 136
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d19b4b9d5d9fe7933395654be5a4f367
+      internalID: 341613021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 207
+        y: 137
+        width: 34
+        height: 31
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.29032257}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c5b71ea9b22209b762712d868e98510
+      internalID: -1143609981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 142
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.38235295, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd96612c429d16a23efcf2e947556538
+      internalID: -1392652986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 13
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.16666667, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 582edf77e9d843906193f1d7241ba577
+      internalID: 693999660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 13
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d25f146bc9d86a1b51e294ee42e24e04
+      internalID: 720525481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 26
+        width: 30
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 741f52f45f601461a3882986e55f4c5d
+      internalID: -1036887227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd9c769eb43e3f8ac376041d43856b0c
+      internalID: -597678686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab9fb8ed6f4fb5b4b91c22dfd8252cef
+      internalID: -200854510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82eafb6cd3d8b14a4f7960f90ad73498
+      internalID: 568284705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6215fb2c5755c1b01c89e0551129b670
+      internalID: 865289322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 57
+        width: 33
+        height: 15
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a28cc3a290c22205c8e5d8c0ba7f8296
+      internalID: -291479010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b4f01bd9660e66ececb7b002fa518ff
+      internalID: 1483281570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 57
+        width: 33
+        height: 15
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0db4fa3724b5aaaa54d8cc47ee24b710
+      internalID: -1905450315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 57
+        width: 34
+        height: 15
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bda497445c07b6975786fda65502396
+      internalID: 2030286669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 57
+        width: 31
+        height: 15
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05742966da7ba47e214402e68d09cf2e
+      internalID: -331912938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_walk_5
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 57
+        width: 31
+        height: 15
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16a58384ae9076acca9031187c29055c
+      internalID: 1030894045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 41
+        width: 33
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4848485, y: -0.21428572}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a207f13ef342f95585683ec3536c1d8
+      internalID: -1599059992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 139
+        width: 35
+        height: 29
+      alignment: 9
+      pivot: {x: 0.45714286, y: -0.2413793}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98d8b71405a7d2899bb544da945dd345
+      internalID: -316472022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 819
+        y: 58
+        width: 42
+        height: 14
+      alignment: 9
+      pivot: {x: 0.30952382, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30278612799d9ffaed41207b0146ffbf
+      internalID: -1711760912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 112
+        width: 41
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3902439, y: -0.45}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6230e6adb5140ca85382c8c84e85356a
+      internalID: -846510858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 112
+        width: 33
+        height: 20
+      alignment: 9
+      pivot: {x: 0.45454547, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e45b1e5821f92f037b256f5d2d2f4bab
+      internalID: 625329298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 12
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc13deed525ba8123a4b4c295e46cba5
+      internalID: -1433094926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 114
+        width: 15
+        height: 18
+      alignment: 9
+      pivot: {x: -0.46666667, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 638a8da1e7ca5123fce458f0aa02137e
+      internalID: 484959483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 93
+        width: 27
+        height: 17
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6c920d9ab929c06c3fb94fcd5c33af2
+      internalID: 710030668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 75
+        width: 25
+        height: 16
+      alignment: 9
+      pivot: {x: 0.12, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12f9ab29f17a6a4a0c69e0939122695d
+      internalID: -1634509049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 114
+        width: 12
+        height: 18
+      alignment: 9
+      pivot: {x: -0.8333333, y: -0.6111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 967355ec857618d64aa8ddf498f36379
+      internalID: -572564728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 0
+        width: 9
+        height: 10
+      alignment: 9
+      pivot: {x: 1.6666666, y: -2.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0db42ff3df45e2507663357303b4269e
+      internalID: -1361178113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 1
+        width: 15
+        height: 9
+      alignment: 9
+      pivot: {x: 1.6666666, y: -1.5555556}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f9a13f6ab68e59ebb63a8aadb9501f8
+      internalID: 1436683151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 26
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.59090906, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: edca5c548a696f63a8574cc7f51c6e17
+      internalID: -1321215155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 93
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: -0.041666668, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5d80ba1004c676e52542c23f2e58778
+      internalID: -594150009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 93
+        width: 22
+        height: 17
+      alignment: 9
+      pivot: {x: -0.18181819, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d995173a2815b3f551afcdf06efa9a70
+      internalID: 1506827987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 76
+        width: 38
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5, y: -1.0666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5751000dbb38122f67bc17928f1bafad
+      internalID: 2141837318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 76
+        width: 38
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5263158, y: -1.6666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b28445caa8759482e94097321a4ef541
+      internalID: -1584550714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 76
+        width: 37
+        height: 15
+      alignment: 9
+      pivot: {x: 0.5405405, y: -1.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47b34112f77079514b0ae65c5cb30abf
+      internalID: -1692788713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 114
+        width: 21
+        height: 18
+      alignment: 9
+      pivot: {x: -0.3809524, y: -0.44444445}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ab6c8c2316a9423a770d0910f279fe5
+      internalID: 94586625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 75
+        width: 21
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd447b0bd3f3beb79c6b032f2039efbe
+      internalID: -1104447874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 57
+        width: 30
+        height: 15
+      alignment: 9
+      pivot: {x: 0.33333334, y: -0.4}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8f77caa92d0f155a764e46363e8bf2d
+      internalID: -1496677151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 13
+        width: 28
+        height: 11
+      alignment: 9
+      pivot: {x: 0.64285713, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 542c66ce035512897670865e791f8af2
+      internalID: -1804080897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 26
+        width: 36
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c68d44bcb529eb757fcc1806bbae38f9
+      internalID: 1136923120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 13
+        width: 41
+        height: 11
+      alignment: 9
+      pivot: {x: 0.31707317, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d422a64694b4300dd843ac307a8ad022
+      internalID: -196692636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 145
+        width: 36
+        height: 23
+      alignment: 9
+      pivot: {x: 0.25, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93e5906ad8d4f1ba4de8a67bd11ffc95
+      internalID: -1953216883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 147
+        width: 13
+        height: 21
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.23809524}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dd19e744397224e307f637d26c8ea37
+      internalID: -1408638542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 461
+        y: 12
+        width: 17
+        height: 12
+      alignment: 9
+      pivot: {x: -0.47058824, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11c14fdd23c80a041dea503aee38b7aa
+      internalID: 1603851331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 57
+        width: 15
+        height: 15
+      alignment: 9
+      pivot: {x: -0.4, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1b429b04ad11df9bf452bdd25102699
+      internalID: -2026259737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 57
+        width: 27
+        height: 15
+      alignment: 9
+      pivot: {x: 0.2962963, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44a5081ff4c8baf2fb1c57c738843171
+      internalID: -1892149986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 57
+        width: 33
+        height: 15
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c234e0585ba9f1112a793b47c4a2b80d
+      internalID: -1148910296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 142
+        width: 34
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ecaa12f723620084e424bfc6f788f91
+      internalID: -2031896445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 136
+        width: 34
+        height: 32
+      alignment: 9
+      pivot: {x: 0.44117647, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c39d7a3b04171bfc3771afde106bf0c
+      internalID: 723499948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 136
+        width: 35
+        height: 32
+      alignment: 9
+      pivot: {x: 0.45714286, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e7e89b511f762bbbcae06a982851c22
+      internalID: 2142192381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 142
+        width: 35
+        height: 26
+      alignment: 9
+      pivot: {x: 0.4, y: -0.26923078}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4664bed30f86821d86f86af4472316ac
+      internalID: -299965564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 41
+        width: 27
+        height: 14
+      alignment: 9
+      pivot: {x: -0.074074075, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77b5529a60ffea33d46df2d91b2655bf
+      internalID: 870197240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 26
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.115384616, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d7162f3223c65e38c8e747f9324803f
+      internalID: 1138112359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 26
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: -0.03846154, y: -0.7692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6bfcf350f552db34d111d9727bccdcf
+      internalID: -2104832476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 58
+        width: 41
+        height: 14
+      alignment: 9
+      pivot: {x: 0.31707317, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aab76af37eb93bfa9bbc865106072c5a
+      internalID: -711347367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 41
+        width: 36
+        height: 14
+      alignment: 9
+      pivot: {x: 0.3888889, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d70ae1e28fcce366743a11980146fe9a
+      internalID: 2091135659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04987a084b99641d1c8e418c5cfb3e99
+      internalID: -458455373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a392a0ac3b093924630a5ecad248679
+      internalID: 290227807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e06a3414993ef92615fecb70234a3805
+      internalID: 1603868062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 57
+        width: 17
+        height: 15
+      alignment: 9
+      pivot: {x: 0.29411766, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cd69f163ba0c0fe3cbe66b013ef213f
+      internalID: 1309888486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 755
+        y: 41
+        width: 17
+        height: 14
+      alignment: 9
+      pivot: {x: 0.29411766, y: -0.35714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8393308e2f23c5d9140e949e0865355f
+      internalID: -831464458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 57
+        width: 17
+        height: 15
+      alignment: 9
+      pivot: {x: 0.29411766, y: -0.26666668}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79eda0a0b1ce0e943679830f2cc037bf
+      internalID: 117249065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7929fdbe494fd3cf0fbec887738e929
+      internalID: 1252465676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 359
+        y: 75
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d45f887e6e0cdf7f1a1da83efdf64fa6
+      internalID: 248041157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_walk_2
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 75
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f79fcd5478149116fb2eed87dc215248
+      internalID: 1293341956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_walk_3
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.11764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a60b90da4b23c45af34da919e3063177
+      internalID: 1903013612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a9fa8e218953d03f19bf68732290331
+      internalID: -829037897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_walk_5
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0.0625, y: -0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c0e161a840793983eb7dd38f96652e7
+      internalID: -1166031923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 12
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95e295a2b3461d4f361c36ff7ebbb5a7
+      internalID: 493915764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 57
+        width: 14
+        height: 15
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.73333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d593fd201b9b8481664b8c912a121b48
+      internalID: -1635786698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 57
+        width: 12
+        height: 15
+      alignment: 9
+      pivot: {x: -0.5, y: -1.0666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f8466f98d45c653662b014921f381b9
+      internalID: -2092833169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 872
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e1354fd4997c653d3637a04163556db
+      internalID: 231323630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 12
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: -0.22222222, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea3baba0a8527aa0a92ad41376d1acea
+      internalID: -1472908616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 26
+        width: 17
+        height: 13
+      alignment: 9
+      pivot: {x: 0.11764706, y: -0.46153846}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c676e9b470204c9c8633cc70f5524bc0
+      internalID: 827999309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 114
+        width: 14
+        height: 18
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.11111111}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12ade53f7da1a2ca6fed98e24cf6ca89
+      internalID: -1761578535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 114
+        width: 13
+        height: 18
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.16666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8d04672808d670202112c9dd1dbb3bf
+      internalID: 1294683128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 114
+        width: 13
+        height: 18
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cc2665325900812f248e9332c8ee19f
+      internalID: 175172934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3aa007e10ef30702e03fb3972b8ff0df
+      internalID: -1744393374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 114
+        width: 13
+        height: 18
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.2777778}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 594b546cbab262e30d75296e3ce3e6e9
+      internalID: -1011570688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acb1d4289f75eaa41ca9226bd8fe09e7
+      internalID: -1283007600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b8cc228f4d23c96025bf0050670d573
+      internalID: 265977629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 830d99e3723368b66321099d35619a32
+      internalID: 1012622207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7808205952ffe7bfc199822ec54bdfbe
+      internalID: -1867183479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.5294118}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7717f35ae218528486b726bdaba15f4
+      internalID: 6401815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 508
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f7aeea5755a393bc686c0946e479404
+      internalID: 872890606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.6875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4802982dfacbda8fd6f0ff6083835a1d
+      internalID: -654496950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 880658950c3bea22e0f47533f1ea891c
+      internalID: -1487533838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.7058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dc0291f96aec74226d8ec4ab681ae0d
+      internalID: 230556086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -0.8125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17719dc45daabbce3d809685f79c16ee
+      internalID: -791704504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f832728e53cc7a6fe93d48413abafd1
+      internalID: 189912379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 75
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0bec7d497faa14aeec3b0ca26d70699
+      internalID: 2046851597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 93
+        width: 12
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: -0.88235295}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfad81454ebb8d37c3f85dd6b45c4366
+      internalID: -1432281553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 74
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.9411765}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 179361a38b058b790911e1af1115ac6e
+      internalID: 118124567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 74
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42a1e539e890cdfff99ff3dddc4fec91
+      internalID: 1813932542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 114
+        width: 11
+        height: 18
+      alignment: 9
+      pivot: {x: -0.36363637, y: -0.9444444}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eebbc254abf22e67fd75285c07426aa
+      internalID: -1033979372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 74
+        width: 11
+        height: 17
+      alignment: 9
+      pivot: {x: -0.36363637, y: -1.0588236}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 270761b88211c0c3a126cb0f90560a96
+      internalID: 1915016297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 93
+        width: 12
+        height: 17
+      alignment: 9
+      pivot: {x: -0.25, y: -1.117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdc0607df7f88f54159c10e97fd70e89
+      internalID: 1067352423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 75
+        width: 15
+        height: 16
+      alignment: 9
+      pivot: {x: -0.2, y: -0.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5660b8a7850c6a257f848b6199fafe8
+      internalID: -553014127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 41
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: -0.21052632, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a499c9329942c7974fd7bd17ac247e3
+      internalID: 1740644352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 41
+        width: 19
+        height: 14
+      alignment: 9
+      pivot: {x: -0.15789473, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c60863882fe33adf098f4804b853fb6b
+      internalID: 895088888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 75
+        width: 16
+        height: 16
+      alignment: 9
+      pivot: {x: -0.1875, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebabb3dfda0f13ee014b45d41e8af00e
+      internalID: 170096039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 93
+        width: 15
+        height: 17
+      alignment: 9
+      pivot: {x: -0.13333334, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3e4373db582daa8d4f221c95e0661b5
+      internalID: -290163538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 41
+        width: 13
+        height: 14
+      alignment: 9
+      pivot: {x: 0, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28a360816fef7a6d58f31e5384f7bc60
+      internalID: -1477662863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 12
+        width: 13
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f037f55f905f3c22b860951fe9c80f6c
+      internalID: -1199179275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 13
+        width: 13
+        height: 11
+      alignment: 9
+      pivot: {x: 0.46153846, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1775c132cbb54256d2bc208ad7f6c963
+      internalID: -258161227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 26
+        width: 12
+        height: 13
+      alignment: 9
+      pivot: {x: -0.25, y: -0.61538464}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca7207bf53f9cd67ed3041479f330619
+      internalID: -1190470627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 12
+        width: 16
+        height: 12
+      alignment: 9
+      pivot: {x: -0.1875, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a38b20e50ef89dd146ae6a8104267334
+      internalID: -1210757749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63bf5593849becfe38db7d8093c7ef1d
+      internalID: -1631926341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 861
+        y: 26
+        width: 17
+        height: 13
+      alignment: 9
+      pivot: {x: -0.3529412, y: -0.9230769}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e4061ec3679cdc0ec201b4625c7ddab
+      internalID: 1073832271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 57
+        width: 17
+        height: 15
+      alignment: 9
+      pivot: {x: 0.1764706, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaf9d1b93bab2755de703114d507242e
+      internalID: -1204406033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 0
+        width: 17
+        height: 10
+      alignment: 9
+      pivot: {x: 0.11764706, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aa803253e82df97de7ae5bea0853449
+      internalID: 542806725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 12
+        width: 16
+        height: 12
+      alignment: 9
+      pivot: {x: -0.4375, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45c5310f3e0690196802c882ac1ce87b
+      internalID: -1446103685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 7
+        width: 4
+        height: 3
+      alignment: 9
+      pivot: {x: 1.75, y: -8.666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d62f61d5ee107a725d2b8d0099ece5f
+      internalID: 1665843484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 0
+        width: 16
+        height: 10
+      alignment: 9
+      pivot: {x: 1.5, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c22bfd6eda1578af7f0bd9feb45e2568
+      internalID: -450665385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 12
+        width: 13
+        height: 12
+      alignment: 9
+      pivot: {x: 0.7692308, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f833c0c8ae29084098d1923c258d743
+      internalID: 715809697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 0
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.055555556, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32d9b28e8961d1888f54f787b7877503
+      internalID: -1564515065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.16666667, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23f2021acdc5f78cd54dc9da1935be09
+      internalID: -2077530895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 75
+        width: 13
+        height: 16
+      alignment: 9
+      pivot: {x: 0.07692308, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87e89959a11e4bcdc8e8e508fcbb9b2a
+      internalID: -618470951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 74
+        width: 10
+        height: 17
+      alignment: 9
+      pivot: {x: -0.3, y: -1.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 777a543c0a8d6cbe36f0bdc4e1cdad65
+      internalID: -1564650195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 75
+        width: 11
+        height: 16
+      alignment: 9
+      pivot: {x: 0, y: -1.9375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94e407b733c480ddee8f0a1dea2f06ba
+      internalID: 562028614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.3888889, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 74e0237fe9a360463a9d96968127d767
+      internalID: 1094770571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 12
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a6c139d659b4ff9caab7f8113acc89e
+      internalID: 360489848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 12
+        width: 19
+        height: 12
+      alignment: 9
+      pivot: {x: -0.31578946, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c39d806451ba3d0aee0639858657acd
+      internalID: 782856400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 26
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: 0.16666667, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c73d7e3f46663b81836cfd7f9ca71e08
+      internalID: 1383686259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 57
+        width: 14
+        height: 15
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d968a9714959bac0e1c98f7720490b3
+      internalID: 269177509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.16666667, y: -1.5625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f95aab1b6607a8d409144e8b6e378de5
+      internalID: 159897415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 41
+        width: 15
+        height: 14
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.2142857}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce5c62c23b2b75be2c58368f28e63b78
+      internalID: 271632596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 13
+        width: 18
+        height: 11
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e92fbcf3be0e80bb2709fff42541f71d
+      internalID: -1384214442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 26
+        width: 18
+        height: 13
+      alignment: 9
+      pivot: {x: -0.2777778, y: -0.3846154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 757a84b60b4b48f404dcc44daa2ef184
+      internalID: 896387676
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 12
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.055555556, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ebba62382a00fd0cc43f570e0560703
+      internalID: 484739154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 12
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -0.5833333}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97658abf28c3d6152e616d1f8be19fc8
+      internalID: -265855852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 0
+        width: 19
+        height: 10
+      alignment: 9
+      pivot: {x: 0.7368421, y: -0.9}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c0639a73d7a362b7fe5924bc3dfc05e6
+      internalID: -997822057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 354
+        y: 1
+        width: 19
+        height: 9
+      alignment: 9
+      pivot: {x: 0.7894737, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a1c2c5f836ed0dc06759fb7d955318e
+      internalID: 718137695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 0
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.055555556, y: -1.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27b7bbc4ce71d5731b5cd6b762407673
+      internalID: 1832967198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 0
+        width: 18
+        height: 10
+      alignment: 9
+      pivot: {x: -0.5555556, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 81fdd5d618a28145c6f2fcfc087da576
+      internalID: 587487198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 0
+        width: 19
+        height: 10
+      alignment: 9
+      pivot: {x: -0.47368422, y: -1.2}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9217da85ccf0d7f94008e0ca2b69b4c5
+      internalID: 301806073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 12
+        width: 18
+        height: 12
+      alignment: 9
+      pivot: {x: -0.055555556, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac78351c56c2b12a3f0c0baeea9181db
+      internalID: 547512512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 41
+        width: 17
+        height: 14
+      alignment: 9
+      pivot: {x: 0.1764706, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 517e525c10b2390d87fca5adcd800c90
+      internalID: 1106575235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 41
+        width: 17
+        height: 14
+      alignment: 9
+      pivot: {x: 0.29411766, y: -0.2857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5560232a864b30c68e5019163a040bba
+      internalID: -2122617278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 41
+        width: 14
+        height: 14
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de2cf9e68358168a7ea98aa9abf1df21
+      internalID: -1972843331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 57
+        width: 12
+        height: 15
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.2666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84632050f62437795f6c0c056ca0f6a5
+      internalID: 633039074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96cc4e2d729d5377546a6c6c5d5d6eb5
+      internalID: -1236429648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 57
+        width: 13
+        height: 15
+      alignment: 9
+      pivot: {x: -0.30769232, y: -0.8666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2363c3bb2a04c7544853df4c81729bc
+      internalID: -1471371368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 495
+        y: 114
+        width: 33
+        height: 18
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c370543f2c8ba17a41c212b198480f44
+      internalID: -1374072208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 114
+        width: 33
+        height: 18
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b930f332dcdb0641b5e91b57787254b
+      internalID: 1242973333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 565
+        y: 114
+        width: 32
+        height: 18
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2beab55c8a9184a607cde98a8c828e2d
+      internalID: -1415198733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 93
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: 0.375, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89ac23040a9662666a16f5a384bd29f5
+      internalID: 856864940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 75
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.375, y: -0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd58591e0804fd251e79d2e9b3f53285
+      internalID: -910006712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 93
+        width: 24
+        height: 17
+      alignment: 9
+      pivot: {x: 0.375, y: -0.1764706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc4b72cfebbf3bddc9087ccb9c20777a
+      internalID: -1838211312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b5a12a1d1bdaa40e3425c07d236553a
+      internalID: -783914429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a76a28331ca103b24788113a2eb9ddfe
+      internalID: 1199587501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_walk_2
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24d9223cb51c1c3faf5c622bc6c5ee32
+      internalID: -1612986518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_walk_3
+      rect:
+        serializedVersion: 2
+        x: 227
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: -0.05}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5ebc8329bc22e231235934a5f82aa39
+      internalID: -823929897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 112
+        width: 19
+        height: 20
+      alignment: 9
+      pivot: {x: 0.21052632, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36581281183f97b8454c307afa25984b
+      internalID: 1676179428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 114
+        width: 32
+        height: 18
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf643e2a8b139351afcb73c2ea9f717b
+      internalID: -827359066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 26
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b2f23dcab5443c8fea0f61febd1ebbd
+      internalID: 1553131612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 13
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.75, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1baf7b02da1dcf000275ff2ad603670e
+      internalID: -1075305569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 0
+        width: 25
+        height: 10
+      alignment: 9
+      pivot: {x: -0.04, y: -1.3}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d326a3012d361bd7ef351ac2d4f8a82
+      internalID: -328732408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 13
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: 0, y: -1.0909091}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ecea2df473109a93f12671c364918bb
+      internalID: -238694478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 41
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cbba43e4c05ed18d1adf9ff8a1ae0f51
+      internalID: 199390110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 12
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.64, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 814927ca2a5e4b1f54454d461e7f24c5
+      internalID: -815249394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 1
+        width: 23
+        height: 9
+      alignment: 9
+      pivot: {x: 0.82608694, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 179afdac03dcf4111429e22d217d7917
+      internalID: 2056975207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 1
+        width: 23
+        height: 9
+      alignment: 9
+      pivot: {x: 0.8695652, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ee3f976ee49e311446f23ecb43fb4c7
+      internalID: 1761401911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 765
+        y: 13
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0, y: -0.90909094}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c89a9f63a847f737a1286d7b4b21a4a
+      internalID: -116307068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 0
+        width: 27
+        height: 10
+      alignment: 9
+      pivot: {x: 0.037037037, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61080a1467b8788b97ccfc3bb50a261e
+      internalID: -653147891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 41
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.36, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8aed10bab957163e9719aa2e6bb4074b
+      internalID: -34125262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 75
+        width: 24
+        height: 16
+      alignment: 9
+      pivot: {x: 0.375, y: -0.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2feefd301b31dd3fcd627944dd334782
+      internalID: -40139936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 146
+        width: 15
+        height: 22
+      alignment: 9
+      pivot: {x: -0.13333334, y: -0.22727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aaa99a28125b103d2837b9ca1c40dda5
+      internalID: -594635899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shout_2
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 146
+        width: 13
+        height: 22
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.54545456}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c96a9efb5975515d22ba88caaea14839
+      internalID: 1617098968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 145
+        width: 13
+        height: 23
+      alignment: 9
+      pivot: {x: -0.23076923, y: -0.5217391}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17f8fd7a9cf83333912c42dcb59ffb48
+      internalID: 1402326505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 145
+        width: 15
+        height: 23
+      alignment: 9
+      pivot: {x: -0.13333334, y: -0.2173913}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ceabd98da8d2eb79b82107673cb7a648
+      internalID: 57235772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_idle_0
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47c1e53670e39b530f0d13dbb7411874
+      internalID: -1365176052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_idle_1
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cabc4010e814af1e8266b8b773d89e8
+      internalID: -1496529853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 715a1b62adff80bf32508e474cbb2edc
+      internalID: 1386001112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_ready_0
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 114
+        width: 32
+        height: 18
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eaa58e8739c86bf6b0105c0c8f88546d
+      internalID: -513346525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e16a392a283ed6306870c021f55f8e8c
+      internalID: -836185059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 114
+        width: 32
+        height: 18
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.33333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b123b5b058c574815c037ce6e1c81dd6
+      internalID: 25066868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cba342c9606571ce032b2bbec996134b
+      internalID: -1294878217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 115
+        width: 34
+        height: 17
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47c30c5ccc2df7d17d70ce7940dbd12d
+      internalID: 14690784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_walk_3
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a6aad94369a0a86785e60179fa35885
+      internalID: -226008712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 93
+        width: 29
+        height: 17
+      alignment: 9
+      pivot: {x: 0.41379312, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8d23e66646d29846760601a4bfbf2e8
+      internalID: -390589540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_walk_5
+      rect:
+        serializedVersion: 2
+        x: 439
+        y: 93
+        width: 29
+        height: 17
+      alignment: 9
+      pivot: {x: 0.41379312, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0773da5851bb2a55846ed3f0c7c5c165
+      internalID: -117838178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_die_0
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 93
+        width: 31
+        height: 17
+      alignment: 9
+      pivot: {x: 0.4516129, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f0d9edba0e824f2c6511b6f090292fb
+      internalID: -1272665957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 26
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5833333, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1279cd8df617238c05c84c8b0b1d9fa
+      internalID: 1168007047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 13
+        width: 9
+        height: 11
+      alignment: 9
+      pivot: {x: 1.6666666, y: -0.6363636}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78bfe9beced16d97277ce452b39af26e
+      internalID: 194487062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 114
+        width: 36
+        height: 18
+      alignment: 9
+      pivot: {x: 0.25, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5439fc74179c05bf4b277c3ffb67d53
+      internalID: 779821163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 115
+        width: 36
+        height: 17
+      alignment: 9
+      pivot: {x: 0.2777778, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9917b2e9305467267819c2bebbb50d61
+      internalID: 886412497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 75
+        width: 32
+        height: 16
+      alignment: 9
+      pivot: {x: 0.375, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb584be6ac8b6408d5ac5f83cefe6fad
+      internalID: -1295512054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 26
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06a528a48505f13a150c625c39caae23
+      internalID: -661708665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 0
+        width: 33
+        height: 10
+      alignment: 9
+      pivot: {x: 0.54545456, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61c3230e81e24b102e96315594fadd6a
+      internalID: -512900063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 41
+        width: 15
+        height: 14
+      alignment: 9
+      pivot: {x: -0.53333336, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bc85244e1155c1e1967fb60217321e3
+      internalID: -2054065925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 41
+        width: 17
+        height: 14
+      alignment: 9
+      pivot: {x: -0.47058824, y: -0.78571427}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 219ae9cf65ede118617d8e6829df48f3
+      internalID: -464925263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 57
+        width: 26
+        height: 15
+      alignment: 9
+      pivot: {x: 0.26923078, y: -0.53333336}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30d4351966d2f246102d2e21d1687954
+      internalID: -534765940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 12
+        width: 20
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -0.6666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dd4187338d75eed801205e642acd043
+      internalID: 544773415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 0
+        width: 11
+        height: 10
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 194259e2b933be9ffb5cb81197b0c7bb
+      internalID: 541806473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 0
+        width: 11
+        height: 10
+      alignment: 9
+      pivot: {x: 0.8181818, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 532953b632ee492fbf7e9a779567979d
+      internalID: 1446337495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 76
+        width: 37
+        height: 15
+      alignment: 9
+      pivot: {x: 0.27027026, y: -0.46666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4fd54a4404a62c6e320d7437f85a314
+      internalID: -1315463181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 987
+        y: 58
+        width: 37
+        height: 14
+      alignment: 9
+      pivot: {x: 0.27027026, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b4a91f9b8f2ccc2e6bc2f1e7b20d962
+      internalID: 295595088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 75
+        width: 33
+        height: 16
+      alignment: 9
+      pivot: {x: 0.36363637, y: -0.4375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7a7027ddc2f005f615268f433278c70
+      internalID: 1809451906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 12
+        width: 29
+        height: 12
+      alignment: 9
+      pivot: {x: 0.55172414, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c72ed14545820c6d8c2c4e8aa889f62e
+      internalID: -2038256971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 26
+        width: 29
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6551724, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6fa8f4414338003ac68c5caecdfd3e21
+      internalID: 3683422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 26
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6785714, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d063bc7eb17eec67b39f9af5b8c57ce9
+      internalID: 216697692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 13
+        width: 31
+        height: 11
+      alignment: 9
+      pivot: {x: 0.516129, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d886da9cf3cff69ab803728f70bf19de
+      internalID: 1965831739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 13
+        width: 35
+        height: 11
+      alignment: 9
+      pivot: {x: 0.4, y: -0.8181818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c819ddb08196c871d5a47e3a01d61d9e
+      internalID: 864544319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 42
+        width: 38
+        height: 13
+      alignment: 9
+      pivot: {x: 0.28947368, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8f012e266fe560cb08e4e88474b4138
+      internalID: -888990004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 114
+        width: 38
+        height: 18
+      alignment: 9
+      pivot: {x: 0.2631579, y: -0.3888889}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 241ba0811207265c2a3de4bb58d124ae
+      internalID: 1965426486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.375, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88094a6965eec8fbafbfb78042d31a31
+      internalID: 864308221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_shout_0
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2a68dedcac7b364333bb9dbae004c375
+      internalID: 1445111961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 12
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.16666667, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caaff769d53ccf2d17f02165d59addf8
+      internalID: -245680008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 12
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.37037036, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7dea052dda58cbfd1acc881e1bb81f42
+      internalID: 1818668308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 75
+        width: 30
+        height: 16
+      alignment: 9
+      pivot: {x: 0.4, y: -0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f88d1ed5e90f0f9ffc7ea5b1455b2e2
+      internalID: -1026944996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 26
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a107093ef6c78717844ec6e82c7c9c7b
+      internalID: -1126673456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 26
+        width: 32
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4375, y: -0.53846157}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04f66ed7ba18a6cb0326ee729cb2e6e2
+      internalID: 911647382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 41
+        width: 31
+        height: 14
+      alignment: 9
+      pivot: {x: 0.41935483, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d57f01df35131a23774120864c8191fa
+      internalID: 372983967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 12
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.08, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: caa1fd01ba643afec203ec452ed0ef3f
+      internalID: -1873219085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 26
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.08, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7cf443e6bc725ace5e895f50ec43de7b
+      internalID: 1820030015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 12
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.08, y: -0.9166667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34ea18afa080b0f00e177692af1f8cd8
+      internalID: 1096672618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 26
+        width: 31
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48387095, y: -0.30769232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0662352a1c7f3bac51412112939e953
+      internalID: 890192558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 12
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.12, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ca31cfdb1f1f76c1f43590e3b16137c
+      internalID: -1150366836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 41
+        width: 35
+        height: 14
+      alignment: 9
+      pivot: {x: 0.25714287, y: -0.9285714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b7e391c231b4d6e8cc91bc508c2e576
+      internalID: -822536405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 27
+        width: 41
+        height: 12
+      alignment: 9
+      pivot: {x: 0.36585367, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 395f87dfb159c451618df49428653df1
+      internalID: -2032408076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 42
+        width: 39
+        height: 13
+      alignment: 9
+      pivot: {x: 0.3846154, y: -0.84615386}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73a24f5162ec84867e00cddeee388a10
+      internalID: 195719367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 41
+        width: 34
+        height: 14
+      alignment: 9
+      pivot: {x: 0.4117647, y: -0.5714286}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcb6bd958e681f37fbcee8b8661ee580
+      internalID: -1870258586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 41
+        width: 25
+        height: 14
+      alignment: 9
+      pivot: {x: 0.16, y: -0.42857143}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b90b47c60bac9d727c6252d8b6f0b179
+      internalID: 1275064892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 57
+        width: 33
+        height: 15
+      alignment: 9
+      pivot: {x: 0.24242425, y: -0.73333335}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cecdc0914df6a3525ac033daab8796a9
+      internalID: 2062165670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 58
+        width: 38
+        height: 14
+      alignment: 9
+      pivot: {x: 0.34210527, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbcf85417c3cc8f6dc2501de1fe9d012
+      internalID: -1960984908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 58
+        width: 39
+        height: 14
+      alignment: 9
+      pivot: {x: 0.35897437, y: -0.85714287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9620402e9aa6a3b02ccc356bbde565ad
+      internalID: 66934433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 13
+        width: 45
+        height: 11
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 365efbaa2264cad64ac6f10f760ff4d2
+      internalID: -1777479394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 26
+        width: 38
+        height: 13
+      alignment: 9
+      pivot: {x: 0.39473686, y: -0.6923077}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ad9d0689e9cce90525e21f5fd2c3f36
+      internalID: 132997731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_idle_0
+      rect:
+        serializedVersion: 2
+        x: 988
+        y: 115
+        width: 33
+        height: 17
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93f51bdbdf90d6234ca17c8a7e32f169
+      internalID: 139801392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_idle_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 93
+        width: 33
+        height: 17
+      alignment: 9
+      pivot: {x: 0.42424244, y: -0.4117647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1e76691ceac2f21a0eaa842a0cac79c
+      internalID: -178670986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_idle_2
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.40625, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 121d3d93b6dcee6c99fe219ea23f3a73
+      internalID: 2033826611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_ready_0
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 93
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.3529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b6c435fba92f66859b9da4c20815d57
+      internalID: 1123671112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_ready_1
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 75
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcd5536c55dc1d4ad79452c5f1efa9e2
+      internalID: -1000811520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 93
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54c8b974a24204d0febbd431392ce492
+      internalID: -528247757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cc70f2167646f6cdce522f036f3f561
+      internalID: 1498583354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 93
+        width: 15
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27ff93ba2b50aa843066365641f1eec8
+      internalID: 1935859442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_walk_2
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 93
+        width: 15
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 56b7049eb742b8de4b29a2ebe14a4010
+      internalID: 454822269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_walk_3
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.29411766}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b5bf92d8cc8b0d1aa49b1557111b013
+      internalID: 575217913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 93
+        width: 16
+        height: 17
+      alignment: 9
+      pivot: {x: 0, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6cd5f0ee9edd8833709df80de1dfd94
+      internalID: -946280198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_die_0
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 93
+        width: 32
+        height: 17
+      alignment: 9
+      pivot: {x: 0.46875, y: -0.23529412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d36f30442405580bf92a868f05b378c9
+      internalID: -423823830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_attack_0
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 93
+        width: 14
+        height: 17
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.47058824}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcfd4986d9b9f83008f83038e241d245
+      internalID: -226934203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 977
+        y: 93
+        width: 13
+        height: 17
+      alignment: 9
+      pivot: {x: -0.46153846, y: -0.7647059}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bfdd8ec3e62092f83a72e4139b42c59c
+      internalID: 1873352122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_attack_2
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 12
+        width: 20
+        height: 12
+      alignment: 9
+      pivot: {x: -0.15, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eef912e75536dd5fcc7f67ca2e75516a
+      internalID: -1147420292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_attack_3
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 12
+        width: 20
+        height: 12
+      alignment: 9
+      pivot: {x: -0.05, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ebcf06a4f956152a7f236f6731fe9c2
+      internalID: 907077374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 340
+        y: 75
+        width: 17
+        height: 16
+      alignment: 9
+      pivot: {x: 0, y: -0.375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43ae751260b13b63cad8f25922a8622c
+      internalID: 1541515422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_shout_0
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 75
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.3125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9783e914c4cf23550565ef6963427fab
+      internalID: 515470833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_shout_1
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 57
+        width: 14
+        height: 15
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.8}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97d8ffffd08a863a572f3c002c9a7e0c
+      internalID: 967379297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_shout_2
+      rect:
+        serializedVersion: 2
+        x: 625
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3babdb107ddd96504e7b6953a0fe500
+      internalID: 378634118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_shout_3
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 75
+        width: 12
+        height: 16
+      alignment: 9
+      pivot: {x: -0.33333334, y: -1.1875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14674a0f2e2a8afc8155c5684b6b6951
+      internalID: 546740082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: greywatch_gloves_staff_shout_4
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 75
+        width: 14
+        height: 16
+      alignment: 9
+      pivot: {x: -0.21428572, y: -0.75}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c98e41401e00923c821a2a074076dd6
+      internalID: -192458267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 058e823812ef4f472af7ac1525d37607
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      greywatch_gloves_bow_attack_0: -1150366836
+      greywatch_gloves_bow_attack_1: -822536405
+      greywatch_gloves_bow_attack_2: -2032408076
+      greywatch_gloves_bow_attack_3: 195719367
+      greywatch_gloves_bow_attack_4: -1870258586
+      greywatch_gloves_bow_die_0: 890192558
+      greywatch_gloves_bow_idle_0: -1126673456
+      greywatch_gloves_bow_idle_1: 911647382
+      greywatch_gloves_bow_idle_2: 372983967
+      greywatch_gloves_bow_power_shot_0: 1275064892
+      greywatch_gloves_bow_power_shot_1: 2062165670
+      greywatch_gloves_bow_power_shot_2: -1960984908
+      greywatch_gloves_bow_power_shot_3: 66934433
+      greywatch_gloves_bow_power_shot_4: -1777479394
+      greywatch_gloves_bow_power_shot_5: 132997731
+      greywatch_gloves_bow_ready_0: -1873219085
+      greywatch_gloves_bow_ready_1: 1820030015
+      greywatch_gloves_bow_ready_2: 1096672618
+      greywatch_gloves_dual_attack_0: -316472022
+      greywatch_gloves_dual_attack_1: -1711760912
+      greywatch_gloves_dual_attack_2: -846510858
+      greywatch_gloves_dual_attack_3: 625329298
+      greywatch_gloves_dual_attack_4: -1433094926
+      greywatch_gloves_dual_attack_5: 484959483
+      greywatch_gloves_dual_attack_6: 710030668
+      greywatch_gloves_dual_block_0: 870197240
+      greywatch_gloves_dual_block_1: 1138112359
+      greywatch_gloves_dual_block_2: -2104832476
+      greywatch_gloves_dual_block_3: -711347367
+      greywatch_gloves_dual_block_4: 2091135659
+      greywatch_gloves_dual_die_0: -1599059992
+      greywatch_gloves_dual_double_0: -1804080897
+      greywatch_gloves_dual_double_1: 1136923120
+      greywatch_gloves_dual_double_2: -196692636
+      greywatch_gloves_dual_double_3: -1953216883
+      greywatch_gloves_dual_double_4: -1408638542
+      greywatch_gloves_dual_double_5: 1603851331
+      greywatch_gloves_dual_double_6: -2026259737
+      greywatch_gloves_dual_double_7: -1892149986
+      greywatch_gloves_dual_heavy_0: 2141837318
+      greywatch_gloves_dual_heavy_1: -1584550714
+      greywatch_gloves_dual_heavy_2: -1692788713
+      greywatch_gloves_dual_heavy_3: 94586625
+      greywatch_gloves_dual_heavy_4: -1104447874
+      greywatch_gloves_dual_heavy_5: -1496677151
+      greywatch_gloves_dual_idle_0: -597678686
+      greywatch_gloves_dual_idle_1: -200854510
+      greywatch_gloves_dual_idle_2: 568284705
+      greywatch_gloves_dual_ready_0: 865289322
+      greywatch_gloves_dual_ready_1: -291479010
+      greywatch_gloves_dual_ready_2: 1483281570
+      greywatch_gloves_dual_shout_0: -1148910296
+      greywatch_gloves_dual_shout_1: -2031896445
+      greywatch_gloves_dual_shout_2: 723499948
+      greywatch_gloves_dual_shout_3: 2142192381
+      greywatch_gloves_dual_shout_4: -299965564
+      greywatch_gloves_dual_spin_0: -1634509049
+      greywatch_gloves_dual_spin_1: -572564728
+      greywatch_gloves_dual_spin_2: -1361178113
+      greywatch_gloves_dual_spin_3: 1436683151
+      greywatch_gloves_dual_spin_4: -1321215155
+      greywatch_gloves_dual_spin_5: -594150009
+      greywatch_gloves_dual_spin_6: 1506827987
+      greywatch_gloves_dual_walk_0: -1905450315
+      greywatch_gloves_dual_walk_1: 2030286669
+      greywatch_gloves_dual_walk_4: -331912938
+      greywatch_gloves_dual_walk_5: 1030894045
+      greywatch_gloves_one_handed_attack_0: -1556069502
+      greywatch_gloves_one_handed_attack_1: 1880330129
+      greywatch_gloves_one_handed_attack_2: -1465975837
+      greywatch_gloves_one_handed_attack_3: -1717579502
+      greywatch_gloves_one_handed_attack_4: 2000394955
+      greywatch_gloves_one_handed_block_0: 693999660
+      greywatch_gloves_one_handed_block_1: 720525481
+      greywatch_gloves_one_handed_block_2: -1036887227
+      greywatch_gloves_one_handed_cast_0: 43402631
+      greywatch_gloves_one_handed_cast_1: 927408682
+      greywatch_gloves_one_handed_cast_10: 278052010
+      greywatch_gloves_one_handed_cast_11: 154634418
+      greywatch_gloves_one_handed_cast_12: 1270991075
+      greywatch_gloves_one_handed_cast_13: 757823037
+      greywatch_gloves_one_handed_cast_14: -1753666141
+      greywatch_gloves_one_handed_cast_15: -424900260
+      greywatch_gloves_one_handed_cast_16: -106143946
+      greywatch_gloves_one_handed_cast_17: 1742720532
+      greywatch_gloves_one_handed_cast_18: -989328466
+      greywatch_gloves_one_handed_cast_19: 1382983046
+      greywatch_gloves_one_handed_cast_2: -1332576804
+      greywatch_gloves_one_handed_cast_20: 1548542538
+      greywatch_gloves_one_handed_cast_21: 395823734
+      greywatch_gloves_one_handed_cast_22: -1501563338
+      greywatch_gloves_one_handed_cast_23: 771999786
+      greywatch_gloves_one_handed_cast_24: 876237261
+      greywatch_gloves_one_handed_cast_25: 2137538236
+      greywatch_gloves_one_handed_cast_26: -2016734923
+      greywatch_gloves_one_handed_cast_3: 721246872
+      greywatch_gloves_one_handed_cast_4: 986075855
+      greywatch_gloves_one_handed_cast_5: -1850259958
+      greywatch_gloves_one_handed_cast_6: 769225995
+      greywatch_gloves_one_handed_cast_7: 1587895085
+      greywatch_gloves_one_handed_cast_8: 1737070812
+      greywatch_gloves_one_handed_cast_9: 575308157
+      greywatch_gloves_one_handed_die_0: -1541569974
+      greywatch_gloves_one_handed_die_1: 508295664
+      greywatch_gloves_one_handed_die_2: 84399534
+      greywatch_gloves_one_handed_die_3: -28415319
+      greywatch_gloves_one_handed_double_4: -1026495349
+      greywatch_gloves_one_handed_double_5: 899264765
+      greywatch_gloves_one_handed_double_6: 1251229447
+      greywatch_gloves_one_handed_double_7: -1145471838
+      greywatch_gloves_one_handed_heavy_0: 1617923300
+      greywatch_gloves_one_handed_heavy_1: -943400054
+      greywatch_gloves_one_handed_heavy_2: -1495075547
+      greywatch_gloves_one_handed_heavy_3: 193696943
+      greywatch_gloves_one_handed_heavy_4: 388478988
+      greywatch_gloves_one_handed_heavy_5: 1596920453
+      greywatch_gloves_one_handed_idle_0: 1320557427
+      greywatch_gloves_one_handed_idle_1: 185348812
+      greywatch_gloves_one_handed_idle_2: 126315706
+      greywatch_gloves_one_handed_ready_0: 1231710271
+      greywatch_gloves_one_handed_ready_1: -1443212
+      greywatch_gloves_one_handed_ready_2: -584725591
+      greywatch_gloves_one_handed_shout_0: -212696947
+      greywatch_gloves_one_handed_shout_1: 864563092
+      greywatch_gloves_one_handed_shout_2: 341613021
+      greywatch_gloves_one_handed_shout_3: -1143609981
+      greywatch_gloves_one_handed_shout_4: -1392652986
+      greywatch_gloves_one_handed_spin_0: -828520133
+      greywatch_gloves_one_handed_spin_1: 2061509728
+      greywatch_gloves_one_handed_spin_2: -1692066064
+      greywatch_gloves_one_handed_spin_3: -97135773
+      greywatch_gloves_one_handed_spin_4: -963647070
+      greywatch_gloves_one_handed_spin_5: -1299454645
+      greywatch_gloves_one_handed_spin_6: -1848845380
+      greywatch_gloves_one_handed_sweep_0: 1572615059
+      greywatch_gloves_one_handed_sweep_1: -23389761
+      greywatch_gloves_one_handed_sweep_2: 959955042
+      greywatch_gloves_one_handed_sweep_3: -146866525
+      greywatch_gloves_one_handed_sweep_4: 1201118269
+      greywatch_gloves_one_handed_sweep_5: -752165395
+      greywatch_gloves_one_handed_sweep_6: 978656492
+      greywatch_gloves_one_handed_sweep_7: -1486624374
+      greywatch_gloves_one_handed_walk_0: 1109885214
+      greywatch_gloves_one_handed_walk_1: -2086664907
+      greywatch_gloves_one_handed_walk_3: -741784178
+      greywatch_gloves_one_handed_walk_4: 1020010747
+      greywatch_gloves_one_handed_walk_5: -1167520283
+      greywatch_gloves_spear_attack_0: 1553131612
+      greywatch_gloves_spear_attack_1: -1075305569
+      greywatch_gloves_spear_attack_2: -328732408
+      greywatch_gloves_spear_attack_3: -238694478
+      greywatch_gloves_spear_attack_4: 199390110
+      greywatch_gloves_spear_die_0: -827359066
+      greywatch_gloves_spear_idle_0: -1374072208
+      greywatch_gloves_spear_idle_1: 1242973333
+      greywatch_gloves_spear_idle_2: -1415198733
+      greywatch_gloves_spear_ready_0: 856864940
+      greywatch_gloves_spear_ready_1: -910006712
+      greywatch_gloves_spear_ready_2: -1838211312
+      greywatch_gloves_spear_shield_attack_0: 1168007047
+      greywatch_gloves_spear_shield_attack_1: 194487062
+      greywatch_gloves_spear_shield_attack_2: 779821163
+      greywatch_gloves_spear_shield_attack_3: 886412497
+      greywatch_gloves_spear_shield_attack_4: -1295512054
+      greywatch_gloves_spear_shield_bash_0: -661708665
+      greywatch_gloves_spear_shield_bash_1: -512900063
+      greywatch_gloves_spear_shield_bash_2: -2054065925
+      greywatch_gloves_spear_shield_bash_3: -464925263
+      greywatch_gloves_spear_shield_bash_4: -534765940
+      greywatch_gloves_spear_shield_block_0: -245680008
+      greywatch_gloves_spear_shield_block_1: 1818668308
+      greywatch_gloves_spear_shield_block_2: -1026944996
+      greywatch_gloves_spear_shield_die_0: -1272665957
+      greywatch_gloves_spear_shield_idle_0: -1365176052
+      greywatch_gloves_spear_shield_idle_1: -1496529853
+      greywatch_gloves_spear_shield_idle_2: 1386001112
+      greywatch_gloves_spear_shield_ready_0: -513346525
+      greywatch_gloves_spear_shield_ready_1: -836185059
+      greywatch_gloves_spear_shield_ready_2: 25066868
+      greywatch_gloves_spear_shield_shout_0: 1445111961
+      greywatch_gloves_spear_shield_sweep_0: -2038256971
+      greywatch_gloves_spear_shield_sweep_1: 3683422
+      greywatch_gloves_spear_shield_sweep_2: 216697692
+      greywatch_gloves_spear_shield_sweep_3: 1965831739
+      greywatch_gloves_spear_shield_sweep_4: 864544319
+      greywatch_gloves_spear_shield_sweep_5: -888990004
+      greywatch_gloves_spear_shield_sweep_6: 1965426486
+      greywatch_gloves_spear_shield_sweep_7: 864308221
+      greywatch_gloves_spear_shield_thrust_0: 544773415
+      greywatch_gloves_spear_shield_thrust_1: 541806473
+      greywatch_gloves_spear_shield_thrust_2: 1446337495
+      greywatch_gloves_spear_shield_thrust_3: -1315463181
+      greywatch_gloves_spear_shield_thrust_4: 295595088
+      greywatch_gloves_spear_shield_thrust_5: 1809451906
+      greywatch_gloves_spear_shield_walk_0: -1294878217
+      greywatch_gloves_spear_shield_walk_1: 14690784
+      greywatch_gloves_spear_shield_walk_3: -226008712
+      greywatch_gloves_spear_shield_walk_4: -390589540
+      greywatch_gloves_spear_shield_walk_5: -117838178
+      greywatch_gloves_spear_shout_0: -40139936
+      greywatch_gloves_spear_shout_1: -594635899
+      greywatch_gloves_spear_shout_2: 1617098968
+      greywatch_gloves_spear_shout_3: 1402326505
+      greywatch_gloves_spear_shout_4: 57235772
+      greywatch_gloves_spear_thrust_0: -815249394
+      greywatch_gloves_spear_thrust_1: 2056975207
+      greywatch_gloves_spear_thrust_2: 1761401911
+      greywatch_gloves_spear_thrust_3: -116307068
+      greywatch_gloves_spear_thrust_4: -653147891
+      greywatch_gloves_spear_thrust_5: -34125262
+      greywatch_gloves_spear_walk_0: -783914429
+      greywatch_gloves_spear_walk_1: 1199587501
+      greywatch_gloves_spear_walk_2: -1612986518
+      greywatch_gloves_spear_walk_3: -823929897
+      greywatch_gloves_spear_walk_4: 1676179428
+      greywatch_gloves_staff_attack_0: -226934203
+      greywatch_gloves_staff_attack_1: 1873352122
+      greywatch_gloves_staff_attack_2: -1147420292
+      greywatch_gloves_staff_attack_3: 907077374
+      greywatch_gloves_staff_attack_4: 1541515422
+      greywatch_gloves_staff_die_0: -423823830
+      greywatch_gloves_staff_idle_0: 139801392
+      greywatch_gloves_staff_idle_1: -178670986
+      greywatch_gloves_staff_idle_2: 2033826611
+      greywatch_gloves_staff_ready_0: 1123671112
+      greywatch_gloves_staff_ready_1: -1000811520
+      greywatch_gloves_staff_ready_2: -528247757
+      greywatch_gloves_staff_shout_0: 515470833
+      greywatch_gloves_staff_shout_1: 967379297
+      greywatch_gloves_staff_shout_2: 378634118
+      greywatch_gloves_staff_shout_3: 546740082
+      greywatch_gloves_staff_shout_4: -192458267
+      greywatch_gloves_staff_walk_0: 1498583354
+      greywatch_gloves_staff_walk_1: 1935859442
+      greywatch_gloves_staff_walk_2: 454822269
+      greywatch_gloves_staff_walk_3: 575217913
+      greywatch_gloves_staff_walk_4: -946280198
+      greywatch_gloves_two_handed_attack_0: -1635786698
+      greywatch_gloves_two_handed_attack_1: -2092833169
+      greywatch_gloves_two_handed_attack_2: 231323630
+      greywatch_gloves_two_handed_attack_3: -1472908616
+      greywatch_gloves_two_handed_attack_4: 827999309
+      greywatch_gloves_two_handed_cast_0: -1761578535
+      greywatch_gloves_two_handed_cast_1: 1294683128
+      greywatch_gloves_two_handed_cast_10: 872890606
+      greywatch_gloves_two_handed_cast_11: -654496950
+      greywatch_gloves_two_handed_cast_12: -1487533838
+      greywatch_gloves_two_handed_cast_13: 230556086
+      greywatch_gloves_two_handed_cast_14: -791704504
+      greywatch_gloves_two_handed_cast_15: 189912379
+      greywatch_gloves_two_handed_cast_16: 2046851597
+      greywatch_gloves_two_handed_cast_17: -1432281553
+      greywatch_gloves_two_handed_cast_18: 118124567
+      greywatch_gloves_two_handed_cast_19: 1813932542
+      greywatch_gloves_two_handed_cast_2: 175172934
+      greywatch_gloves_two_handed_cast_20: -1033979372
+      greywatch_gloves_two_handed_cast_21: 1915016297
+      greywatch_gloves_two_handed_cast_22: 1067352423
+      greywatch_gloves_two_handed_cast_23: -553014127
+      greywatch_gloves_two_handed_cast_24: 1740644352
+      greywatch_gloves_two_handed_cast_25: 895088888
+      greywatch_gloves_two_handed_cast_26: 170096039
+      greywatch_gloves_two_handed_cast_27: -290163538
+      greywatch_gloves_two_handed_cast_3: -1744393374
+      greywatch_gloves_two_handed_cast_4: -1011570688
+      greywatch_gloves_two_handed_cast_5: -1283007600
+      greywatch_gloves_two_handed_cast_6: 265977629
+      greywatch_gloves_two_handed_cast_7: 1012622207
+      greywatch_gloves_two_handed_cast_8: -1867183479
+      greywatch_gloves_two_handed_cast_9: 6401815
+      greywatch_gloves_two_handed_die_0: 493915764
+      greywatch_gloves_two_handed_double_0: 269177509
+      greywatch_gloves_two_handed_double_1: 159897415
+      greywatch_gloves_two_handed_double_10: 587487198
+      greywatch_gloves_two_handed_double_11: 301806073
+      greywatch_gloves_two_handed_double_12: 547512512
+      greywatch_gloves_two_handed_double_13: 1106575235
+      greywatch_gloves_two_handed_double_2: 271632596
+      greywatch_gloves_two_handed_double_3: -1384214442
+      greywatch_gloves_two_handed_double_4: 896387676
+      greywatch_gloves_two_handed_double_5: 484739154
+      greywatch_gloves_two_handed_double_6: -265855852
+      greywatch_gloves_two_handed_double_7: -997822057
+      greywatch_gloves_two_handed_double_8: 718137695
+      greywatch_gloves_two_handed_double_9: 1832967198
+      greywatch_gloves_two_handed_heavy_0: -618470951
+      greywatch_gloves_two_handed_heavy_1: -1564650195
+      greywatch_gloves_two_handed_heavy_2: 562028614
+      greywatch_gloves_two_handed_heavy_3: 1094770571
+      greywatch_gloves_two_handed_heavy_4: 360489848
+      greywatch_gloves_two_handed_heavy_5: 782856400
+      greywatch_gloves_two_handed_heavy_6: 1383686259
+      greywatch_gloves_two_handed_idle_0: -458455373
+      greywatch_gloves_two_handed_idle_1: 290227807
+      greywatch_gloves_two_handed_idle_2: 1603868062
+      greywatch_gloves_two_handed_ready_0: 1309888486
+      greywatch_gloves_two_handed_ready_1: -831464458
+      greywatch_gloves_two_handed_ready_2: 117249065
+      greywatch_gloves_two_handed_shout_0: -2122617278
+      greywatch_gloves_two_handed_shout_1: -1972843331
+      greywatch_gloves_two_handed_shout_2: 633039074
+      greywatch_gloves_two_handed_shout_3: -1236429648
+      greywatch_gloves_two_handed_shout_4: -1471371368
+      greywatch_gloves_two_handed_spin_0: 542806725
+      greywatch_gloves_two_handed_spin_1: -1446103685
+      greywatch_gloves_two_handed_spin_2: 1665843484
+      greywatch_gloves_two_handed_spin_3: -450665385
+      greywatch_gloves_two_handed_spin_4: 715809697
+      greywatch_gloves_two_handed_spin_5: -1564515065
+      greywatch_gloves_two_handed_spin_6: -2077530895
+      greywatch_gloves_two_handed_sweep_0: -1477662863
+      greywatch_gloves_two_handed_sweep_1: -1199179275
+      greywatch_gloves_two_handed_sweep_2: -258161227
+      greywatch_gloves_two_handed_sweep_3: -1190470627
+      greywatch_gloves_two_handed_sweep_4: -1210757749
+      greywatch_gloves_two_handed_sweep_5: -1631926341
+      greywatch_gloves_two_handed_sweep_6: 1073832271
+      greywatch_gloves_two_handed_sweep_7: -1204406033
+      greywatch_gloves_two_handed_walk_0: 1252465676
+      greywatch_gloves_two_handed_walk_1: 248041157
+      greywatch_gloves_two_handed_walk_2: 1293341956
+      greywatch_gloves_two_handed_walk_3: 1903013612
+      greywatch_gloves_two_handed_walk_4: -829037897
+      greywatch_gloves_two_handed_walk_5: -1166031923
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

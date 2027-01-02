@@ -26,6 +26,8 @@ namespace Pit.Tests.Content
         private const float Step = 1f / 255f;
 
         private readonly string[] _sheets = { "water_feet", "water_ring", "water_feet_small", "water_ring_small", "water_feet_wide", "water_ring_wide", "water_splash", "water_splash_small" };
+        // How many rows of a cloak's hem may lie over the water.
+        private readonly Dictionary<string, int> _hemRows = new Dictionary<string, int> { ["cloth_cloak"] = 1, ["militia_cloak"] = 2, ["greywatch_cloak"] = 2 };
         private readonly Dictionary<string, Texture2D> _pictures = new Dictionary<string, Texture2D>();
         private readonly Dictionary<Sprite, HashSet<Vector2Int>> _pixels = new Dictionary<Sprite, HashSet<Vector2Int>>();
         private float _artPixelsPerUnit;
@@ -94,7 +96,7 @@ namespace Pit.Tests.Content
         /// of the parry of two swords: all of it that is lower than the water comes is under its patch, whose streaks also reach
         /// below its soles; and the water leaves two thirds of it dry. Only in a swing and in that parry do the tips of the
         /// widest stances, one to three pixels, come out at the patch's sides,
-        /// and a pixel of the cloth cloak's hem in two steps of its walk. Beside the patch of the rats, of the rat
+        /// and of a cloak's hem in two steps of its walk a pixel, or three of the longer cloaks, which come a row lower. Beside the patch of the rats, of the rat
         /// king, of the boars and of the bandits a club, a bow, a muzzle or a tail may hang low over the water: they don't come down to the soles' two rows, as a foot
         /// there would (the far paws, which stand higher on the screen, are checked part by part in art/tests/test_water.py).
         /// The viper has no feet: it lies in the water, and a rat's patch hides the middle of it, so only what is farther aside than the patch stays dry.
@@ -146,8 +148,13 @@ namespace Pit.Tests.Content
                     return IsBeside(pixel) && !body.Contains(new Vector2Int(pixel.x, lowest)) && !body.Contains(new Vector2Int(pixel.x, lowest + 1));
                 }
 
-                // Blown back, at the water's edge.
-                bool IsHem(Sprite sprite, Vector2Int pixel) => sprite.name.StartsWith("cloth_cloak_") && pixel == new Vector2Int(-15, depth - 1);
+                // Blown back, at the water's edge: a corner right behind the patch, a pixel narrower in each row down.
+                bool IsHem(Sprite sprite, Vector2Int pixel)
+                {
+                    int rows = _hemRows.SingleOrDefault(hem => sprite.name.StartsWith(hem.Key + "_")).Value;
+                    int row = depth - pixel.y;
+                    return row <= rows && pixel.x <= -15 && pixel.x >= -15 - (rows - row);
+                }
             }
         }
 

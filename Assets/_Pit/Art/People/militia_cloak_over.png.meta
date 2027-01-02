@@ -1,0 +1,7193 @@
+fileFormatVersion: 2
+guid: d1a068e713efb544555b9ab16eb037ae
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01e2adc0108e545f60d3298c1547cec4
+      internalID: 1804671399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d1ed5a51b6e7e79cd1e26bd8ebe0585
+      internalID: 1714971246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4f1c2ac76535044f06650073a044d7e
+      internalID: 994041752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eec671f9f6501cb4c04a7b879ffb97bc
+      internalID: -516970319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a29955c75937fff837c69d403540364c
+      internalID: -1629655949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b26b37738fdd10bce5648f87134d5cd1
+      internalID: -306392227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0e87b98163fcc4f8626c6a49c6eebfd
+      internalID: -514406190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e448dbd54edb9fa3ac348d019aeecab
+      internalID: -78971760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9064fd1b0ac55ae5f5f3d75bd8aeb07b
+      internalID: -918221549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a245d02ecf52e3bdd8f075108b482f1
+      internalID: -1336283650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_die_1
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 124
+        width: 21
+        height: 20
+      alignment: 9
+      pivot: {x: 0.3809524, y: -0.6}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc9212cd5dea1d6cff0807e11c06262b
+      internalID: -289699267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_die_2
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 118
+        width: 12
+        height: 26
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5615d6e2152bfcd01b22f4bbb815b1bc
+      internalID: 293023912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_die_3
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 118
+        width: 10
+        height: 26
+      alignment: 9
+      pivot: {x: 0.5, y: 0.07692308}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cc04260ef8b0b9129361ba7078cfe67
+      internalID: -1371456097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 730
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3fc0273bd0db531f56de6e8b8f3b2ac
+      internalID: 1526305686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83630fdf18766764702371eeef6fec28
+      internalID: -1344350753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f56e6cbc1eb8effeb9bac0c8300f1d14
+      internalID: 1968428744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7aa414ed7541e6bee8acb4a64e0e9435
+      internalID: -1665280307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ab555800c5e92fac46a300686d625e2
+      internalID: 1168076846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d59a822c17e99eb5af0edfc0a7be23d6
+      internalID: 1654904362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c571b3e63b74955c5d4e2c1c2a7dfe3b
+      internalID: -816963988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc284bf2d26a48d7cf288b28e312f143
+      internalID: 1539099031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57cdc3c153f01831875afde64653ae01
+      internalID: -750589025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8772543e6f5483eab2522987240facb4
+      internalID: 1108691159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04662aa571157e68fc706e34862b3160
+      internalID: 320816315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b81b2cb291199add8b808a9a26bd74b
+      internalID: -1397925504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.56, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 618b5871a4e0ca9250a0335927d9c6cf
+      internalID: 1919325369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e20742a056a83682f3d4934e60cb01f
+      internalID: -388888636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65906a265015b89dc265fe6ce12cb106
+      internalID: -674399804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a9c8fabe21b1ef894da9ebc2f1f2f4c
+      internalID: 436203912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a36aec43cb4a138cb6c0f589424c152a
+      internalID: 1822298386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b35e274ab834dc304d05c9b4ab7de634
+      internalID: -1868941953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c744766d451b3505c2495f2bff4e6e1
+      internalID: 2102619248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad3ba8838ab1b81d75518a74c28b43e9
+      internalID: 327638372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12576a4425f5f7438c43ef14cba16619
+      internalID: -1830864138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9f346b50cbaf233b82162309efff5fea
+      internalID: -144827088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd3a84e51999ecf6da71ce8083d26147
+      internalID: -58133233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 339853a035fb6ea5aa795deca8f43772
+      internalID: -1223525843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61010a5bc85b2a4fc5772ec3f744fe43
+      internalID: -87136514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 14
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86691ce563a366cb45c05fc5cd90383a
+      internalID: 1127579538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 14
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd8ce0ff42b6efd314bd66b7805e359a
+      internalID: 279196872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 14
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 312d73f2b111cefe3928207c64dafbcc
+      internalID: -123033202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 131
+        width: 28
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b29d33d55dd79f824365c2f0944d2b91
+      internalID: 122317523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.36, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08c37513c780495b90f6feb26e60c359
+      internalID: -725332196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 426ef84d53e2d8a26626eed506c89fa9
+      internalID: 215791740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf5931555d902c50f05b43db3bc0c99b
+      internalID: -479560405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 83
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.59090906, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b27e51b667c67ca70193bf224c3976af
+      internalID: -2047123190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 14
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6666667, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddf85875878b7b6b2a5892b11572f0d8
+      internalID: 2021922198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 0
+        width: 20
+        height: 11
+      alignment: 9
+      pivot: {x: 0.7, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44ca88d98365d5fa9b7cba117245e3f3
+      internalID: -116563878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 83
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5714286, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd893706c1520bfcd6304f2f6128fdec
+      internalID: 2118392266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 13
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88257920b29937f43942d1e61b94fe61
+      internalID: -1307804910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd938abcbbdf601464a29c4a3983b326
+      internalID: 341693432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46c844bc219d71ce2b3ba70eabe5b094
+      internalID: -1623656534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4587d2185b43cf71ac44822d79260b91
+      internalID: -312636101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 1
+        width: 25
+        height: 10
+      alignment: 9
+      pivot: {x: 0.56, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bce9829bc84ff806d103746d7b38bf5
+      internalID: 529019155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 83
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a807193dc11b3ca9e8052158aea4ec0
+      internalID: 1950967827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 114
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad669c8e4f0533448d472f1a1aacdcb9
+      internalID: 1017716461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 113
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a0464f9c85f0e8eea1ec3f531e50896
+      internalID: -1627473140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34b3f756c2281659416f545a05b3b098
+      internalID: 1628502923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c165ea1ade03b4fe1619fd348c1bcd44
+      internalID: -245122776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f74d51996f6169bd0fe2cb4c02133b2b
+      internalID: 103196251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4eb1082ba55ab64eca3c2d271fd10a6
+      internalID: 695211554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5714286, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f49257f87c5d2fa4997eea2969a3bb9
+      internalID: 471258341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 904
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5925926, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ddffb9cc5dcb8daa32d2f372a1885d55
+      internalID: -742648961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c9b1ab2b0525c165037a156def18a9d
+      internalID: -1748646858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 15b14c5d675868f068b7e3b18526afb2
+      internalID: 1483621261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c93dd9918e19cc09b4673bab656d8593
+      internalID: 1966900581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.48, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 354985309d2fe1ed73994a3577e2b368
+      internalID: 1140119247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4074074, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8caacfc79091583c2a8522c66df90d10
+      internalID: -2006366685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 84
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce02e930b0c202f1c07308fa5397cde6
+      internalID: 541523732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7a21a94c40406f40fdcc37c636fb9202
+      internalID: -1236124936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39711ccf92d672dbc7e820f3aba83185
+      internalID: -269590194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc12fb8a9233bdc810af7ad2dcd5348d
+      internalID: -581049459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1d80eaf5c009e0cc2b2e7249da5728b6
+      internalID: -1131423571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13d011db3501e936ac5b2e6848ea7b64
+      internalID: -2109347771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adad4ceaff68588d5dc95f96340c91b5
+      internalID: -994060766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_block_0
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a0524d7755e5617c51a6b605d4698bd
+      internalID: -1594930570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_block_1
+      rect:
+        serializedVersion: 2
+        x: 629
+        y: 14
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5925926, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 806ae62985d240ab08d2789d8c463f3e
+      internalID: -1769896188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_one_handed_block_2
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 118ee24f37b6714f80bce3d3a03cd247
+      internalID: -1966759749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_idle_0
+      rect:
+        serializedVersion: 2
+        x: 588
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d06ec8d1342e8f86c646777ec4eb8555
+      internalID: -1964110029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_idle_1
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8567a978ecb4485e23fdca9373c92de
+      internalID: 51575783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_idle_2
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50232b6ad853ec8558c5ea6625954f44
+      internalID: 1461709642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_ready_0
+      rect:
+        serializedVersion: 2
+        x: 919
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d80c901f08b9dfe60373af3c078e2f47
+      internalID: -597212838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_ready_1
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44cc78fe39b0eccea923bd8717146f9a
+      internalID: -554087113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_ready_2
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c066e749dcb1b3169478efdc6c7b4a7d
+      internalID: -790771449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_walk_0
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08517c61f5c4b2785b15e4f940c3f2a5
+      internalID: -165535701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_walk_1
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60ec6d1ee677d1d34fc91c211ec20a30
+      internalID: 1448531725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_walk_4
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eaf29fed87eaaafa3da3b18625268ea8
+      internalID: -1050881049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_die_0
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ea380cba04cf36f86e2c90d82504977
+      internalID: -1553463822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_attack_0
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fcb69c09fe995aaa7c8eea16b15e18a
+      internalID: 644626981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_attack_1
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fc8a464be8586757e8383585b7d282f
+      internalID: 2081584544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_attack_2
+      rect:
+        serializedVersion: 2
+        x: 969
+        y: 27
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.39130434, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8dd5e0523cdea9ddc77cadeeab6bf06
+      internalID: -1523952579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_attack_3
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 877f55803b75aaad719b241a5b960550
+      internalID: 1406178468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_attack_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 83
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b2028f7408dac849600888745dc78da3
+      internalID: -1927165321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_attack_5
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 83
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05cd6dded27d3ed85413bff88ecc7659
+      internalID: -1849512980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_attack_6
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18561fe0b348a071bc474692aa8c80b1
+      internalID: 1406962868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_spin_0
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 1
+        width: 25
+        height: 10
+      alignment: 9
+      pivot: {x: 0.56, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1537dbb52a54c37b435ec4dd1d18036e
+      internalID: 60827615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_spin_1
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 130
+        width: 22
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d3032ce4dbcb7a9d18a0176d35f8b175
+      internalID: -1445476246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_spin_2
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 114
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0d54107a72860260acc0eeb512fbd5f
+      internalID: 644269106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_spin_3
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 113
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3eb6a3a3f7fcdc8baa9845d6d974aed
+      internalID: 1102742423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_spin_4
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b7eb3054b7c7c6f405da8063341771c
+      internalID: 1024746436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_spin_5
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a9360142fbed8476c0dffe793ca5b2a
+      internalID: -1746261963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_spin_6
+      rect:
+        serializedVersion: 2
+        x: 261
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e1b29e0d90daffe321d42bd20b65d4f
+      internalID: -1971005519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 880a2f138850952119c3a380b2b234d6
+      internalID: 38865684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 14
+        width: 28
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5714286, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c85eb045950a776512651cc721190b80
+      internalID: -1954059237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5925926, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 797cec91116fab2ecf9d3f89989efbfe
+      internalID: -1526841004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24c338a7848ad89660cec7a2e56ed384
+      internalID: 1500978748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 130
+        width: 24
+        height: 14
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20882ae26ba228fc6c9eed8e5433a1a1
+      internalID: 907522896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc89c254343a00ff886e7c447661ee8a
+      internalID: 1438997684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_double_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6666667, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a2527f16673243d34fcfdb9ace1b9a5
+      internalID: -477197543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_double_1
+      rect:
+        serializedVersion: 2
+        x: 994
+        y: 27
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.47826087, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6aa34104a5bc88f021861bbb31e022d
+      internalID: -1616400752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_double_2
+      rect:
+        serializedVersion: 2
+        x: 267
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.375, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4807c04913a38786a35895c39391b4dd
+      internalID: -1087089200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_double_3
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31f417440f3c9d126d03ee03e3c6468e
+      internalID: -1154609307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_double_4
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c83970ec3e0717d121b11c0fa9101cdc
+      internalID: 161331060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_double_5
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 83
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c2346b8df714faad3a31e3c9bfe38f5
+      internalID: 41717527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_double_6
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 83
+        width: 22
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d67c2fcd4d4f518ed7a695add35d1576
+      internalID: 1260239167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_double_7
+      rect:
+        serializedVersion: 2
+        x: 728
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0095e02e55f193ad416ea81d955fe1b4
+      internalID: -1149341604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_shout_0
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad12c70cfaec92d45cdff35ceaf93156
+      internalID: -465210696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_shout_1
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b732a0c0ce2eee78248e28c9de483b16
+      internalID: 1001079174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_shout_2
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ebd9cb16d4325ccfff2de57f5d46c1b
+      internalID: -1382181311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_shout_3
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0731d0dce1d41707d0423d095879188
+      internalID: 318053392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_shout_4
+      rect:
+        serializedVersion: 2
+        x: 975
+        y: 131
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9879f2c7ef261b0a79227e9d75896819
+      internalID: 1802634733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_block_0
+      rect:
+        serializedVersion: 2
+        x: 713
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f3018d16bc6a314355ddb5b39d9d1e2
+      internalID: -836461427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_block_1
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27861a5b413f33a88337da4fa2e91f4a
+      internalID: -728722219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_block_2
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5416667, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5a07815971c3e276d94b12c8e935d70
+      internalID: 807928843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_block_3
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba0435032fa09c61e35e00a64fa86d46
+      internalID: 42813613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_dual_block_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c03e0d066b25bf47bdc44ec447ae99e
+      internalID: -1711099288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_idle_0
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a129d2eb42ca55466b064ec112bf4918
+      internalID: 1362100966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_idle_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63398f7ca1e3bba3d931640a462b2ff3
+      internalID: 1185228595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_idle_2
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a83c6539c8884a4f8be2b6d1657a54b9
+      internalID: 370183470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_ready_0
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 405fb75c386c8550327d9a9bab273aab
+      internalID: 881922611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_ready_1
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d52652c029473ae1a9fb056fa2f4b06
+      internalID: -1057574788
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_ready_2
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d430fe28ececa60bafa37abb4417439
+      internalID: -134036034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_walk_0
+      rect:
+        serializedVersion: 2
+        x: 784
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 595177d4fb1e143ac4a90774fff8b43a
+      internalID: 1574755457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_walk_1
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7240875aa11603f67afd2cca62977217
+      internalID: -928380645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_walk_4
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59ad1633c6a5cb991ddcfe54bbc6bec5
+      internalID: 874951231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_die_0
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4ffe519a2a1aecad016ae4554dc1a25
+      internalID: 1278056867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_attack_0
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cea1d83587b5e5c20f64b41d0c924ce
+      internalID: 1948187247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_attack_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49ce2d788b14bc3dee9fef17255fe47c
+      internalID: 788443361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_attack_2
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dceb73854d3daaa372d28a9b9b1c5b28
+      internalID: -1938368349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_attack_3
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7334446ea0bd55745266fd938e3ab30
+      internalID: 1219359755
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_attack_4
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7798731b8da824be99020a4581ecf9e
+      internalID: 177275382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_0
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59cd4865dd73e3c5d8ebe9170881e10e
+      internalID: 40715305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_1
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b62b20561749f6b4a7f691acca369a3
+      internalID: -1786755677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_2
+      rect:
+        serializedVersion: 2
+        x: 50
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eda7fa2628712e90f5188a9c05517f57
+      internalID: -1921016387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_3
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c3043c14ca454f9a1990d8ae7be327d
+      internalID: -1936804659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_4
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3c77e0990e22d6682730484d3ffa5e0
+      internalID: -1799790428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_5
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 748b7c1b3fd2c2a2c471c8f06cd79418
+      internalID: 229310533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_6
+      rect:
+        serializedVersion: 2
+        x: 765
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3333760aa65d9780262bfa3e103b790a
+      internalID: 495580337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_7
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 83
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b784d18b8f1e19df98f7b640ba8e3e0
+      internalID: -1008282833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_8
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 83
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10ddf0b9557278cd01962563f220218d
+      internalID: 337374431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_9
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 649def30a8fd9159e3fc270ca7c62394
+      internalID: 445599069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_10
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 341841545eda10fb127a86fe11e17ddd
+      internalID: -1428174918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_11
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 14
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9fbc11a0a970b02a88290b6a7b366512
+      internalID: -2079657986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_12
+      rect:
+        serializedVersion: 2
+        x: 501
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2b7893ada833b618412f5aae7ed675a
+      internalID: -1069427663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_13
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b9fe1dd91a332b0b2cf852b53a8c282
+      internalID: -1259927395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_14
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b19b2e189667ab88fe18f67816117b6
+      internalID: 34937014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_15
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8264cb143e7e2f3dcc50b31c18ff522
+      internalID: -706905903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_16
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c63beadca68f99900a721b0cdcec5bfd
+      internalID: 540828325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_17
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8b84fcd483fa9a42a628f3f8c2ba55c
+      internalID: 1336041638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_18
+      rect:
+        serializedVersion: 2
+        x: 125
+        y: 83
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.65217394, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1adad39c60e6fb53c7a922466b247b9
+      internalID: 65137212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_19
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 13
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6818182, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 318ffee7c5ddfef4aac41068ed05faba
+      internalID: 1970094056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_20
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 14
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.625, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d5e16460a5bb45262552574eb0c03a8
+      internalID: -2029744381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_21
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 14
+        width: 25
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 024d46ab88bacfbee2bd25a3ed35d648
+      internalID: -827594768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_22
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 14
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 96c9738c251bf9ba641926c9e458de16
+      internalID: -404997670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_23
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73de8311b29eaeb55316331351e20381
+      internalID: 662253148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_24
+      rect:
+        serializedVersion: 2
+        x: 773
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.44, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d44a41469acd5cacc43bf85305e4e4d8
+      internalID: -1756033088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_25
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf4b036331cec5656f9d177aa0e31b52
+      internalID: -194258596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_26
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5217391, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 91430525e0576d38be1fbba21f753477
+      internalID: -2138795688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_cast_27
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5416667, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13d44d5042febb8e52f5d0a30803f50b
+      internalID: -1150687043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f510c2a754a7a6d0b39c1e23f02b8e0
+      internalID: 105277441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 14
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1506d2fd6728c3ac032ad5f680c45647
+      internalID: 679151739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 1
+        width: 27
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5925926, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25da0dce8a2228bea22edb16b2200aa6
+      internalID: -95645532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eeb07c4a01859d5ce2a9441a2333c408
+      internalID: 1015571499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9832fdcc8b444fe0b455bacde4ab87b9
+      internalID: 451225402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 172c931f9729e6e4146ee3c09420ee52
+      internalID: 82428452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7e4fb3229e07489d0d6c9455af6bc0a
+      internalID: -1489382649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a44dd1d7e27decd049729bc54a36136
+      internalID: -116400168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_spin_0
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 1
+        width: 28
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5, y: -1.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14593cd1bd955d408c745f65df878f12
+      internalID: -1346670809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_spin_1
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 130
+        width: 22
+        height: 14
+      alignment: 9
+      pivot: {x: 0.5, y: -1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e0fc4155c63925cc8520ba3b43024bcb
+      internalID: -423351594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_spin_2
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 114
+        width: 27
+        height: 30
+      alignment: 9
+      pivot: {x: 0.5185185, y: 0.06666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cedca18862554925210977788a196f57
+      internalID: -161378193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_spin_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 113
+        width: 25
+        height: 31
+      alignment: 9
+      pivot: {x: 0.44, y: 0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7e2db70d21ac0121deb134e4018dd120
+      internalID: 1931846678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_spin_4
+      rect:
+        serializedVersion: 2
+        x: 817
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9d4649e7f59b3cfca26a3877f3085e66
+      internalID: 1877427514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_spin_5
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa726156eb55dc11dc40f071c71a0b2f
+      internalID: 20304657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_spin_6
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8e112b2ad01b3805a08b2def068a903
+      internalID: 2019910031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_heavy_0
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1255547bfab030d2bb5d97060e133e01
+      internalID: 2092263521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_heavy_1
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 1
+        width: 27
+        height: 10
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 593b0ac0aab0980e1104065eb717c277
+      internalID: -703138911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_heavy_2
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 14
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5925926, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9df2772979d164bb547ea783ca1c1345
+      internalID: -1573272692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_heavy_3
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b216e5cfb0dae06ccae416b0c3d339d
+      internalID: -2105935052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_heavy_4
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e542eb3dc90f8a162042536695457ff8
+      internalID: 141969970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_heavy_5
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b6f9c897fd32f19c760929a8dc6de42
+      internalID: -309696083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_heavy_6
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c590d0280e65a2b91ed87af1ade3616
+      internalID: -1409193189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_0
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c311765457064b02338b68cf6df9e565
+      internalID: -1600808919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_1
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c03219f559c86330051e9bbc67034e37
+      internalID: -106715877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_2
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5416667, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dfbe665a80faf154fb3fb72d50d9cf0a
+      internalID: 798520573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_3
+      rect:
+        serializedVersion: 2
+        x: 761
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fbbdbebd9332640ca77243a9380e7db
+      internalID: -188291029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_4
+      rect:
+        serializedVersion: 2
+        x: 787
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c53a5f42864c0e7976a6a1bb38c02d9e
+      internalID: -413859909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_5
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec2ff4d231aa1fea18f998fde174c990
+      internalID: -1968690335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_6
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55324c5528ecf84222ee3c3439b147dd
+      internalID: 2015268265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_7
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8edeffd750d86b65540ba328c550a74
+      internalID: 1670870052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_8
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 918e3797458e05411afa9a47a8d967e6
+      internalID: 1088211109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_9
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5217391, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: deff39cceea722768d47548f26aad176
+      internalID: 1293639014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_10
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2fc1a8c36f55788ecf4165df8ded815
+      internalID: -805692023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_11
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44f585006cc053d914f0bf94aa7145c0
+      internalID: -138626416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_12
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.44444445, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4746632147eb9f0a718cb35c5f8df68
+      internalID: 397165360
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_double_13
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b01690470e6ceedeeab63b898544e9a5
+      internalID: 212257179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_shout_0
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8b65974bd3b895aaeb4d11548edc89a0
+      internalID: 1495216203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_shout_1
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6086956, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba839ab5670e9dedafe580ccd3ec9b62
+      internalID: -644021065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_shout_2
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bcd1a333cd5574bc66828cc5d5ca3b5
+      internalID: 120550237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_shout_3
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce49d803aa148af01e10bef5e47096d9
+      internalID: -815715045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_two_handed_shout_4
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 83
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0d9efcf4c8d0f7e1a00fe0d69e74067
+      internalID: -1689142159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_idle_0
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4456c31f3a1899dc39c1a319a0f29d6d
+      internalID: -460639938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_idle_1
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 774f71612ab29562252ae5e299ff5cec
+      internalID: 1127316945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_idle_2
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fda6b5a33b44a9cacb3f748a7b4d6dd1
+      internalID: 549932231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_ready_0
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82ad2ff9736598c6b1227bc2a81ef1b5
+      internalID: -1574139914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_ready_1
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b20885f3189fac89cf244e2517887567
+      internalID: -1945880034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_ready_2
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7a3fd1cc2b662ef1a03c5992139e397
+      internalID: -51971472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_walk_0
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cb8998264e1f5ce8bd4c9ecf6a09c88
+      internalID: 994810541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_walk_1
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1db80122a571eb97aaf09b52bf00608b
+      internalID: -299314554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_walk_4
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c1585de8ede9f24b23422fa89a014867
+      internalID: 762921761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_die_0
+      rect:
+        serializedVersion: 2
+        x: 980
+        y: 55
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d3a3fd314f0fd42aa4eea51a054f3bd
+      internalID: -824238399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_attack_0
+      rect:
+        serializedVersion: 2
+        x: 908
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aa08bff747100658030317b09de3ae99
+      internalID: 1419429876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_attack_1
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8f38529dcff8a562a84058d11ce9dc45
+      internalID: -1809683599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_attack_2
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41a95018ee16e82d0a04c9d732b36cd5
+      internalID: 850504029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_attack_3
+      rect:
+        serializedVersion: 2
+        x: 813
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26652694fae2ce18b7c64e1c48c8806c
+      internalID: 1345095830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_attack_4
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cacc7f65dcfc5780328916f39ecd3952
+      internalID: -1247540866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 996a639a4a7172a89b4da8305181c0ec
+      internalID: 1491660239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d546d9cd0836808ab41a70779832d60f
+      internalID: 568251834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54647f6714f14b62ff87eed378233610
+      internalID: 20989703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.36, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10e171042362599012ba49171a4641bb
+      internalID: 1384706051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 41
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.36, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ad9149b5eb1122c31a9ccc4a752af1c
+      internalID: -644374595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f524dd69eae80a237baa65e3e375d6d
+      internalID: -1996889998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shout_0
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ef32ad88e63806c7dd07262d49119b7
+      internalID: 1972163654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shout_1
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a80960c3442a320e960806beee6ca194
+      internalID: -1025726481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shout_2
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac91571890e0163066c38b3a170acc5d
+      internalID: -1302947056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shout_3
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1fa3fc90c80c181d0d0b1531b956fd6
+      internalID: 1470653771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shout_4
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5416667, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0490595b179e42bca014a49c7629a042
+      internalID: 1281612891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_idle_2
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4284705f65c6b57bb6b9baa7690268c9
+      internalID: 836810339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_ready_0
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e823544f291928ef21261bb619d8425
+      internalID: -285947501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_ready_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee6f198b480bcbea0a04fe9ab742272b
+      internalID: 275806415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_ready_2
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3eabb11e5ecc393fd63396b3a6f6b3db
+      internalID: 1985757629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_walk_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 27
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76fe4c77559cf3de4c5bd21045e00cdd
+      internalID: -907321869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_walk_1
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 27
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.52, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b2fba617835f837f8c722b7becc7034
+      internalID: 611586273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_walk_4
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4d7cd3a773f6528c578d183c0d97a1e
+      internalID: -70692715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_attack_0
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 27
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 050c5cdb662ad9ce20ff27dc67ce5392
+      internalID: 2080085088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_attack_1
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 14
+        width: 28
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5714286, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 288b81ab206472ed9af90a2cf89fee11
+      internalID: -1158626896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_attack_2
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.3846154, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ac931ab8581c365f88f9cf48b8e9af13
+      internalID: 874749422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_attack_3
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4074074, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9310e455808554af60f6eb6e1d988467
+      internalID: -31284078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_attack_4
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e504daf63f67c5a3c7307618bf18bc85
+      internalID: 451871553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_bash_0
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc9e2f5ac4388247115fde550dab47f5
+      internalID: 2025219910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_bash_1
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 14
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.625, y: -1.3636364}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1ce4b9653efc4ac89c7ca9ae4784681
+      internalID: 1113537934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_bash_2
+      rect:
+        serializedVersion: 2
+        x: 921
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.41666666, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: debb1e2f003fba1d4dc82ec43668f3a9
+      internalID: -1811516281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_bash_3
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 83
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4347826, y: -1.3076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d0d292c66d204f7be2431bb4a6b46d4
+      internalID: 355219823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_bash_4
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d77ce20050951ec62f2276a6a4da725b
+      internalID: 1845521536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_thrust_0
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 14
+        width: 26
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a11a2f69293a226794726bdd66d90abb
+      internalID: -2115770968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_thrust_1
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 14
+        width: 28
+        height: 11
+      alignment: 9
+      pivot: {x: 0.60714287, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdba97c7ba4184d2c54724459830ea7a
+      internalID: -1727096921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_thrust_2
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 14
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.6296296, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2439958e724e4fcbe2c856b0f36ea7fa
+      internalID: -729320613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_thrust_3
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.28, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b769bcc2cd3ae9c999019e66602f822
+      internalID: 235884249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_thrust_4
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.28, y: -1.0769231}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d049ad5f82b981d0c1c2ac13163e8b4
+      internalID: 2077493041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_thrust_5
+      rect:
+        serializedVersion: 2
+        x: 841
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b5d4960fe581e58634822da25efabc14
+      internalID: -1761133073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_sweep_0
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 83
+        width: 21
+        height: 13
+      alignment: 9
+      pivot: {x: 0.61904764, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a0e03d2ed8fdad252d37769da729fa61
+      internalID: 1226925014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_sweep_1
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 0
+        width: 20
+        height: 11
+      alignment: 9
+      pivot: {x: 0.7, y: -1.5454545}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a00b3e00b8b9db0d8e7778451e0148f
+      internalID: -1194793585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_sweep_2
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 1
+        width: 20
+        height: 10
+      alignment: 9
+      pivot: {x: 0.75, y: -1.7}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c445820cf9b7e0b37435f335ce4f82c4
+      internalID: 394327800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_sweep_3
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.46153846, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a631191e2da3266e63742a57ab4394d1
+      internalID: 888576007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_sweep_4
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 13
+        width: 22
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45454547, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b4e31d4c38dff45f4acf0d9b25100ac
+      internalID: -1729550559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_sweep_5
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 27
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6ca30a367b7c2e0f808daee8bb5b245
+      internalID: 40352422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_sweep_6
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.42307693, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a4e0dd4f5de526db50e810906d66a74
+      internalID: -1564403870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_sweep_7
+      rect:
+        serializedVersion: 2
+        x: 224
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2b6b0d7871c0664b2c93c0298aabed5
+      internalID: -1011453800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_shout_0
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55f3739d778bfacec048c6d7645f5948
+      internalID: -910933538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_block_0
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2533a08df112a0f66fa1cf6fc217366
+      internalID: 135073140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_block_1
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 14
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5925926, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1678698475807a77bdc2c5fe16dff0c4
+      internalID: -1581565511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_spear_shield_block_2
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00df19fd7fdeaf5f256ed0d74a8598cb
+      internalID: 1875675538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be3c152818e153d65c81b08833f16e0f
+      internalID: 1210433283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_ready_0
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: abad9b670acd73b7400f3b9099b691d2
+      internalID: 216387533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_ready_1
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7eed9ec1d29b6e9f6d2ecd3796b4a4b
+      internalID: -1368654039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_ready_2
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad29c9ce0e15c81543dbf4bb2069661f
+      internalID: -873336690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eca0c98261cc13896228c7536441cff9
+      internalID: 630057540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3483ad7416d842fdb4f9fc269243faf
+      internalID: -1882880315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 79ac784d692ad2c7863c1df1d024800f
+      internalID: -863986027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 0
+        width: 21
+        height: 11
+      alignment: 9
+      pivot: {x: 0.42857143, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39c6d5ce24fefd2a2c1bb693d0c18df3
+      internalID: -842797324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c61872f348cd501d25fc48d8bbd7444b
+      internalID: 1443790442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5185185, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21f84b9abc76ed24a303ff61767cf7e8
+      internalID: 367742874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_power_shot_0
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.53846157, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8eb821272553213afbccbb9387179d01
+      internalID: -909292563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_power_shot_1
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 69
+        width: 27
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5555556, y: -1.1666666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5cea76730dd1ed403079f39ae2abd093
+      internalID: 202678832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_power_shot_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 14
+        width: 28
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5714286, y: -1.2727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a496645708a9d94db19db2922e0ad2d
+      internalID: 1059701941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_power_shot_3
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 14
+        width: 27
+        height: 11
+      alignment: 9
+      pivot: {x: 0.5925926, y: -1.1818181}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 34a238d6568f9bd55c31f456602b75e1
+      internalID: 733619544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_power_shot_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b00d8e2494b57401ff3fab6387a8253
+      internalID: -207502083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_bow_power_shot_5
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.48, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68413adefac78d152fa1e3449b63e894
+      internalID: -2020122736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_idle_0
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72b4062ca8fcbe187a1e87dcfd9e52f5
+      internalID: 2109614400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_idle_1
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 98
+        width: 25
+        height: 13
+      alignment: 9
+      pivot: {x: 0.52, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 996f3e8b820a793f66ea3790b5ec55d6
+      internalID: 1252984715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_idle_2
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 98
+        width: 26
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2acce479f47f5784b8bfb00b47765c8b
+      internalID: -341089795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_ready_0
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 83
+        width: 23
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f616cfc81da1c90fc40fb65d0e005242
+      internalID: 604071744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_ready_1
+      rect:
+        serializedVersion: 2
+        x: 325
+        y: 13
+        width: 23
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5652174, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d1f1d048656b343c9cfcb5eb7810fbe
+      internalID: -1285188780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_ready_2
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5416667, y: -1.1538461}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea867491c688d3dedd2b351bbad06505
+      internalID: -121295032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_walk_0
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5416667, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68e6c0cd0c1047a2d71f6c3e7d10e872
+      internalID: 913378085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_walk_1
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03e3f97326686977ddf06d993e597252
+      internalID: -100892671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_walk_4
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 84
+        width: 28
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c8e74a151208e2c2a818771087fdc93
+      internalID: -264216059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_die_0
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.0833334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eccb67f210b43684762d1ff1e32e7a62
+      internalID: 1803207697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_attack_0
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 27
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01b2b31b0c6b61b6652be02c2799403f
+      internalID: -706142318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_attack_1
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 14
+        width: 24
+        height: 11
+      alignment: 9
+      pivot: {x: 0.625, y: -1.4545455}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d4903c8cebf66a788fa5e2f2bd86225d
+      internalID: -2009543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_attack_2
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b06b2d7e50a4ecb549a71c2f9a8d665
+      internalID: -2128954996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_attack_3
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.45833334, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21bf97866cdd72cbab92b5f8399e86c0
+      internalID: 578748572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_attack_4
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 131
+        width: 27
+        height: 13
+      alignment: 9
+      pivot: {x: 0.4814815, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9e529211e06dfd0670e31e677a38bb67
+      internalID: -872510772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_shout_0
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 27
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.56, y: -1.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 956a371d688d42c8f14f0a24cf7c368a
+      internalID: 416487117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_shout_1
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 27
+        width: 24
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5833333, y: -1.3333334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9eb6543d78b77a1051c7090037febd1
+      internalID: -44844252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_shout_2
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 41
+        width: 26
+        height: 12
+      alignment: 9
+      pivot: {x: 0.5769231, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e581488d28c5b7eb5e8f8da5d8a8455
+      internalID: 617549993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_shout_3
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 27
+        width: 25
+        height: 12
+      alignment: 9
+      pivot: {x: 0.6, y: -1.4166666}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f080058486b4d9e16d82b559238760e4
+      internalID: 217043673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: militia_cloak_over_staff_shout_4
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 98
+        width: 24
+        height: 13
+      alignment: 9
+      pivot: {x: 0.5416667, y: -1.2307693}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a51f1e7bce226bb62a723df5f912487
+      internalID: -100541936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 098f587c246ac962616d9adab48184fe
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      militia_cloak_over_bow_attack_0: -1882880315
+      militia_cloak_over_bow_attack_1: -863986027
+      militia_cloak_over_bow_attack_2: -842797324
+      militia_cloak_over_bow_attack_3: 1443790442
+      militia_cloak_over_bow_attack_4: 367742874
+      militia_cloak_over_bow_die_0: 630057540
+      militia_cloak_over_bow_idle_2: 1210433283
+      militia_cloak_over_bow_power_shot_0: -909292563
+      militia_cloak_over_bow_power_shot_1: 202678832
+      militia_cloak_over_bow_power_shot_2: 1059701941
+      militia_cloak_over_bow_power_shot_3: 733619544
+      militia_cloak_over_bow_power_shot_4: -207502083
+      militia_cloak_over_bow_power_shot_5: -2020122736
+      militia_cloak_over_bow_ready_0: 216387533
+      militia_cloak_over_bow_ready_1: -1368654039
+      militia_cloak_over_bow_ready_2: -873336690
+      militia_cloak_over_dual_attack_0: 644626981
+      militia_cloak_over_dual_attack_1: 2081584544
+      militia_cloak_over_dual_attack_2: -1523952579
+      militia_cloak_over_dual_attack_3: 1406178468
+      militia_cloak_over_dual_attack_4: -1927165321
+      militia_cloak_over_dual_attack_5: -1849512980
+      militia_cloak_over_dual_attack_6: 1406962868
+      militia_cloak_over_dual_block_0: -836461427
+      militia_cloak_over_dual_block_1: -728722219
+      militia_cloak_over_dual_block_2: 807928843
+      militia_cloak_over_dual_block_3: 42813613
+      militia_cloak_over_dual_block_4: -1711099288
+      militia_cloak_over_dual_die_0: -1553463822
+      militia_cloak_over_dual_double_0: -477197543
+      militia_cloak_over_dual_double_1: -1616400752
+      militia_cloak_over_dual_double_2: -1087089200
+      militia_cloak_over_dual_double_3: -1154609307
+      militia_cloak_over_dual_double_4: 161331060
+      militia_cloak_over_dual_double_5: 41717527
+      militia_cloak_over_dual_double_6: 1260239167
+      militia_cloak_over_dual_double_7: -1149341604
+      militia_cloak_over_dual_heavy_0: 38865684
+      militia_cloak_over_dual_heavy_1: -1954059237
+      militia_cloak_over_dual_heavy_2: -1526841004
+      militia_cloak_over_dual_heavy_3: 1500978748
+      militia_cloak_over_dual_heavy_4: 907522896
+      militia_cloak_over_dual_heavy_5: 1438997684
+      militia_cloak_over_dual_idle_0: -1964110029
+      militia_cloak_over_dual_idle_1: 51575783
+      militia_cloak_over_dual_idle_2: 1461709642
+      militia_cloak_over_dual_ready_0: -597212838
+      militia_cloak_over_dual_ready_1: -554087113
+      militia_cloak_over_dual_ready_2: -790771449
+      militia_cloak_over_dual_shout_0: -465210696
+      militia_cloak_over_dual_shout_1: 1001079174
+      militia_cloak_over_dual_shout_2: -1382181311
+      militia_cloak_over_dual_shout_3: 318053392
+      militia_cloak_over_dual_shout_4: 1802634733
+      militia_cloak_over_dual_spin_0: 60827615
+      militia_cloak_over_dual_spin_1: -1445476246
+      militia_cloak_over_dual_spin_2: 644269106
+      militia_cloak_over_dual_spin_3: 1102742423
+      militia_cloak_over_dual_spin_4: 1024746436
+      militia_cloak_over_dual_spin_5: -1746261963
+      militia_cloak_over_dual_spin_6: -1971005519
+      militia_cloak_over_dual_walk_0: -165535701
+      militia_cloak_over_dual_walk_1: 1448531725
+      militia_cloak_over_dual_walk_4: -1050881049
+      militia_cloak_over_one_handed_attack_0: 1526305686
+      militia_cloak_over_one_handed_attack_1: -1344350753
+      militia_cloak_over_one_handed_attack_2: 1968428744
+      militia_cloak_over_one_handed_attack_3: -1665280307
+      militia_cloak_over_one_handed_attack_4: 1168076846
+      militia_cloak_over_one_handed_block_0: -1594930570
+      militia_cloak_over_one_handed_block_1: -1769896188
+      militia_cloak_over_one_handed_block_2: -1966759749
+      militia_cloak_over_one_handed_cast_0: 1654904362
+      militia_cloak_over_one_handed_cast_1: -816963988
+      militia_cloak_over_one_handed_cast_10: 436203912
+      militia_cloak_over_one_handed_cast_11: 1822298386
+      militia_cloak_over_one_handed_cast_12: -1868941953
+      militia_cloak_over_one_handed_cast_13: 2102619248
+      militia_cloak_over_one_handed_cast_14: 327638372
+      militia_cloak_over_one_handed_cast_15: -1830864138
+      militia_cloak_over_one_handed_cast_16: -144827088
+      militia_cloak_over_one_handed_cast_17: -58133233
+      militia_cloak_over_one_handed_cast_18: -1223525843
+      militia_cloak_over_one_handed_cast_19: -87136514
+      militia_cloak_over_one_handed_cast_2: 1539099031
+      militia_cloak_over_one_handed_cast_20: 1127579538
+      militia_cloak_over_one_handed_cast_21: 279196872
+      militia_cloak_over_one_handed_cast_22: -123033202
+      militia_cloak_over_one_handed_cast_23: 122317523
+      militia_cloak_over_one_handed_cast_24: -725332196
+      militia_cloak_over_one_handed_cast_25: 215791740
+      militia_cloak_over_one_handed_cast_26: -479560405
+      militia_cloak_over_one_handed_cast_3: -750589025
+      militia_cloak_over_one_handed_cast_4: 1108691159
+      militia_cloak_over_one_handed_cast_5: 320816315
+      militia_cloak_over_one_handed_cast_6: -1397925504
+      militia_cloak_over_one_handed_cast_7: 1919325369
+      militia_cloak_over_one_handed_cast_8: -388888636
+      militia_cloak_over_one_handed_cast_9: -674399804
+      militia_cloak_over_one_handed_die_0: -1336283650
+      militia_cloak_over_one_handed_die_1: -289699267
+      militia_cloak_over_one_handed_die_2: 293023912
+      militia_cloak_over_one_handed_die_3: -1371456097
+      militia_cloak_over_one_handed_double_4: 1140119247
+      militia_cloak_over_one_handed_double_5: -2006366685
+      militia_cloak_over_one_handed_double_6: 541523732
+      militia_cloak_over_one_handed_double_7: -1236124936
+      militia_cloak_over_one_handed_heavy_0: 695211554
+      militia_cloak_over_one_handed_heavy_1: 471258341
+      militia_cloak_over_one_handed_heavy_2: -742648961
+      militia_cloak_over_one_handed_heavy_3: -1748646858
+      militia_cloak_over_one_handed_heavy_4: 1483621261
+      militia_cloak_over_one_handed_heavy_5: 1966900581
+      militia_cloak_over_one_handed_idle_0: 1804671399
+      militia_cloak_over_one_handed_idle_1: 1714971246
+      militia_cloak_over_one_handed_idle_2: 994041752
+      militia_cloak_over_one_handed_ready_0: -516970319
+      militia_cloak_over_one_handed_ready_1: -1629655949
+      militia_cloak_over_one_handed_ready_2: -306392227
+      militia_cloak_over_one_handed_shout_0: -269590194
+      militia_cloak_over_one_handed_shout_1: -581049459
+      militia_cloak_over_one_handed_shout_2: -1131423571
+      militia_cloak_over_one_handed_shout_3: -2109347771
+      militia_cloak_over_one_handed_shout_4: -994060766
+      militia_cloak_over_one_handed_spin_0: 529019155
+      militia_cloak_over_one_handed_spin_1: 1950967827
+      militia_cloak_over_one_handed_spin_2: 1017716461
+      militia_cloak_over_one_handed_spin_3: -1627473140
+      militia_cloak_over_one_handed_spin_4: 1628502923
+      militia_cloak_over_one_handed_spin_5: -245122776
+      militia_cloak_over_one_handed_spin_6: 103196251
+      militia_cloak_over_one_handed_sweep_0: -2047123190
+      militia_cloak_over_one_handed_sweep_1: 2021922198
+      militia_cloak_over_one_handed_sweep_2: -116563878
+      militia_cloak_over_one_handed_sweep_3: 2118392266
+      militia_cloak_over_one_handed_sweep_4: -1307804910
+      militia_cloak_over_one_handed_sweep_5: 341693432
+      militia_cloak_over_one_handed_sweep_6: -1623656534
+      militia_cloak_over_one_handed_sweep_7: -312636101
+      militia_cloak_over_one_handed_walk_0: -514406190
+      militia_cloak_over_one_handed_walk_1: -78971760
+      militia_cloak_over_one_handed_walk_4: -918221549
+      militia_cloak_over_spear_attack_0: 1419429876
+      militia_cloak_over_spear_attack_1: -1809683599
+      militia_cloak_over_spear_attack_2: 850504029
+      militia_cloak_over_spear_attack_3: 1345095830
+      militia_cloak_over_spear_attack_4: -1247540866
+      militia_cloak_over_spear_die_0: -824238399
+      militia_cloak_over_spear_idle_0: -460639938
+      militia_cloak_over_spear_idle_1: 1127316945
+      militia_cloak_over_spear_idle_2: 549932231
+      militia_cloak_over_spear_ready_0: -1574139914
+      militia_cloak_over_spear_ready_1: -1945880034
+      militia_cloak_over_spear_ready_2: -51971472
+      militia_cloak_over_spear_shield_attack_0: 2080085088
+      militia_cloak_over_spear_shield_attack_1: -1158626896
+      militia_cloak_over_spear_shield_attack_2: 874749422
+      militia_cloak_over_spear_shield_attack_3: -31284078
+      militia_cloak_over_spear_shield_attack_4: 451871553
+      militia_cloak_over_spear_shield_bash_0: 2025219910
+      militia_cloak_over_spear_shield_bash_1: 1113537934
+      militia_cloak_over_spear_shield_bash_2: -1811516281
+      militia_cloak_over_spear_shield_bash_3: 355219823
+      militia_cloak_over_spear_shield_bash_4: 1845521536
+      militia_cloak_over_spear_shield_block_0: 135073140
+      militia_cloak_over_spear_shield_block_1: -1581565511
+      militia_cloak_over_spear_shield_block_2: 1875675538
+      militia_cloak_over_spear_shield_idle_2: 836810339
+      militia_cloak_over_spear_shield_ready_0: -285947501
+      militia_cloak_over_spear_shield_ready_1: 275806415
+      militia_cloak_over_spear_shield_ready_2: 1985757629
+      militia_cloak_over_spear_shield_shout_0: -910933538
+      militia_cloak_over_spear_shield_sweep_0: 1226925014
+      militia_cloak_over_spear_shield_sweep_1: -1194793585
+      militia_cloak_over_spear_shield_sweep_2: 394327800
+      militia_cloak_over_spear_shield_sweep_3: 888576007
+      militia_cloak_over_spear_shield_sweep_4: -1729550559
+      militia_cloak_over_spear_shield_sweep_5: 40352422
+      militia_cloak_over_spear_shield_sweep_6: -1564403870
+      militia_cloak_over_spear_shield_sweep_7: -1011453800
+      militia_cloak_over_spear_shield_thrust_0: -2115770968
+      militia_cloak_over_spear_shield_thrust_1: -1727096921
+      militia_cloak_over_spear_shield_thrust_2: -729320613
+      militia_cloak_over_spear_shield_thrust_3: 235884249
+      militia_cloak_over_spear_shield_thrust_4: 2077493041
+      militia_cloak_over_spear_shield_thrust_5: -1761133073
+      militia_cloak_over_spear_shield_walk_0: -907321869
+      militia_cloak_over_spear_shield_walk_1: 611586273
+      militia_cloak_over_spear_shield_walk_4: -70692715
+      militia_cloak_over_spear_shout_0: 1972163654
+      militia_cloak_over_spear_shout_1: -1025726481
+      militia_cloak_over_spear_shout_2: -1302947056
+      militia_cloak_over_spear_shout_3: 1470653771
+      militia_cloak_over_spear_shout_4: 1281612891
+      militia_cloak_over_spear_thrust_0: 1491660239
+      militia_cloak_over_spear_thrust_1: 568251834
+      militia_cloak_over_spear_thrust_2: 20989703
+      militia_cloak_over_spear_thrust_3: 1384706051
+      militia_cloak_over_spear_thrust_4: -644374595
+      militia_cloak_over_spear_thrust_5: -1996889998
+      militia_cloak_over_spear_walk_0: 994810541
+      militia_cloak_over_spear_walk_1: -299314554
+      militia_cloak_over_spear_walk_4: 762921761
+      militia_cloak_over_staff_attack_0: -706142318
+      militia_cloak_over_staff_attack_1: -2009543
+      militia_cloak_over_staff_attack_2: -2128954996
+      militia_cloak_over_staff_attack_3: 578748572
+      militia_cloak_over_staff_attack_4: -872510772
+      militia_cloak_over_staff_die_0: 1803207697
+      militia_cloak_over_staff_idle_0: 2109614400
+      militia_cloak_over_staff_idle_1: 1252984715
+      militia_cloak_over_staff_idle_2: -341089795
+      militia_cloak_over_staff_ready_0: 604071744
+      militia_cloak_over_staff_ready_1: -1285188780
+      militia_cloak_over_staff_ready_2: -121295032
+      militia_cloak_over_staff_shout_0: 416487117
+      militia_cloak_over_staff_shout_1: -44844252
+      militia_cloak_over_staff_shout_2: 617549993
+      militia_cloak_over_staff_shout_3: 217043673
+      militia_cloak_over_staff_shout_4: -100541936
+      militia_cloak_over_staff_walk_0: 913378085
+      militia_cloak_over_staff_walk_1: -100892671
+      militia_cloak_over_staff_walk_4: -264216059
+      militia_cloak_over_two_handed_attack_0: 1948187247
+      militia_cloak_over_two_handed_attack_1: 788443361
+      militia_cloak_over_two_handed_attack_2: -1938368349
+      militia_cloak_over_two_handed_attack_3: 1219359755
+      militia_cloak_over_two_handed_attack_4: 177275382
+      militia_cloak_over_two_handed_cast_0: 40715305
+      militia_cloak_over_two_handed_cast_1: -1786755677
+      militia_cloak_over_two_handed_cast_10: -1428174918
+      militia_cloak_over_two_handed_cast_11: -2079657986
+      militia_cloak_over_two_handed_cast_12: -1069427663
+      militia_cloak_over_two_handed_cast_13: -1259927395
+      militia_cloak_over_two_handed_cast_14: 34937014
+      militia_cloak_over_two_handed_cast_15: -706905903
+      militia_cloak_over_two_handed_cast_16: 540828325
+      militia_cloak_over_two_handed_cast_17: 1336041638
+      militia_cloak_over_two_handed_cast_18: 65137212
+      militia_cloak_over_two_handed_cast_19: 1970094056
+      militia_cloak_over_two_handed_cast_2: -1921016387
+      militia_cloak_over_two_handed_cast_20: -2029744381
+      militia_cloak_over_two_handed_cast_21: -827594768
+      militia_cloak_over_two_handed_cast_22: -404997670
+      militia_cloak_over_two_handed_cast_23: 662253148
+      militia_cloak_over_two_handed_cast_24: -1756033088
+      militia_cloak_over_two_handed_cast_25: -194258596
+      militia_cloak_over_two_handed_cast_26: -2138795688
+      militia_cloak_over_two_handed_cast_27: -1150687043
+      militia_cloak_over_two_handed_cast_3: -1936804659
+      militia_cloak_over_two_handed_cast_4: -1799790428
+      militia_cloak_over_two_handed_cast_5: 229310533
+      militia_cloak_over_two_handed_cast_6: 495580337
+      militia_cloak_over_two_handed_cast_7: -1008282833
+      militia_cloak_over_two_handed_cast_8: 337374431
+      militia_cloak_over_two_handed_cast_9: 445599069
+      militia_cloak_over_two_handed_die_0: 1278056867
+      militia_cloak_over_two_handed_double_0: -1600808919
+      militia_cloak_over_two_handed_double_1: -106715877
+      militia_cloak_over_two_handed_double_10: -805692023
+      militia_cloak_over_two_handed_double_11: -138626416
+      militia_cloak_over_two_handed_double_12: 397165360
+      militia_cloak_over_two_handed_double_13: 212257179
+      militia_cloak_over_two_handed_double_2: 798520573
+      militia_cloak_over_two_handed_double_3: -188291029
+      militia_cloak_over_two_handed_double_4: -413859909
+      militia_cloak_over_two_handed_double_5: -1968690335
+      militia_cloak_over_two_handed_double_6: 2015268265
+      militia_cloak_over_two_handed_double_7: 1670870052
+      militia_cloak_over_two_handed_double_8: 1088211109
+      militia_cloak_over_two_handed_double_9: 1293639014
+      militia_cloak_over_two_handed_heavy_0: 2092263521
+      militia_cloak_over_two_handed_heavy_1: -703138911
+      militia_cloak_over_two_handed_heavy_2: -1573272692
+      militia_cloak_over_two_handed_heavy_3: -2105935052
+      militia_cloak_over_two_handed_heavy_4: 141969970
+      militia_cloak_over_two_handed_heavy_5: -309696083
+      militia_cloak_over_two_handed_heavy_6: -1409193189
+      militia_cloak_over_two_handed_idle_0: 1362100966
+      militia_cloak_over_two_handed_idle_1: 1185228595
+      militia_cloak_over_two_handed_idle_2: 370183470
+      militia_cloak_over_two_handed_ready_0: 881922611
+      militia_cloak_over_two_handed_ready_1: -1057574788
+      militia_cloak_over_two_handed_ready_2: -134036034
+      militia_cloak_over_two_handed_shout_0: 1495216203
+      militia_cloak_over_two_handed_shout_1: -644021065
+      militia_cloak_over_two_handed_shout_2: 120550237
+      militia_cloak_over_two_handed_shout_3: -815715045
+      militia_cloak_over_two_handed_shout_4: -1689142159
+      militia_cloak_over_two_handed_spin_0: -1346670809
+      militia_cloak_over_two_handed_spin_1: -423351594
+      militia_cloak_over_two_handed_spin_2: -161378193
+      militia_cloak_over_two_handed_spin_3: 1931846678
+      militia_cloak_over_two_handed_spin_4: 1877427514
+      militia_cloak_over_two_handed_spin_5: 20304657
+      militia_cloak_over_two_handed_spin_6: 2019910031
+      militia_cloak_over_two_handed_sweep_0: 105277441
+      militia_cloak_over_two_handed_sweep_1: 679151739
+      militia_cloak_over_two_handed_sweep_2: -95645532
+      militia_cloak_over_two_handed_sweep_3: 1015571499
+      militia_cloak_over_two_handed_sweep_4: 451225402
+      militia_cloak_over_two_handed_sweep_5: 82428452
+      militia_cloak_over_two_handed_sweep_6: -1489382649
+      militia_cloak_over_two_handed_sweep_7: -116400168
+      militia_cloak_over_two_handed_walk_0: 1574755457
+      militia_cloak_over_two_handed_walk_1: -928380645
+      militia_cloak_over_two_handed_walk_4: 874951231
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
