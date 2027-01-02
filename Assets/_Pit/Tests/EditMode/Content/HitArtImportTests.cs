@@ -15,7 +15,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The hit effects' art is imported and cut as its two manifests say and packed into one atlas of its own, and the shipped
-    /// clips play whole sheets of it: the config's trails, stars, sparks of a block, blood, dust, lights of a heal and of mana, rise, streaks of a charge and
+    /// clips play whole sheets of it: the config's trails, stars, sparks of a block and of a parry, blood, dust, lights of a heal and of mana, rise, streaks of a charge and
     /// dust of a push, each damage and healing over time's own, each landing's light and each skill's area, cast, fall and hit.
     /// </summary>
     public sealed class HitArtImportTests
@@ -110,6 +110,7 @@ namespace Pit.Tests.Content
             AssertPlays(clips.Impact, "impact");
             AssertPlays(clips.ImpactCrit, "impact_crit");
             AssertPlays(clips.BlockSparks, "block_sparks");
+            AssertPlaysSpell(clips.ParrySparks, "parry_sparks");
             Assert.That(clips.Blood, Has.Length.EqualTo(2));
             AssertPlays(clips.Blood[0], "blood_0");
             AssertPlays(clips.Blood[1], "blood_1");

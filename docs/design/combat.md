@@ -189,7 +189,7 @@ When a looped slot is needed:
 - **A character on autobattle and an enemy that go round something remember their target until they get there**, whatever stands between them. **[Yura]** So does an auto-attacking one.
 - The target is remembered from the first step of a way longer than the straight line by `DetourPercent`; the unit goes on after it only when the usual rules hold nobody.
 - The unit walks on to where the target is now, for as long as the way was and `ChaseRoomPercent` more.
-- The way really walked counts, not the time: a slow, a stun, a swing or a push costs nothing. A unit that others block pays `BlockedStepPercent` of a step, so one blocked for good still gives up.
+- The way really walked counts, not the time: a slow, a stun, a swing or a push costs nothing. A unit that others block pays `BlockedStepPercent` of a step.
 - With a place chosen on this side, the way to that place counts, and one close by is no way round: an archer that sees its target only over water gives it up sooner, as on open ground.
 - It ends when the walk is used up, the target dies, falls or leaves (for an enemy also its territory), the usual rules hold another one, or the unit stands in the reach it fights at. For a character also with a change of its control mode, auto-attack switched off (on autobattle only with no attack skill looped), an order, a walk for a use by hand, a smaller search distance, another group mode, the target dropped as unreachable, or its own shots sure to kill it (a survivor is picked anew).
 - A remembered enemy counts as a picked one for skills and modes; loot and a body to raise still come first. The leader and a character in spread have no leash, so they stay where the chase took them.
@@ -197,7 +197,7 @@ When a looped slot is needed:
 
 ### Auto-attack on autobattle
 
-- **With Auto-attack off, only the player's attack order makes it use its basic attack.** **[Yura]** On, it uses it between its skills.
+- **With Auto-attack off, only the player's attack order or a [counter](block-and-parry.md#parry-and-counter) makes it use its basic attack.** **[Yura]** On, also between its skills.
 - Off, it waits at the shortest range of its looped attack skills that its gear allows (no buffs, heals, taunt, force wave or `MinRange`). Out of mana it waits there too. **[Yura]** Ring of frost doesn't count either. **[builder]**
 - With none it follows its leader, and a leader stands **[Yura]**; in spread too, where it claims no enemy. Its other looped skills it uses on whom they reach.
 

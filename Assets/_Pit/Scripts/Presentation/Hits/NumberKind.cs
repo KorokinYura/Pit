@@ -16,5 +16,7 @@ namespace Pit.Presentation.Hits
         Block = 60,
         /// <summary>The same of a crit.</summary>
         CritBlock = 70,
+        /// <summary>A hit that two swords turned aside: the word alone; follows the damage numbers' switch.</summary>
+        Parry = 80,
     }
 }

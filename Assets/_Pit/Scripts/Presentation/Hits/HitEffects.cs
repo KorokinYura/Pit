@@ -18,28 +18,30 @@ namespace Pit.Presentation.Hits
     /// hit: a star and blood on the one who is hit, <see cref="PresentationConfig.HitHeightShare"/> up its body, and dust at
     /// its feet, all the way the hit drives them (<see cref="HitWays"/>); with a blow's the attacker's trail
     /// (<see cref="UnitView.Trail"/>) at its own feet, as it faces, one for all it hit in the tick, but none for a
-    /// projectile's hit, which no swing landed, nor for a hit of one drawn as it casts or shouts; with a projectile's its skill's
-    /// own clip (<see cref="SkillAsset.HitClip"/>) where the star is. An area that landed, also one
+    /// projectile's hit, which no swing landed, nor for a hit of one drawn as it casts or shouts; with any its skill's
+    /// own clips, one where the star is (<see cref="SkillAsset.HitClip"/>) and one on the ground at the feet
+    /// (<see cref="SkillAsset.StruckClip"/>; none in the shallows), drawn as an area is. An area that landed, also one
     /// that hurt nobody: its skill's clip in its middle on the ground, a round one (<see cref="SkillAsset.AreaClip"/>) or a
     /// cone's for the way it points on the screen (<see cref="SkillAsset.ConeClips"/>); it is the trail of the swing that
     /// landed it, so that attacker has no other. A crit has its own star and blood, and one crit makes the whole trail a
     /// crit's. Of a hit that a shield took a part of, crit or not, sparks fly from the drawn shield in place of the star and the
-    /// blood. A hit of damage or healing over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A
+    /// blood. Of a parried hit there are only its own sparks, midway between the two drawn swords, and the attacker's trail. A
+    /// hit of damage or healing over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A
     /// cast heal, mana from a skill or a potion, neither when it regenerated, and an effect that lands or starts anew
     /// (<see cref="EffectAsset.LandingClip"/>): a light at the feet, drawn as an area is, its circle on the ground under the unit,
     /// what climbs behind and before the body. Whom it helps is lit alive alone: one that fell in the
     /// same tick has none. One who is hit and isn't drawn has the hit's where the event says, on a body of the fallback look's
     /// height. A dead member that starts to get up: a light where its body lies.
-    /// All but the areas and the lights on a unit are on the overlay layer below the health bars: the debris (blood, dust, damage and healing over time)
-    /// undermost, over it the trails, shots' own hits and rises, over them the stars, so a trail never hides where the
-    /// blow lands. An area's strips (<see cref="AreaClip.Strips"/>) stand among the units, each sorted at its own place as a
+    /// All but the areas, the struck ground and the lights on a unit are on the overlay layer below the health bars: the debris
+    /// (blood, dust, damage and healing over time) undermost, over it the trails, skills' own hits and rises, over them the
+    /// stars, so a trail never hides where the blow lands. An area's strips (<see cref="AreaClip.Strips"/>) stand among the units, each sorted at its own place as a
     /// unit is at its feet and drawn with the units' material; its ground part is on the ground layer at
     /// <see cref="PresentationConfig.AimOrder"/>, under loot, shadows, units and bodies, and drawn with
     /// <see cref="PresentationConfig.GroundAreaMaterial"/>, so no tall grass covers its edge; so is what <see cref="MoveTrails"/>
     /// leaves on the ground (<see cref="LeaveOnGround"/>), which counts as debris. A clip that isn't filled in, checked
     /// once at the start, is not shown. New debris stops at <see cref="PresentationConfig.HitDebrisMax"/> effects in the
     /// watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>, and of one tick the
-    /// areas and the lights take the places left before the trails and the stars do; an area or a light is one
+    /// areas, the struck ground and the lights take the places left before the trails and the stars do; each of them is one
     /// effect, however many parts it has. The objects are pooled; a change of the watched location releases all.
     /// </summary>
     public sealed class HitEffects : IDisposable
@@ -81,6 +83,7 @@ namespace Pit.Presentation.Hits
         private readonly SpriteClip? _impact;
         private readonly SpriteClip? _impactCrit;
         private readonly SpriteClip? _blockSparks;
+        private readonly SpriteClip? _parrySparks;
         private readonly SpriteClip? _bloodCrit;
         private readonly SpriteClip? _dust;
         private readonly AreaClip? _heal;
@@ -118,6 +121,7 @@ namespace Pit.Presentation.Hits
             _impact = Filled(clips.Impact);
             _impactCrit = Filled(clips.ImpactCrit);
             _blockSparks = Filled(clips.BlockSparks);
+            _parrySparks = Filled(clips.ParrySparks);
             _bloodCrit = Filled(clips.BloodCrit);
             _dust = Filled(clips.Dust);
             _heal = Filled(clips.Heal);
@@ -151,6 +155,7 @@ namespace Pit.Presentation.Hits
             Animate(now);
             // In a crowded tick the first take the places left: what comes seldom and is looked for, then a blow's, the debris last.
             ShowAreas(now);
+            ShowStruckGround(now);
             ShowHeals(now);
             ShowMana(now);
             ShowLandings(now);
@@ -197,6 +202,25 @@ namespace Pit.Presentation.Hits
                 if (!area.IsShot)
                 {
                     _areaAttackers.Add(area.Source);
+                }
+            }
+        }
+
+        /// <summary>What the tick's hits do to the ground under whom they strike: in the shallows there is none to crack.</summary>
+        private void ShowStruckGround(float now)
+        {
+            var axes = _projection.Axes();
+            var hits = _events.Hits;
+            for (int i = 0; i < hits.Count; i++)
+            {
+                var hit = hits[i];
+                if (!hit.IsOverTime && !hit.IsParried && _assets.StruckClip(hit.SkillId) is { } clip)
+                {
+                    var feet = FeetOf(hit.Target, hit.Position, out _);
+                    if (!IsInShallows(feet, axes))
+                    {
+                        ShowArea(clip, feet, IsBlownLeft(hit, feet), now);
+                    }
                 }
             }
         }
@@ -277,25 +301,30 @@ namespace Pit.Presentation.Hits
             for (int i = 0; i < hits.Count; i++)
             {
                 var hit = hits[i];
-                if (!hit.IsOverTime)
+                if (hit.IsOverTime)
                 {
-                    var feet = FeetOf(hit.Target, hit.Position, out var look);
-                    var struck = StruckPoint(feet, look);
-                    bool isMirrored = IsBlownLeft(hit, feet);
-                    if (hit.IsBlocked)
-                    {
-                        ShowOverUnits(_blockSparks, ShieldPoint(hit.Target, struck), isMirrored, StarStep, now);
-                    }
-                    else
-                    {
-                        ShowOverUnits(hit.IsCritical ? _impactCrit : _impact, struck, isMirrored, StarStep, now);
-                    }
-
-                    if (hit.IsShot)
-                    {
-                        ShowOverUnits(_assets.HitClip(hit.SkillId), struck, isMirrored, UpperStep, now);
-                    }
+                    continue;
                 }
+
+                var feet = FeetOf(hit.Target, hit.Position, out var look);
+                var struck = StruckPoint(feet, look);
+                bool isMirrored = IsBlownLeft(hit, feet);
+                if (hit.IsParried)
+                {
+                    ShowOverUnits(_parrySparks, SwordsPoint(hit.Target, struck), isMirrored, StarStep, now);
+                    continue;
+                }
+
+                if (hit.IsBlocked)
+                {
+                    ShowOverUnits(_blockSparks, ShieldPoint(hit.Target, struck), isMirrored, StarStep, now);
+                }
+                else
+                {
+                    ShowOverUnits(hit.IsCritical ? _impactCrit : _impact, struck, isMirrored, StarStep, now);
+                }
+
+                ShowOverUnits(_assets.HitClip(hit.SkillId), struck, isMirrored, UpperStep, now);
             }
         }
 
@@ -363,6 +392,12 @@ namespace Pit.Presentation.Hits
             for (int i = 0; i < hits.Count; i++)
             {
                 var hit = hits[i];
+                // It never touched the body.
+                if (hit.IsParried)
+                {
+                    continue;
+                }
+
                 var feet = FeetOf(hit.Target, hit.Position, out var look);
                 if (hit.IsOverTime)
                 {
@@ -381,7 +416,7 @@ namespace Pit.Presentation.Hits
                 }
 
                 // Water doesn't dust: who moves there splashes (WaterSteps).
-                if (!_waters.TryGetShallow(axes.ToLocal(feet), out _))
+                if (!IsInShallows(feet, axes))
                 {
                     ShowDebris(_dust, feet, isMirrored, now);
                 }
@@ -396,6 +431,11 @@ namespace Pit.Presentation.Hits
                     ShowDebris(_assets.TickClip(heal.EffectId), view.Position, false, now);
                 }
             }
+        }
+
+        private bool IsInShallows(Vector3 feet, in ViewAxes axes)
+        {
+            return _waters.TryGetShallow(axes.ToLocal(feet), out _);
         }
 
         /// <summary>The blood clips in turns; null without any.</summary>
@@ -432,14 +472,23 @@ namespace Pit.Presentation.Hits
         /// <summary>The middle of the shield as it is drawn now, in the view root's space; for a unit drawn without one, where any hit lands.</summary>
         private Vector3 ShieldPoint(Entity unit, Vector3 struck)
         {
-            if (!_units.TryGetDrawn(unit, out var view) || !view.Renderers[(int)UnitLayer.OffHand].enabled)
-            {
-                return struck;
-            }
+            return _units.TryGetDrawn(unit, out var view) && IsDrawn(view, UnitLayer.OffHand) ? MiddleOf(view, UnitLayer.OffHand) : struck;
+        }
 
-            // A gear sheet's frames are cut to what they show, so a frame's middle is the shield's.
-            var middle = view.Renderers[(int)UnitLayer.OffHand].sprite.bounds.center;
-            return view.Position + Vector3.Scale(middle, view.Layers.localScale);
+        /// <summary>Midway between the two swords as they are drawn now; for a unit drawn without both, where any hit lands.</summary>
+        private Vector3 SwordsPoint(Entity unit, Vector3 struck)
+        {
+            return _units.TryGetDrawn(unit, out var view) && IsDrawn(view, UnitLayer.MainHand) && IsDrawn(view, UnitLayer.OffHand)
+                ? (MiddleOf(view, UnitLayer.MainHand) + MiddleOf(view, UnitLayer.OffHand)) / 2f
+                : struck;
+        }
+
+        private bool IsDrawn(UnitView view, UnitLayer layer) => view.Renderers[(int)layer].enabled;
+
+        /// <summary>In the view root's space. A gear sheet's frames are cut to what they show, so a frame's middle is the item's.</summary>
+        private Vector3 MiddleOf(UnitView view, UnitLayer layer)
+        {
+            return view.Position + Vector3.Scale(view.Renderers[(int)layer].sprite.bounds.center, view.Layers.localScale);
         }
 
         /// <summary>Whether the hit drives to the left of the screen; straight up or down is neither side.</summary>

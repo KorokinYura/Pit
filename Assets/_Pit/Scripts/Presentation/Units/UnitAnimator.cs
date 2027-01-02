@@ -130,7 +130,7 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The unit's shield took a part of a hit: it moves once, from its first frame also when it still moves, and the unit
+        /// The unit's shield took a part of a hit, or its two swords turned one aside: they move once, from the first frame also when they still move, and the unit
         /// stands again. Only one that stands free does, with the clip on its body and every shown layer. Shown at once, so
         /// call it after this frame's <see cref="Animate"/>.
         /// </summary>

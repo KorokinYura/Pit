@@ -463,11 +463,12 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void CastAndHitClips_HalfFilled_NoneWithOneWarning_EmptySilent()
+        public void CastHitAndStruckClips_HalfFilled_NoneWithOneWarning_EmptySilent()
         {
             var broken = Create<SkillAsset>("bolt");
             broken.CastClip = new Sprite[] { null! };
             broken.HitClip = new SpriteClip { Frames = new Sprite[] { null! } };
+            broken.StruckClip = new AreaClip { Ground = new Sprite[] { null! } };
             broken.CastCircle = new Sprite[] { null! };
             broken.FallClip = new SpriteClip { Frames = new Sprite[] { null! } };
             var catalog = Create<ContentCatalog>("catalog");
@@ -478,6 +479,7 @@ namespace Pit.Tests.Presentation
             foreach (string key in new[] { "jab", "no_such_skill" })
             {
                 Assert.That((index.CastClip(new ContentId(key)), index.HitClip(new ContentId(key))), Is.EqualTo(((Sprite[]?)null, (SpriteClip?)null)), key);
+                Assert.That(index.StruckClip(new ContentId(key)), Is.Null, key);
                 Assert.That((index.CastCircle(new ContentId(key)), index.FallClip(new ContentId(key))), Is.EqualTo(((Sprite[]?)null, (SpriteClip?)null)), key);
             }
 
@@ -485,12 +487,14 @@ namespace Pit.Tests.Presentation
 
             LogAssert.Expect(LogType.Warning, new Regex("'bolt'.*CastClip"));
             LogAssert.Expect(LogType.Warning, new Regex("'bolt'.*HitClip"));
+            LogAssert.Expect(LogType.Warning, new Regex("'bolt'.*StruckClip"));
             LogAssert.Expect(LogType.Warning, new Regex("'bolt'.*CastCircle"));
             LogAssert.Expect(LogType.Warning, new Regex("'bolt'.*FallClip"));
             for (int i = 0; i < 2; i++)
             {
                 Assert.That(index.CastClip(new ContentId("bolt")), Is.Null);
                 Assert.That(index.HitClip(new ContentId("bolt")), Is.Null);
+                Assert.That(index.StruckClip(new ContentId("bolt")), Is.Null);
                 Assert.That(index.CastCircle(new ContentId("bolt")), Is.Null);
                 Assert.That(index.FallClip(new ContentId("bolt")), Is.Null);
             }

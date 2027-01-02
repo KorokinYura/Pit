@@ -70,8 +70,10 @@ namespace Pit.ContentAssets
         public bool NeedsClearLine;
         [Tooltip("The flying projectile, a loop (of one frame, if it doesn't change as it flies) drawn pointing right, pivot at its center; it is turned along its way on the screen. Presentation only, but required with a Projectile Speed.")]
         public SpriteClip ProjectileClip = new SpriteClip();
-        [Tooltip("Played once on the body its projectile hits, beside the star, the blood and the dust of every hit; pivot in the middle of the body. Presentation only. Empty: the hit looks like any other.")]
+        [Tooltip("Played once on the body its blow or its projectile hits, beside what every hit shows: a blocked hit has it too, a parried one doesn't. Pivot in the middle of the body, drawn for a hit to the right. Presentation only. Only on a skill whose Target is Enemy, without an Area Radius, that does damage. Empty: the hit looks like any other.")]
         public SpriteClip HitClip = new SpriteClip();
+        [Tooltip("What its hit does to the ground: played once at the feet of whoever it strikes, one that falls too, drawn as an Area Clip is. A blocked hit has it too, a parried one doesn't, nor one in the shallows. Presentation only. Only on a skill that may have a Hit Clip. Empty: nothing.")]
+        public AreaClip StruckClip = new AreaClip();
         [Min(0f)]
         [Tooltip("The hit lands on every enemy of the user this close to its target, in tiles from the target's center to a body's edge, the target included; walls don't stop it. 0: only the target. Only on an active skill whose Target is Enemy, never a toggle or a basic attack.")]
         public float AreaRadius;

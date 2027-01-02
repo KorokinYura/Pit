@@ -18,14 +18,14 @@ A shield blocks and a pair of swords parries, so that both mean more than their 
 ## Parry and counter
 
 - **Parry** (`parry`) is a passive skill of the warrior (planned: no class teaches it yet) that works only with a sword in each hand. **[Yura]** So it never stands beside a block, and neither a shield nor a two-handed sword parries.
-- **A parry cancels the whole hit:** its damage, its effect, its stun and its push. **[builder]** Planned: the word "Parry" stands in the number's place. **[Yura]** for the word.
+- **A parry cancels the whole hit:** its damage, its effect, its stun and its push. **[builder]** The word "Parry" stands in the number's place. **[Yura]** for the word.
 - **What can be parried:** what a shield blocks (above), arrows apart: basic attacks and physical skills that strike from near, each hit for itself. Planned dodge is rolled before it. **[builder]**
 - A stunned or pushed unit doesn't parry, a swinging or walking one can. **[builder]**
 - A parried hit is still an attack: the group panel shows the warrior as attacked. **[builder]**
 - **The counter is a part of Parry**, not a skill of its own: after a parry the warrior may strike back with its basic attack. **[Yura]** After a shield's block nobody strikes back. **[builder]**
 - **How it strikes back:** a moment after the parry (`CounterDelayTicks`, config), so that the parry is seen, its basic attack is ready again. If the attacker is then in its reach and it stands free, it strikes that attacker, an ordinary basic attack with both swords. **[builder]**
-- **It doesn't strike back** while it swings, walks, is stunned or pushed, when it is about to use something else, or when the player has ordered it to attack another enemy: an order is never cut off. Its basic attack is ready all the same. It does strike back in both control modes, also with its auto-attack off. **[builder]**
+- **It doesn't strike back** while it swings, walks, is stunned or pushed, when it is about to use something else, or when the player has ordered it to attack another enemy: an order is never cut off. Its basic attack is ready all the same. It does strike back in both control modes, **[builder]** also with its auto-attack off. **[Yura]**
 - Only one counter waits at a time: a parry meanwhile gives none. It is lost when the warrior falls, even if raised since, leaves its location or no longer holds the pair. **[builder]**
 - Both chances are fields of the passive (`ParryChancePermille`, `CounterChancePermille`). The counter's is **[Yura]**, the parry's **[builder]**. No item, set or effect raises them for now, and no enemy parries. **[builder]**
-- **Planned: it is seen** as the word, sparks where the swords cross and a motion of its own for the two swords ([weapon-motions.md](weapon-motions.md)). **[Yura]** It plays as a block's does: only on one that stands still. No blood, no flash. **[builder]**
+- **It is seen** as the word, sparks between the two swords and a motion of its own for the two swords ([weapon-motions.md](weapon-motions.md)). **[Yura]** It plays as a block's does: only on one that stands still. No blood, no flash. **[builder]**
 - Planned with the sounds: a sound of its own. **[builder]**

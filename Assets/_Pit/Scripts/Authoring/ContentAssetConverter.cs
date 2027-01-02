@@ -164,10 +164,11 @@ namespace Pit.Authoring
                 throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no complete ProjectileClip: its projectile would fly unseen.", nameof(asset));
             }
 
-            // Nor that nothing plays its hit's clip: only a projectile's hit does.
-            if (asset.HitClip.Frames.Length > 0 && asset.ProjectileSpeed <= 0f)
+            // Nor that nothing plays its hit's clips: only a hit on one enemy does, a blow's or a shot's.
+            bool hitsOneEnemy = asset.Target == SkillTarget.Enemy && asset.AreaRadius <= 0f && (asset.DamagePercent > 0 || asset.MagicDamagePercent > 0);
+            if ((asset.HitClip.Frames.Length > 0 || !asset.StruckClip.IsEmpty) && !hitsOneEnemy)
             {
-                throw new ArgumentException($"Skill '{asset.name}' has a HitClip but no ProjectileSpeed: only a projectile's hit shows it.", nameof(asset));
+                throw new ArgumentException($"Skill '{asset.name}' has a {(asset.HitClip.Frames.Length > 0 ? nameof(asset.HitClip) : nameof(asset.StruckClip))}, but no hit of it lands on one enemy: that takes Target Enemy, no AreaRadius and damage.", nameof(asset));
             }
 
             // Nor that nothing falls: only an area around a target that lands at the impact does.

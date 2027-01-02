@@ -406,6 +406,7 @@ namespace Pit.Tests.Content
                 skill.CastCircle = Array.Empty<Sprite>();
                 skill.FallClip = new SpriteClip();
                 skill.HitClip = new SpriteClip();
+                skill.StruckClip = new AreaClip();
                 skill.AreaClip = new AreaClip();
                 skill.ConeClips = Array.Empty<AreaClip>();
                 skill.Motion = SwingMotion.Strike;

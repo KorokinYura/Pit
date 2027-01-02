@@ -256,10 +256,13 @@ namespace Pit.Presentation
         public SpriteClip? FallClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.FallClip), skill.FallClip, "nothing falls before its area lands") : null;
 
         /// <summary>
-        /// The clip the skill's projectile plays on the body it hits; null for a skill without one, an unknown id and, with one
+        /// The clip the skill's blow or projectile plays on the body it hits; null for a skill without one, an unknown id and, with one
         /// warning per skill, a clip that is only half filled in.
         /// </summary>
         public SpriteClip? HitClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.HitClip), skill.HitClip, "its hits look like any other") : null;
+
+        /// <summary>What a hit of the skill does to the ground under whom it strikes; null as for <see cref="AreaClip"/>.</summary>
+        public AreaClip? StruckClip(ContentId id) => _skills.TryGetValue(id, out var skill) ? Filled(id, skill, nameof(SkillAsset.StruckClip), skill.StruckClip, "the ground under whom it strikes stays whole") : null;
 
         /// <summary>
         /// The clip a round area of the skill plays; null for a skill without one, an unknown id and, with one warning per

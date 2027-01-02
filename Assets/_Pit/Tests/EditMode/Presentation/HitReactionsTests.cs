@@ -648,6 +648,19 @@ namespace Pit.Tests.Presentation
             AssertFlash(ViewOf(_rat), FlashKind.Enemy, 0);
         }
 
+        /// <summary>It never touched the body: neither flash nor recoil, of a character or an enemy.</summary>
+        [Test]
+        public void ParriedHit_NoReaction([Values] bool isOnCharacter)
+        {
+            var (target, attacker) = isOnCharacter ? (_hero, _rat) : (_rat, _hero);
+            _sim.RequestDamage(target, 0, source: attacker, isParried: true);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_frame.Events.Hits, Has.Count.EqualTo(1), "precondition");
+            Assert.That((_reactions.ActiveCount, ViewOf(target).IsReacting), Is.EqualTo((0, false)));
+        }
+
         /// <summary>A helmet that appears in the middle of a flash is drawn in it too.</summary>
         [Test]
         public void GearSwappedDuringFlash_AllLayersFlash()

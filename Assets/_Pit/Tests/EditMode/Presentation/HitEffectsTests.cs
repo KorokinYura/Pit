@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
@@ -55,7 +56,10 @@ namespace Pit.Tests.Presentation
         private readonly ContentId _forceWave = new ContentId("force_wave");
         private readonly ContentId _fireball = new ContentId("fireball");
         private readonly ContentId _spark = new ContentId("spark");
+        private readonly ContentId _smash = new ContentId("smash");
         private readonly ContentId _warBlessing = new ContentId(HealerContent.WarBlessingEffect);
+
+        private readonly List<Object> _created = new List<Object>();
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
@@ -117,6 +121,8 @@ namespace Pit.Tests.Presentation
             _frame = null!;
             _rig = null!;
             _sim = null!;
+            _created.ForEach(Object.DestroyImmediate);
+            _created.Clear();
         }
 
         [Test]
@@ -137,13 +143,7 @@ namespace Pit.Tests.Presentation
         public void HitInTheShallows_BloodWithoutDust([Values] bool isCritical)
         {
             using var maps = new TestMaps();
-            var map = maps.Create(new int2(20, 20));
-            // The rat's cell alone; the hero stands ashore.
-            maps.Paint(map.Ground, (int2)math.floor(_ratPlace), maps.CreateWaterTile("shallow_tile", WaterDepth.Shallow, maps.CreateWaterLook("marsh"), maps.GroundTile));
-            var ground = new GroundTiles();
-            ground.Read(map.Ground);
-            _rig.Waters.Draw(map, ground);
-            _rig.Waters.Finish();
+            PutTheRatInTheShallows(maps);
 
             Hit(_rat, _hero, isCritical: isCritical);
             Assert.That(Shown(_clips.Dust), Is.Empty);
@@ -170,7 +170,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void BlockedHit_SparksAtTheShield([Values] bool isCritical, [Values] bool isFacingLeft)
         {
-            GiveShield(isFacingLeft);
+            GiveOffHand("wooden_shield", isFacingLeft);
 
             Block(_hero, _rat, isCritical);
 
@@ -199,7 +199,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void BlockedShot_ItsOwnHitStays()
         {
-            GiveShield(isFacingLeft: false);
+            GiveOffHand("wooden_shield", isFacingLeft: false);
             _sim.Tick();
 
             AddHit(new HitEvent { Target = _hero, Source = _rat, Amount = 1, IsShot = true, IsBlocked = true, SkillId = _spark, ShotWay = new float2(-1f, 0f), TargetTeam = TeamKind.Players });
@@ -213,7 +213,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void BlockedAndPlainHitInOneTick_EachItsOwn()
         {
-            GiveShield(isFacingLeft: false);
+            GiveOffHand("wooden_shield", isFacingLeft: false);
             _sim.RequestDamage(_hero, 1, source: _rat);
 
             Block(_hero, _rat);
@@ -226,7 +226,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void BlockedHit_NoAllocation()
         {
-            GiveShield(isFacingLeft: false);
+            GiveOffHand("wooden_shield", isFacingLeft: false);
             // The same once before: its views are in the pool.
             Block(_hero, _rat);
             Draw(10f);
@@ -239,6 +239,67 @@ namespace Pit.Tests.Presentation
 
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory());
             Single(_clips.BlockSparks);
+        }
+
+        /// <summary>Nothing but the sparks, midway between the two drawn swords, on whichever side they are held.</summary>
+        [Test]
+        public void ParriedHit_SparksBetweenTheSwords([Values] bool isFacingLeft)
+        {
+            GiveOffHand("iron_sword", isFacingLeft);
+
+            Parry(_hero, _rat);
+
+            var (right, left) = (ViewOf(_hero).Renderers[(int)UnitLayer.MainHand], ViewOf(_hero).Renderers[(int)UnitLayer.OffHand]);
+            Assert.That((right.enabled, left.enabled), Is.EqualTo((true, true)), "precondition: both swords are drawn");
+            var sparks = Single(_clips.ParrySparks);
+            AssertAt(sparks, _rig.Scene.ViewRoot.InverseTransformPoint((right.bounds.center + left.bounds.center) / 2f));
+            Assert.That(sparks.sortingOrder, Is.EqualTo(_rig.Config.HitEffectOrder + 2), "as the star");
+            Assert.That(sparks.flipX, Is.True, "the blow comes from the right");
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1), "no star, blood or dust");
+        }
+
+        /// <summary>Who isn't drawn with two swords has them where a star would be; the parried blow was swung all the same.</summary>
+        [Test]
+        public void ParriedHit_NoTwoSwordsDrawn_SparksWhereAHitLands([Values] bool isBeast)
+        {
+            var (target, attacker) = isBeast ? (_rat, _hero) : (_hero, _rat);
+
+            Parry(target, attacker);
+
+            AssertAt(Single(_clips.ParrySparks), FeetOf(target) + new Vector2(0f, HitHeightOf(ViewOf(target).Look!)));
+            Assert.That(Shown(_clips.Trail), Has.Count.EqualTo(isBeast ? 1 : 0), "the hero's sword leaves its trail");
+            Assert.That(_effects.ActiveCount, Is.EqualTo(isBeast ? 2 : 1));
+        }
+
+        [Test]
+        public void ParriedHit_NoClipOfItsSkill()
+        {
+            GiveSmashItsClips();
+
+            _sim.RequestDamage(_hero, 0, source: _rat, skillId: _smash, isParried: true);
+            _sim.Tick();
+            Draw(Step);
+
+            Single(_clips.ParrySparks);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ParriedHit_NoAllocation()
+        {
+            GiveOffHand("iron_sword", isFacingLeft: false);
+            // The same once before: its views are in the pool.
+            Parry(_hero, _rat);
+            Draw(10f);
+
+            _sim.RequestDamage(_hero, 0, source: _rat, isParried: true);
+            _sim.Tick();
+            _now += Step;
+            _frame.Observe(_now);
+            _frame.Sync(_now);
+
+            Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory());
+            Single(_clips.ParrySparks);
         }
 
         [Test]
@@ -524,7 +585,7 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        /// <summary>The bolt breaks up on the body it hits, beside what every hit shows; the same skill's blow and another's shot don't.</summary>
+        /// <summary>The bolt breaks up on the body it hits, beside what every hit shows; another skill's shot has none.</summary>
         [Test]
         public void ShotWithAClipOfItsOwn_AtTheStruckPoint()
         {
@@ -538,12 +599,138 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(4), "star, blood and dust too");
 
             Draw(10f);
-            _sim.RequestDamage(_rat, 1, source: _hero, skillId: _spark);
             _sim.RequestDamage(_rat, 1, source: _hero, shotWay: new float2(1f, 0f), skillId: _powerShot);
             _sim.Tick();
             Draw(Step);
-            Assert.That(Shown(_clips.Impact), Has.Count.EqualTo(2), "precondition: both hit");
+            Single(_clips.Impact);
             Assert.That(Shown(clip), Is.Empty);
+        }
+
+        /// <summary>
+        /// The wound on the struck body and the cracks at its feet, both the way the blow drives, beside all that any hit shows;
+        /// the cracks are no area of the swing, which keeps its trail. A shot has both too, the way it flew, and no trail.
+        /// </summary>
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void Hit_BothClipsOfItsSkill(bool isFromTheRight, bool isShot)
+        {
+            var smash = GiveSmashItsClips();
+            var (target, attacker) = isFromTheRight && !isShot ? (_hero, _rat) : (_rat, _hero);
+
+            Smash(target, attacker, shotWay: isShot ? new float2(-1f, 0f) : null);
+
+            AssertClipsOfSmash(smash, FeetOf(target), HitHeightOf(ViewOf(target).Look!), isFromTheRight);
+            Assert.That(Single(smash.HitClip).sortingOrder, Is.EqualTo(_rig.Config.HitEffectOrder + 1), "under the star");
+            Single(_clips.Impact);
+            SingleBlood();
+            Single(_clips.Dust);
+            Assert.That(Shown(_clips.Trail), Has.Count.EqualTo(isFromTheRight ? 0 : 1));
+            Assert.That(_effects.ActiveCount, Is.EqualTo(isFromTheRight ? 5 : 6));
+        }
+
+        [Test]
+        public void BlockedBlow_BothClipsStay()
+        {
+            var smash = GiveSmashItsClips();
+
+            Smash(_rat, _hero, isBlocked: true);
+
+            Single(_clips.BlockSparks);
+            AssertClipsOfSmash(smash, FeetOf(_rat), HitHeightOf(ViewOf(_rat).Look!), false);
+        }
+
+        /// <summary>No cracks and no dust where the ground is under water; one ashore has them.</summary>
+        [Test]
+        public void BlowInTheShallows_WoundWithoutStruckGround()
+        {
+            var smash = GiveSmashItsClips();
+            using var maps = new TestMaps();
+            PutTheRatInTheShallows(maps);
+
+            Smash(_rat, _hero);
+            Single(smash.HitClip);
+            Assert.That(Effects().Select(effect => effect.sortingLayerName), Is.All.EqualTo(_rig.Config.OverlayLayer), "nothing on the ground or standing in the water");
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4), "the trail, the star, the blood and the wound");
+
+            Draw(10f);
+            Smash(_hero, _rat);
+            AssertArea(smash.StruckClip, FeetOf(_hero), true);
+        }
+
+        [Test]
+        public void KilledByTheBlow_BothClipsAtItsPlace()
+        {
+            var smash = GiveSmashItsClips();
+            var feet = FeetOf(_rat);
+            float height = HitHeightOf(ViewOf(_rat).Look!);
+
+            Smash(_rat, _hero, 100000);
+
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: it fell");
+            AssertClipsOfSmash(smash, feet, height, false);
+        }
+
+        /// <summary>What the skill's effect takes later is no blow of it.</summary>
+        [Test]
+        public void OverTime_NeitherClipOfItsSkill()
+        {
+            GiveSmashItsClips();
+
+            _sim.RequestDamage(_rat, 1, source: _hero, effectId: _poison, skillId: _smash);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_frame.Events.Hits, Has.Count.EqualTo(1), "precondition: it was hurt");
+            Assert.That(_effects.ActiveCount, Is.Zero);
+        }
+
+        /// <summary>The cracks stay in the ground where the blow landed, and the wound where it was, when the one it struck walks on.</summary>
+        [Test]
+        public void StruckUnitMoves_BothClipsStay()
+        {
+            var smash = GiveSmashItsClips();
+            var feet = FeetOf(_rat);
+            Smash(_rat, _hero);
+
+            _sim.Teleport(_rat, _ratPlace + new float2(0.5f, 0f));
+            _sim.Tick();
+            Draw(Step);
+            Draw(0.1f);
+
+            Assert.That(FeetOf(_rat), Is.Not.EqualTo(feet), "precondition: it is drawn elsewhere");
+            AssertClipsOfSmash(smash, feet, HitHeightOf(ViewOf(_rat).Look!), false);
+        }
+
+        /// <summary>In a crowded tick the seldom cracks are drawn before the trails and the stars.</summary>
+        [Test]
+        public void Limits_StruckClipBeforeTrailsAndStars()
+        {
+            _rig.Config.HitEffectMax = 1;
+            var smash = GiveSmashItsClips();
+
+            Smash(_rat, _hero);
+
+            AssertArea(smash.StruckClip, FeetOf(_rat), false);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1), "nothing past the most");
+        }
+
+        [Test]
+        public void BlowWithBothClips_NoAllocation()
+        {
+            var smash = GiveSmashItsClips();
+            // The same once before: its views are in the pool and its clips looked through.
+            Smash(_rat, _hero);
+            Draw(10f);
+
+            _sim.RequestDamage(_rat, 1, source: _hero, skillId: _smash);
+            _sim.Tick();
+            _now += Step;
+            _frame.Observe(_now);
+            _frame.Sync(_now);
+
+            Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory());
+            Single(smash.HitClip);
         }
 
         /// <summary>An arrow that landed where it left has no way, and still no trail.</summary>
@@ -759,6 +946,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: it fell");
             AssertAt(Single(_clips.Impact), feet + new Vector2(0f, height));
+            SingleBlood();
             AssertAt(Single(_clips.Dust), feet);
             Single(_clips.Trail);
         }
@@ -1451,6 +1639,15 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>One of each: the hit's clip as high up the body as a star, the struck one's where the feet were.</summary>
+        private void AssertClipsOfSmash(SkillAsset smash, Vector2 feet, float height, bool isMirrored)
+        {
+            var wound = Single(smash.HitClip);
+            AssertAt(wound, feet + new Vector2(0f, height));
+            Assert.That(wound.flipX, Is.EqualTo(isMirrored));
+            AssertArea(smash.StruckClip, feet, isMirrored);
+        }
+
         /// <summary>The one light drawn now is the clip's, at the unit's feet: its circle under everything, its strips among the units.</summary>
         private void AssertLight(AreaClip clip, Entity unit)
         {
@@ -1502,9 +1699,42 @@ namespace Pit.Tests.Presentation
             Assert.That(effect.sharedMaterial, Is.SameAs(MaterialOf(true)), "seen in tall grass");
         }
 
-        private HitEffects CreateEffects()
+        /// <summary>The rat's cell alone is water; the hero stands ashore.</summary>
+        private void PutTheRatInTheShallows(TestMaps maps)
         {
-            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.SortedSpriteMaterial, _rig.Destroyer);
+            var map = maps.Create(new int2(20, 20));
+            maps.Paint(map.Ground, (int2)math.floor(_ratPlace), maps.CreateWaterTile("shallow_tile", WaterDepth.Shallow, maps.CreateWaterLook("marsh"), maps.GroundTile));
+            var ground = new GroundTiles();
+            ground.Read(map.Ground);
+            _rig.Waters.Draw(map, ground);
+            _rig.Waters.Finish();
+        }
+
+        /// <summary>From now on the effects know this one skill alone, with both clips of a hit: no shipped one is a blow with them.</summary>
+        private SkillAsset GiveSmashItsClips()
+        {
+            var smash = Create<SkillAsset>("smash");
+            smash.HitClip = _rig.Assets.HitClip(_spark)!;
+            smash.StruckClip = _rig.Assets.AreaClip(_fireball)!;
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(smash);
+            _effects.Dispose();
+            _effects = CreateEffects(new ContentAssetIndex(catalog));
+            return smash;
+        }
+
+        private T Create<T>(string name)
+            where T : ScriptableObject
+        {
+            var asset = ScriptableObject.CreateInstance<T>();
+            asset.name = name;
+            _created.Add(asset);
+            return asset;
+        }
+
+        private HitEffects CreateEffects(ContentAssetIndex? assets = null)
+        {
+            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, assets ?? _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.SortedSpriteMaterial, _rig.Destroyer);
         }
 
         /// <summary>The config's clips are read when the effects are made.</summary>
@@ -1577,10 +1807,26 @@ namespace Pit.Tests.Presentation
             Draw(Step);
         }
 
-        /// <summary>The hero holds a shield, drawn, and stands facing one side.</summary>
-        private void GiveShield(bool isFacingLeft)
+        /// <summary>As <see cref="Hit"/>, a blow that two swords turned aside.</summary>
+        private void Parry(Entity target, Entity source)
         {
-            Equip(_hero, "wooden_shield", EquipmentSlotKind.OffHand);
+            _sim.RequestDamage(target, 0, source: source, isParried: true);
+            _sim.Tick();
+            Draw(Step);
+        }
+
+        /// <summary>As <see cref="Hit"/>, a blow of the skill of <see cref="GiveSmashItsClips"/>.</summary>
+        private void Smash(Entity target, Entity source, int amount = 1, bool isBlocked = false, float2? shotWay = null)
+        {
+            _sim.RequestDamage(target, amount, source: source, shotWay: shotWay, skillId: _smash, isBlocked: isBlocked);
+            _sim.Tick();
+            Draw(Step);
+        }
+
+        /// <summary>The hero holds the item beside its sword, drawn, and stands facing one side.</summary>
+        private void GiveOffHand(string item, bool isFacingLeft)
+        {
+            Equip(_hero, item, EquipmentSlotKind.OffHand);
             _sim.Teleport(_hero, _sim.LocalPosition(_hero) + new float2(isFacingLeft ? -0.25f : 0.25f, 0f));
             _sim.Tick();
             Draw(Step);

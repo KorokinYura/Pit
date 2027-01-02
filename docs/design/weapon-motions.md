@@ -1,6 +1,6 @@
 # Stances and strikes
 
-How a character stands, walks and strikes with each kind of weapon. The figure and every set are built: stances, walks, basic attacks, the skills' motions and the block. Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
+How a character stands, walks and strikes with each kind of weapon. The figure and every set are built: stances, walks, basic attacks, the skills' motions, the block and the parry. Yura approved the look and the motions on moving samples; what is marked **[Yura]** here he said on 2026-12-26. The rest of how units are drawn: [character-graphics.md](character-graphics.md).
 
 ## The figure
 
@@ -40,6 +40,6 @@ With empty hands, or one weapon in the off hand alone, a character moves as with
 - An enemy's skill is played as the basic attack, and so is a skill without a motion until its class is drawn.
 - Shield bash drives the shield forward; beside a one-handed weapon it looks like a plain blow. Spear thrust is a longer thrust than the basic one, with a step into it; Wide sweep swings the spear across the front. Shield wall is a shout.
 - A block lifts the shield in front of the body and lets it sink again.
-- **A parry (planned)** has a motion of its own with the two swords: they cross in front of the chest, catch the blow and fling it aside. **[Yura]**
+- **A parry** has a motion of its own with the two swords: they cross in front of the chest, catch the blow and fling it aside. **[Yura]**
 
 The numbers of dual wield: [stats-and-damage.md](stats-and-damage.md#dual-wield).

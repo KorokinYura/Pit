@@ -41,7 +41,7 @@ namespace Pit.UI.Settings
                 {
                     new SettingsSection("Combat", new[]
                     {
-                        Switch("Damage numbers", "Numbers over a unit for the damage it takes.", () => settings.ShowDamageNumbers, isOn => settings.ShowDamageNumbers = isOn, initial.ShowDamageNumbers),
+                        Switch("Damage numbers", "Numbers over a unit for the damage it takes, with the words Block and Parry.", () => settings.ShowDamageNumbers, isOn => settings.ShowDamageNumbers = isOn, initial.ShowDamageNumbers),
                         Switch("Heal numbers", "Numbers over a unit for the health and mana that skills and potions give back.", () => settings.ShowHealNumbers, isOn => settings.ShowHealNumbers = isOn, initial.ShowHealNumbers),
                         Switch("Regeneration numbers", "Numbers over a unit for the health and mana that come back by themselves.", () => settings.ShowRegenNumbers, isOn => settings.ShowRegenNumbers = isOn, initial.ShowRegenNumbers),
                         Switch("Screen shake", "The view shakes a little when one of your characters lands a critical hit.", () => settings.ShakeOnCrit, isOn => settings.ShakeOnCrit = isOn, initial.ShakeOnCrit),

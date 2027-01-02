@@ -39,7 +39,7 @@ namespace Pit.ContentAssets
         [Tooltip("How it is drawn; read by presentation only, and only for a unit without an appearance (a character draws its appearance's body). A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
         public BodyLook Look = new BodyLook();
         public SkillAsset? BasicAttack;
-        [Tooltip("What a new character starts with (the player changes it in the stats window): it uses its basic attack by itself, on autobattle between its looped skills, under manual control on enemies nearby (SimConfigAuthoring.AutoAttackRadius). Off: only on an attack order; autobattle waits for its looped attack skills at their range.")]
+        [Tooltip("What a new character starts with (the player changes it in the stats window): it uses its basic attack by itself, on autobattle between its looped skills, under manual control on enemies nearby (SimConfigAuthoring.AutoAttackRadius). Off: only on an attack order or to strike back after a parry; autobattle waits for its looped attack skills at their range.")]
         public bool AutoAttacks = true;
         [Tooltip("All class skills, the basic attack included.")]
         public List<SkillAsset> Skills = new List<SkillAsset>();

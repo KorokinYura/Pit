@@ -16,15 +16,15 @@ namespace Pit.Presentation.Hits
 {
     /// <summary>
     /// Shows a number for every hit, heal and mana restore in the watched location: the damage of each
-    /// <see cref="HitEvent"/> (a crit bigger, a blocked one after the word), the HP each <see cref="HealEvent"/> and the mana each
-    /// <see cref="ManaEvent"/> restored (what regenerated too, by a switch of its own), colored by who was hit, blocks, heals and
+    /// <see cref="HitEvent"/> (a crit bigger, a blocked one after the word, of a parried one the word alone), the HP each <see cref="HealEvent"/> and the mana each
+    /// <see cref="ManaEvent"/> restored (what regenerated too, by a switch of its own), colored by who was hit, blocks and parries, heals and
     /// mana each in their own color (<see cref="PresentationConfig"/>).
     /// The events are this frame's <see cref="CombatEvents"/>; when several ticks ran in one frame only the newest tick's
     /// are there, so the numbers of the skipped ones are lost. A number starts
     /// <see cref="PresentationConfig.NumberStartHeight"/> above where its target is drawn, one that fell in the same tick as
     /// its corpse or body too (where the event says, when it isn't drawn), as <see cref="HitEffects"/> are; a mana one
     /// <see cref="PresentationConfig.ManaNumberStartHeight"/>, so it never covers the health that came back in the same tick, a blocked
-    /// one <see cref="PresentationConfig.BlockNumberStartHeight"/>, over the health bar;
+    /// and a parried one <see cref="PresentationConfig.BlockNumberStartHeight"/>, over the health bar;
     /// it rises over <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool. It keeps its color's alpha
     /// for <see cref="PresentationConfig.NumberHoldShare"/> of that time and fades evenly to nothing over the rest; a
     /// number's text is laid out once, when it appears, and the fade rewrites only the alphas of its mesh. The font is a
@@ -38,6 +38,7 @@ namespace Pit.Presentation.Hits
         private const string HitFormat = "{0}";
         private const string HealFormat = "+{0}";
         private const string BlockFormat = "Block {0}";
+        private const string ParryFormat = "Parry";
 
         private readonly CombatEvents _events;
         private readonly WatchedLocation _watched;
@@ -146,7 +147,7 @@ namespace Pit.Presentation.Hits
             for (int i = 0; i < hits.Count; i++)
             {
                 var hit = hits[i];
-                var color = hit.IsBlocked ? _config.BlockColor
+                var color = hit.IsBlocked || hit.IsParried ? _config.BlockColor
                     : hit.TargetTeam == TeamKind.Players ? _config.CharacterHitColor
                     : hit.IsCritical ? _config.EnemyCritColor
                     : _config.EnemyHitColor;
@@ -156,6 +157,11 @@ namespace Pit.Presentation.Hits
 
         private NumberKind KindOf(in HitEvent hit)
         {
+            if (hit.IsParried)
+            {
+                return NumberKind.Parry;
+            }
+
             if (hit.IsBlocked)
             {
                 return hit.IsCritical ? NumberKind.CritBlock : NumberKind.Block;
@@ -227,7 +233,7 @@ namespace Pit.Presentation.Hits
             return kind switch
             {
                 NumberKind.Mana or NumberKind.ManaRegeneration => _config.ManaNumberStartHeight,
-                NumberKind.Block or NumberKind.CritBlock => _config.BlockNumberStartHeight,
+                NumberKind.Block or NumberKind.CritBlock or NumberKind.Parry => _config.BlockNumberStartHeight,
                 _ => _config.NumberStartHeight,
             };
         }
@@ -238,6 +244,7 @@ namespace Pit.Presentation.Hits
             {
                 NumberKind.Damage or NumberKind.CritDamage => HitFormat,
                 NumberKind.Block or NumberKind.CritBlock => BlockFormat,
+                NumberKind.Parry => ParryFormat,
                 _ => HealFormat,
             };
         }

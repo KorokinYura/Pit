@@ -15,7 +15,7 @@ namespace Pit.ContentAssets
         public SpriteClip Idle = new SpriteClip();
         [Tooltip("Empty: whoever wears it stands idle between strikes.")]
         public SpriteClip Ready = new SpriteClip();
-        [Tooltip("Empty: whoever wears it shows no block.")]
+        [Tooltip("Empty: whoever wears it shows no block and no parry.")]
         public SpriteClip Block = new SpriteClip();
         public SpriteClip Walk = new SpriteClip();
         public SpriteClip Die = new SpriteClip();

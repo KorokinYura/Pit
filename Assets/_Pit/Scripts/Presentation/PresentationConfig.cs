@@ -437,7 +437,7 @@ namespace Pit.Presentation
         public Color HealColor;
         [Tooltip("Mana restored and mana regenerated.")]
         public Color ManaColor;
-        [Tooltip("The word and the number of a blocked hit, on anyone, crit or not.")]
+        [Tooltip("The word and the number of a blocked hit, on anyone, crit or not, and the word of a parried one.")]
         public Color BlockColor;
         [Tooltip("Height of a number's letters (one em), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
         public float NumberSize;
@@ -447,7 +447,7 @@ namespace Pit.Presentation
         public float NumberStartHeight;
         [Tooltip("The same for a mana number: a height of its own, a number's size or more away from the other, so health and mana that come back in one tick are both read.")]
         public float ManaNumberStartHeight;
-        [Tooltip("The same for a blocked hit's word and number, crit or not: above the health bar of whoever can hold a shield, and a number's size or more above a plain number. It may cover a mana number of the same moment.")]
+        [Tooltip("The same for a blocked hit's word and number, crit or not, and for a parried one's word: above the health bar of whoever can hold a shield, and a number's size or more above a plain number. It may cover a mana number of the same moment.")]
         public float BlockNumberStartHeight;
         [Tooltip("A crit's number is this many times bigger, on either side, to the nearest whole screen pixels per font pixel.")]
         public float CritNumberScale;
@@ -490,9 +490,9 @@ namespace Pit.Presentation
         public float CritRecoilScale;
 
         [Header("Hit effects")]
-        [Tooltip("The trails, stars, a block's sparks, blood, dust and the lights of a heal, of mana and of a rise, and what a charge and a knockback leave on the ground.")]
+        [Tooltip("The trails, stars, a block's and a parry's sparks, blood, dust and the lights of a heal, of mana and of a rise, and what a charge and a knockback leave on the ground.")]
         public HitEffectClips HitEffects = new HitEffectClips();
-        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, a shot's own hit and the light of a rise one above, the stars and a block's sparks two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
+        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, a blow's or a shot's own hit (SkillAsset.HitClip) and the light of a rise one above, the stars and a block's or a parry's sparks two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
         public int HitEffectOrder;
         [Tooltip("Where a spell grows in front of the one who casts it (SkillAsset.CastClip): from its feet, in the view's units, facing right; mirrored with it.")]
         public Vector2 CastOffset;
@@ -502,7 +502,7 @@ namespace Pit.Presentation
         [Tooltip("New blood, dust, damage over time's clips and the trails of charges and knockbacks are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush they go missing first.")]
         [Min(0)]
         public int HitDebrisMax;
-        [Tooltip("The most effects at once in the watched location, on the screen or not, an area's or a light's parts counted as one; a new one past it is not drawn. Of one tick's, areas and the lights of heals, mana, landed effects and rises take the places left first, then trails, then stars and a block's sparks.")]
+        [Tooltip("The most effects at once in the watched location, on the screen or not, an area's, a struck ground's or a light's parts counted as one; a new one past it is not drawn. Of one tick's, areas, struck ground (SkillAsset.StruckClip) and the lights of heals, mana, landed effects and rises take the places left first, then trails, then stars and a block's or a parry's sparks.")]
         [Min(0)]
         public int HitEffectMax;
         [Tooltip("Sprites made at the game's start and kept hidden until the first hits: more than HitEffectMax, since an area or a light on a unit takes one for each of its parts.")]
