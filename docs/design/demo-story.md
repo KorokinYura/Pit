@@ -110,7 +110,7 @@ The steps and what each teaches: [new game](new-game-and-tutorial.md#the-trainin
 | `road_duty` | Bandit road | kill bandits | the siege |
 | `off_the_path` | Swamp | kill toads | |
 
-Each comes on the board once its location's first main quest is done, the swamp's once `the_drowned` is. The castle has only the siege.
+Each comes on the board once its location's first main quest is done, `another_cart` once `the_shift_goes_on` is, whose lair its key is for, the swamp's once `the_drowned` is. The castle has only the siege.
 
 ### The last quest
 

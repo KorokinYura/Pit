@@ -31,19 +31,21 @@ One second is 10 ticks. What Yura said or agreed to is marked Y, the rest is the
 | `drowned_grip` | one enemy, 0.5 | 6, 80 | 130% and `hobbled` (Y: slows) |
 | `toad_spit` | one enemy, 5 | 5, 40 | `MagicDamagePercent` 100, `ProjectileSpeed` 12, `poison` (Y) |
 | `foreman_hammer`, basic | one enemy, 0.6 | 7, 16 | 110%, physical (Y) |
-| `foreman_rockfall` | one enemy, 5, `AreaRadius` 2 | 20, 120 | 160% to everyone there, with a `CastCircle` and a `FallClip` (Y) |
+| `foreman_rockfall` | one enemy, 2.5, `AreaRadius` 2 (together no farther than `MinSearchRadius`) | 20, 120 | 160% to everyone there, with a `CastCircle` and a `FallClip` (Y) |
 | `shift_bell_call` | self, `Shout` | 10, 0 | at 80, 60, 40 and 20% of health calls 3 `zombie_miner` (Y); `SummonMinDistance` 5, `SummonMaxDistance` 9 |
 
 | Loot table | Entries | Roll, 1 in 1000 |
 |---|---|---|
-| `zombie_miner_loot` | `iron_ore` 600‰ and `coal` 600‰, 1 to 3; `miners_tag` 400‰; `shift_bell` 5‰; `crystal` 10‰ (Y) | the third step of rank 0 |
-| `bat_loot` | `bat_wing` 1000‰ | the third step of rank 0 |
-| `drowned_loot` | `black_moss` 400‰; `crystal` 10‰ (Y) | the third step of rank 0 |
-| `toad_loot` | `toad_skin` 1000‰ | the third step of rank 0 |
+| `zombie_miner_loot` | `iron_ore` 600‰ and `coal` 600‰, 1 to 3; `miners_tag` 400‰; `shift_bell` 5‰; `crystal` 10‰ (Y) | the looter's |
+| `bat_loot` | `bat_wing` 1000‰ | the looter's |
+| `drowned_loot` | `black_moss` 400‰; `crystal` 10‰ (Y) | the looter's |
+| `toad_loot` | `toad_skin` 1000‰ | the looter's |
 | `foreman_loot` | `foremans_hammerhead` 1000‰; `crystal` 1000‰, 3 (Y); `coal` 1000‰, 5 to 8 | none |
 
 - **New items:** `shift_bell` "Shift bell", the key; `foremans_hammerhead` "Foreman's hammerhead", a part, not for sale, used from part 2 on; trophies `miners_tag` (Price 100), `bat_wing` (60), `toad_skin` (80); `black_moss`, a resource for 15.
-- **Jewelry:** `moss_ring` "Black moss ring": `Attack` and `MagicAttack` +15%, `MagicDefense` 30. `moss_necklace` "Black moss necklace": `MagicDefense` 60, `HpRegen` 4. Price 2000 each. Each recipe: 15 `black_moss`, 1 `iron_ingot`, 2 `crystal`, learned from `recipe_moss_ring` and `recipe_moss_necklace`, which only Sedge gives.
+- **Jewelry:** `moss_ring` "Black moss ring": `Attack` and `MagicAttack` +15%, `MagicDefense` 30. `moss_necklace` "Black moss necklace": `MagicDefense` 60, `HpRegen` 4. Price 2000 each. Each recipe: 15 `black_moss` and 2 `iron_ingot`, without crystals as all of rank 0, learned from `recipe_moss_ring` and `recipe_moss_necklace`, which only Sedge gives.
+
+The main quests require one another in the order of the table, `no_word_from_the_mine` the pack leader's; Wen's require `no_word_from_the_mine`, so that the first talk comes first; Sedge's require none.
 
 | Quest | Giver, level | Objective | Reward |
 |---|---|---|---|
@@ -79,7 +81,7 @@ One second is 10 ticks. What Yura said or agreed to is marked Y, the rest is the
 
 ## Task 2: the militia's copper
 
-**Files:** the art of the militia's weapons, shield and armor and their icons from the art branch; the descriptions of the items that say "bronze"; `items-and-enhancement.md`, `demo.md`.
+**Files:** the art of the militia's weapons, shield, armor and cloak, of `ash_staff`, `tall_ash_staff` and `hunting_bow`, and their icons from the art branch; the descriptions of the items that say "bronze"; `items-and-enhancement.md`, `demo.md`.
 
 - Every bronze part of rank 0 becomes copper (Y): redder and darker than the bronze that rank 1 gets. Names, keys, numbers, canvas sizes and pivots stay, so no asset but the texts changes.
 - Tests: `ItemContentTests`: no item of rank 0 says "bronze"; the import tests as they are.
@@ -88,19 +90,20 @@ One second is 10 ticks. What Yura said or agreed to is marked Y, the rest is the
 
 ## Task 3: the abandoned mine
 
-**Files:** the import of the mine's art; content: `abandoned_mine` with its map, edges and zones, `zombie_miner`, `bat`, their loot tables and items, `wen`, the quests from `no_word_from_the_mine` to `paid_in_full` but for the foreman's; new `Content/ShippedMineTests`; `ShippedQuestTests`, `ShippedLocationsTests` (speed), the tour.
+**Files:** the import of the mine's art; content: `abandoned_mine` with its map, edges and zones, `zombie_miner`, `bat`, their loot tables and items, `wen`, the quests from `no_word_from_the_mine` to `paid_in_full` but for `the_foreman` and `another_cart`; new `Content/ShippedMineTests`; `ShippedQuestTests`, `ShippedLocationsTests` (speed), the tour.
 
 - **The map**, about 96 by 76 cells, painted from `abandoned_mine.json`. The settlement with the entry and the weigh house takes its near left third, outdoors; the rock with its mouth stands across the rest, and past the mouth lie galleries and five halls. The rock is drawn as the den's cave is, near walls cut low, so it never covers a unit.
 - Miners: five halls of 5. Bats: three zones of 4, each bat on its own in the galleries. `RespawnTicks` 400. Zones of different enemies are at least 17 cells apart, measured through the rock too, since aggro ignores walls; none reaches the settlement, Wen or the way into the foreman's hall.
 - No way is narrower than two cells. The first hall lies where a group on autobattle finds it from the mouth, not from the entry: Yura wants the settlement calm.
 - Wen stands before the barred door of the weigh house, across the settlement from the entry.
+- `shift_bell` waits for Task 4: a key that opens no boss location fails the bake. Until then the miners don't drop it, and `the_shift_goes_on` gives neither it nor the hall.
 - Tests: as `ShippedForestTests` for the rules above; Review Focus 1; Review Focus 5's settlement, 6000 ticks; the chain up to `the_shift_goes_on`, each quest claimed; what a kill is worth rises from looter to miner.
 
 **Reviewers:** design, architecture, performance. **Read:** design demo.md, demo-story.md, demo-texts.md, quests.md, world-and-locations.md (Enemies and spawning); guidelines content, views-and-maps, testing; maps.md, art-pipeline.md.
 
 ## Task 4: the foreman
 
-**Files:** content: `foremans_hall` with its map and `shift_bell` as its key, the passage in `abandoned_mine`, `foreman` with its skills and loot, `the_foreman`, `another_cart`; new `Integration/ForemanTests`; `ShippedQuestTests`, `ShippedMineTests`, the tour.
+**Files:** content: `foremans_hall` with its map and `shift_bell` as its key, the passage in `abandoned_mine`, `foreman` with its skills and loot, `the_foreman`, `another_cart`, the key among the miners' loot and in the reward of `the_shift_goes_on`, which opens the hall; new `Integration/ForemanTests`; `ShippedQuestTests`, `ShippedMineTests`, the tour.
 
 - **The hall:** about 28 by 26 cells, a worked-out cavern with the shift's bell, a winch and carts. The foreman stands 9 to 11 cells from the entry, as the pack leader does. Its passage lies at the mine's far end, opened by `the_shift_goes_on` and not found by walking.
 - The rockfall's circle and its falling rocks are drawn for `AreaRadius` 2, by the rules of Meteor's.

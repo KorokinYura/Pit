@@ -71,7 +71,7 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
 
 - The passage to it lies at the old forest's right edge, past the far spiders, and opens for whoever walks there. Hask hints at it. **[Yura]**
 - **The drowned [Yura]** are aggressive and social, and their blow slows.
-- **Toads [Yura]** are passive and alone. They spit poison from afar, and the spit's damage is magic: the first enemy that magic defense helps against.
+- **Toads [Yura]** are passive and alone. They spit poison from afar, and the spit's damage is magic.
 - **Only there [Yura]:** the black moss that grows on the drowned. A ring and a necklace are made of it, about one and a half times as good as the shop's and of use to every class; Sedge's quests give their recipes. So the swamp is worth the way, but nobody has to go.
 
 ## Bosses
@@ -86,15 +86,15 @@ The list, the order and what ties each to the siege: **[Yura]**. The names, the 
   - **The howl:** when the enemy's health falls to one of the skill's `HealthTriggers` or below, it calls `SummonCount` others (`Summon`) before it does anything else, as soon as it isn't busy. Each trigger counts once, when the howl lands, so one broken off is made again and healing brings none back. A blow past two gives two howls, one after the other. An enemy that dies first calls nobody.
   - They come on random free cells `SummonMinDistance` to `SummonMaxDistance` from it, or on the nearest free ones when there are too few. They act as if its target had attacked them, within their own territory, passive ones too; without a living target they come calm. They give experience, loot and quest kills as any other and never come again. Only an enemy of a boss location may call, since the end of the run clears away whom it called.
 - **The foreman (planned) [Yura]:** about 20000 health. His hammer's blow is physical, so a shield blocks it. He brings rocks down on his target and everyone near it, and the place is marked before they fall, so a group should not stand in a crowd. At 80, 60, 40 and 20% of his health he rings a bell, and three miners come. His key, the Shift bell, comes as the pack leader's does.
-- Every boss drops a part of its own, which recipes for better gear take. The Rare spellbook is a rare drop of the pack leader, no longer of the rat king. **[Yura]** The pack leader always gives its part and two crystals, the spellbook in 1 of 10 kills. **[Yura]**
+- Every boss drops a part of its own, which recipes for better gear take. The Rare spellbook is a rare drop of the pack leader, no longer of the rat king. **[Yura]** The pack leader always gives its part and two crystals, the spellbook in 1 of 10 kills. **[Yura]** Planned: the foreman gives his part and three crystals, miners and the drowned rarely one. **[Yura]**
 
 ## Items
 
 - The kinds: every weapon type with the shield (the magic bow starts at rank 1, see [classes](classes.md#shared-rules)), the four pieces of armor, and the cloak ([items](items-and-enhancement.md#ranks-yura)).
 - Steps inside a rank are not marked anywhere, only the stats differ: 4 steps for weapons and shields, 3 for armor and cloaks. **[Yura]** Rank 2 has one step in the demo.
-- **The armor of rank 0 [Yura]:** on each step only the body armor and the helmet differ by armor type; gloves and boots are shared ([items](items-and-enhancement.md#item-model)), and cloaks have recipes of their own. **[builder]** A step has one cloak. **[Yura]** The second step is blue quilt for the robe, boar hide for light armor and bronze scales for heavy; the third is dark cloth, studded leather and plate, all with Greywatch steel. The prices: [economy](economy.md).
+- **The armor of rank 0 [Yura]:** on each step only the body armor and the helmet differ by armor type; gloves and boots are shared ([items](items-and-enhancement.md#item-model)), and cloaks have recipes of their own. **[builder]** A step has one cloak. **[Yura]** The second step is blue quilt for the robe, boar hide for light armor and copper scales for heavy (planned; bronze until then); the third is dark cloth, studded leather and plate, all with Greywatch steel. The prices: [economy](economy.md).
 - **The weapons of rank 1 (planned) [Yura]**, by step: bronze for 65000 in the shop, then iron for 100000, black steel for 150000 and pale ore for 200000 by recipes. The first three rise by about a tenth each, the last is the strongest. Pale ore comes from the cave under the mine. Nothing is made of the pack leader's claw: Yura doesn't like such weapons.
-  - Recipes of iron and black steel are sold in the shop, those of pale ore drop rarely from the foreman. **[Yura]** All take steel, smelted from the mine's iron and coal **[Yura]**; black steel takes the foreman's part too, pale ore the part and the ore.
+  - Recipes of iron and black steel are sold in the shop, those of pale ore drop rarely from the foreman. **[Yura]** All take steel, smelted from the mine's iron and coal **[Yura]**, and black steel the foreman's part too. **[Yura]** Pale ore takes the part and the ore.
   - The pack leader's claw waits for the armor of rank 1.
 - Every item has an icon of its own. On a character the steps of one rank share a drawing and differ in color and details. **[Yura]**
 - Whole items drop rarely from ordinary enemies: 0.1% a kill for rank 0 and 0.01% for rank 1, for all items of the rank together. Resources and parts drop more often. **[Yura]** A boss's drops roll each on its own.

@@ -103,7 +103,7 @@
   - **[builder]** Learning works by the rules of item orders: from the stash or from a living character's bag wherever it is. A recipe item teaches one recipe. A save from before recipes were learned knows every recipe that was in the game then.
 - **Recipes of rank 0's top step [Yura].** They are sold in the shop. Each takes one Greywatch steel (a rare drop of weak bandits) and composite resources. **[builder]** Iron ingots, treated leather, spider silk or wolf pelts, by what it is made of. The rare parts of rank 0 can't be sold.
 - **Crystals in recipes [Yura]:** none in rank 0, from rank 1 on every recipe of gear takes some. The rat king always drops one, a boar rarely. Planned: bosses always, strong enemies rarely. **[builder]** A bear, one of these strong enemies, drops one rarely, and the pack leader, a boss, two.
-- **No crystal loop [Yura, 2026-12-06]:** a recipe takes at least as many crystals as its result dismantles into (`ResultCount` × the result's `Price` / `CrystalValue`, rounded down per item, for a result that can be dismantled), so crafting and dismantling never make crystals. The content build rejects a recipe that breaks it. **[builder]**
+- **No crystal loop [Yura, 2026-12-06]:** a recipe takes at least as many crystals as its result dismantles into (`ResultCount` × the yield of [dismantling](#dismantling-and-crystals-yura), for a result that can be dismantled), so crafting and dismantling never make crystals. The content build rejects a recipe that breaks it. **[builder]**
 
 ## Planned: alchemy and cooking **[Yura, 2026-12-08]**
 
